@@ -7,424 +7,178 @@
 <title>Hero test — AI Projects</title>
 
 <!-- A sandbox, not a page of the site. Nothing links here and it is noindexed.
-     Everything lives in this one file on purpose, so it can be pulled apart and
-     restyled without touching anything that is live. -->
+     Everything the AI Projects page already uses is kept as it is: Albert Sans,
+     the white ground, #000645 ink, #ff0091 accent, 70px headline. No new
+     typeface. The only thing being tried here is the nav's treatment. -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&display=swap">
 
 <style>
 :root{
-  /* Straight from the site's own tokens, so this cannot drift from the brand. */
   --midnight-blue:#000645;
   --deep-pink:#ff0091;
   --main:#4b6bf5;
-  --royal-blue:#4b4df5;
-  --pink-light:#ff4dae;
-  --haze:#f4f5f9;
+  --grey-1:#3b4661;
   --grey-2:#7c8499;
   --grey-4:#cbd0df;
-
-  --ink:#ffffff;
-  --f-body:"Albert Sans",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  color-scheme:dark;
+  --haze:#f4f5f9;
+  --f:"Albert Sans",system-ui,sans-serif;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--midnight-blue);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
+  -webkit-font-smoothing:antialiased}
 
-.hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+.wrap{width:100%;max-width:1290px;margin-inline:auto}
 
-/* The two canvases sit on top of each other. The lower one holds the field,
-   which barely changes, so it is painted once and then left alone. The upper
-   one holds the butterflies and the ripples and is cleared every frame. */
-.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
-#field{z-index:0}
-#life{z-index:1}
+/* ---------- the nav, restyled -----------------------------------------------
+   Same parts as the live bar, same typeface, same colours. What changes is the
+   treatment: links go small, uppercase and letterspaced; the current page takes
+   a rule under it rather than vanishing; the call to action becomes an outlined
+   pill with an arrow; and the bar sits on the page's own white under a hairline
+   instead of reading as a separate slab. */
 
-/* Content sits above both, and must not swallow the clicks that make ripples. */
-.content{position:relative;z-index:2;pointer-events:none;
-  min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;
-  padding:clamp(18px,3vw,34px)}
-.content a,.content button{pointer-events:auto}
+.nav{position:sticky;top:0;z-index:50;background:#fff;padding:22px 3% 0}
+.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding-bottom:20px;border-bottom:1px solid var(--grey-4);position:relative}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em;font-size:1.05rem}
-.brand i{width:10px;height:10px;background:var(--deep-pink);display:block}
+.nav__logo{display:block;flex:0 0 auto;line-height:0}
+.nav__logo img{height:22px;width:auto;display:block}
 
-.tools{display:flex;align-items:center;gap:10px}
-.chip{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--grey-4);border:1px solid rgba(255,255,255,.22);border-radius:2px;padding:9px 12px;
-  background:transparent}
-button.chip{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--haze)}
-button.chip:hover{border-color:var(--deep-pink);color:#fff}
-button.chip:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
+.nav__links{display:flex;align-items:center;gap:30px}
+.nav__links a{
+  font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--midnight-blue);text-decoration:none;white-space:nowrap;
+  padding:6px 0;transition:color .2s}
+.nav__links a:hover{color:var(--deep-pink)}
+.nav__links a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:4px;border-radius:2px}
+/* The page you are on keeps its place and is marked, rather than being hidden. */
+.nav__links a[aria-current="page"]{
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
+  text-decoration-color:var(--deep-pink)}
 
-.middle{display:grid;place-items:center;text-align:center;padding:clamp(20px,5vw,60px) 0}
-.eyebrow{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--pink-light);margin:0 0 18px}
-h1{font-size:clamp(2.4rem,6.4vw,5rem);line-height:1.02;font-weight:700;letter-spacing:-.02em;margin:0;
-  max-width:16ch;text-wrap:balance}
-h1 em{font-style:normal;color:var(--deep-pink)}
-.lede{margin:20px auto 0;max-width:52ch;font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.55;color:#cfd6ff}
+.nav__cta{
+  display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;
+  min-height:44px;padding:11px 20px;border:1.5px solid var(--midnight-blue);border-radius:999px;
+  font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--midnight-blue);text-decoration:none;background:transparent;
+  transition:background .2s,color .2s}
+.nav__cta svg{width:15px;height:15px;flex:0 0 auto}
+.nav__cta:hover{background:var(--midnight-blue);color:#fff}
+.nav__cta:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
-.hint{font-family:var(--f-mono);font-size:.78rem;color:var(--grey-2);text-align:center;letter-spacing:.04em}
-.hint b{color:var(--grey-4);font-weight:400}
+.nav__burger{display:none;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;background:transparent;color:var(--midnight-blue);cursor:pointer}
+.nav__burger svg{width:24px;height:24px}
+.nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
 
-/* The words that surface where you click. Positioned by the script. */
-.spark{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);
-  font-family:var(--f-mono);font-size:.84rem;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--deep-pink);white-space:nowrap;text-shadow:0 0 18px rgba(255,0,145,.55);
-  animation:spark 1500ms cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes spark{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}
-  18%{opacity:1}
-  100%{opacity:0;transform:translate(-50%,-150%) scale(1.04)}
+@media (max-width:920px){
+  .nav__links{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;
+    gap:0;background:#fff;border-bottom:1px solid var(--grey-4);padding:0;z-index:2}
+  .nav__links[hidden]{display:none}
+  .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:15px}
+  .nav__links a:last-child{border-bottom:0}
+  .nav__cta{display:none}
+  .nav__burger{display:inline-flex}
 }
 
-@media (prefers-reduced-motion: reduce){
-  .spark{animation:none;opacity:1}
-}
+/* ---------- the hero, left as the live page already has it ---------- */
+
+.hero{padding:clamp(56px,9vw,116px) 3% clamp(60px,8vw,104px);text-align:center;
+  position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{font-size:22px;font-weight:700;margin:0 0 18px}
+.eyebrow span{color:var(--deep-pink)}
+h1{font-size:clamp(40px,7vw,70px);line-height:1.12;font-weight:700;letter-spacing:-.01em;
+  margin:0 auto;max-width:17ch;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--main));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:20px;line-height:1.55;color:var(--grey-1);max-width:62ch;margin:24px auto 0}
+
+/* The soft colour that already sits behind this hero on the live page. */
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+.blob--pink{width:420px;height:420px;background:#ffd9ef;left:-130px;top:-70px}
+.blob--blue{width:460px;height:460px;background:#d9e2ff;right:-150px;top:30px}
+
+.note{max-width:1290px;margin:0 auto;padding:0 3% 70px;color:var(--grey-2);font-size:14px}
+.note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--grey-1)}
 </style>
 </head>
 <body>
 
-<section class="hero" id="hero">
-  <canvas id="field" class="layer" aria-hidden="true"></canvas>
-  <canvas id="life" class="layer" aria-hidden="true"></canvas>
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="nav__logo" href="../../" aria-label="Irina Csapo, home">
+      <img src="../../assets/images/66145a68325fc9bb34a7e36c_IC_logo_3-blue.svg" width="292" height="52" alt="">
+    </a>
 
-  <div class="content">
-    <div class="topbar">
-      <div class="brand"><i aria-hidden="true"></i> Irina Csapo</div>
-      <div class="tools">
-        <span class="chip" id="count">AI projects 08</span>
-        <button class="chip" id="motion" type="button" aria-pressed="false">
-          <span id="motionIcon" aria-hidden="true">&#10073;&#10073;</span>
-          <span id="motionText">Pause</span>
-        </button>
-      </div>
-    </div>
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="../../">Product Design</a>
+      <a href="../../ai-projects/" aria-current="page">AI Projects</a>
+      <a href="../../about/">About</a>
+      <a href="../../assets/docs/6a8f880410adf144d77e3d93_v4---Senior-Product-Designer---Irina-Csapo---CV---August-2026.pdf" target="_blank" rel="noopener">CV</a>
+      <a href="../../contact/">Contact</a>
+    </nav>
 
-    <div class="middle">
-      <div>
-        <p class="eyebrow">Product designer &middot; AI builder</p>
-        <h1>I design and build <em>AI&#8209;powered</em> products.</h1>
-        <p class="lede">From first idea to live release. I prototype fast, iterate in the
-          open, and sweat the details until the magic holds up in the real world.</p>
-      </div>
-    </div>
+    <a class="nav__cta" href="../../contact/">
+      Work with me
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </svg>
+    </a>
 
-    <p class="hint">Click anywhere &mdash; <b>the field ripples</b></p>
+    <button class="nav__burger" id="burger" type="button" aria-expanded="false"
+            aria-controls="navLinks" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="blob blob--pink" aria-hidden="true"></div>
+  <div class="blob blob--blue" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow">Product Designer | <span>AI Builder</span></p>
+    <h1>I design and build <em>AI-powered</em> products, from first idea to live release.</h1>
+    <p class="lede">I love shaping, designing and building AI tools that explore generative AI,
+      thoughtful interactions, emotion, delight, sound, image and language. I prototype fast,
+      iterate in the open, and sweat the details until the magic holds up in the real world.</p>
   </div>
 </section>
 
+<p class="note">Sandbox at <code>/test/hero-ai/</code>. Nothing links here and it is noindexed.
+  Only the nav's treatment is new &mdash; Albert Sans, #000645 and #ff0091 throughout, as on the live page.</p>
+
 <script>
 (function () {
-  "use strict";
-
-  var hero  = document.getElementById('hero');
-  var field = document.getElementById('field');   // slow background, painted rarely
-  var life  = document.getElementById('life');    // butterflies + ripples, every frame
-  var fx = field.getContext('2d');
-  var lx = life.getContext('2d');
-
-  var btn = document.getElementById('motion');
-  var btnIcon = document.getElementById('motionIcon');
-  var btnText = document.getElementById('motionText');
-
-  // Denser characters read as brighter on a dark ground, so this doubles as a
-  // brightness ramp.
-  var RAMP = " .,:;i1tfLCG08@";
-  var CELL_H = 13;               // line height
-  var CELL_W = 7.8;              // advance width, measured below
-  var ASPECT = CELL_H / CELL_W;  // a cell is this much taller than it is wide
-  var COLS = 0, ROWS = 0, DPR = 1;
-
-  function measureCell() {
-    var m = document.createElement('canvas').getContext('2d');
-    m.font = FONT(700);
-    CELL_W = m.measureText('M').width || 7.8;
-    ASPECT = CELL_H / CELL_W;
+  var burger = document.getElementById('burger');
+  var links  = document.getElementById('navLinks');
+  var mq = window.matchMedia('(max-width: 920px)');
+  function setOpen(open) {
+    links.hidden = !open;
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
-  function FONT(weight) {
-    return weight + ' ' + CELL_H + 'px "JetBrains Mono", ui-monospace, monospace';
+  function sync() {
+    // Above the breakpoint the links are the ordinary row, so the hidden
+    // attribute has to come off or they vanish on resize.
+    if (mq.matches) setOpen(false);
+    else { links.hidden = false; burger.setAttribute('aria-expanded', 'false'); }
   }
-
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var running = !reduced.matches;
-
-  // ---------- the drifting field -------------------------------------------
-
-  // A cheap value-noise: enough for a texture, and far cheaper than Perlin at
-  // this cell count.
-  function hash(x, y) {
-    var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-    return n - Math.floor(n);
-  }
-  function noise(x, y) {
-    var xi = Math.floor(x), yi = Math.floor(y);
-    var xf = x - xi, yf = y - yi;
-    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    return (hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u) * (1 - v) +
-           (hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u) * v;
-  }
-
-  function paintField(t) {
-    fx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    fx.clearRect(0, 0, COLS * CELL_W + CELL_W, ROWS * CELL_H + CELL_H);
-    fx.font = FONT(500);
-    fx.textBaseline = 'top';
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        // Every cell carries a mark, so the field is an even screen rather
-        // than clumps. The noise only breathes its weight up and down.
-        var n = noise(c * 0.07 + t * 0.05, r * 0.09 - t * 0.028);
-        var a = 0.045 + n * 0.10;
-        var ch = n > 0.72 ? ':' : (n > 0.5 ? '.' : ',');
-        fx.fillStyle = 'rgba(123,138,255,' + a.toFixed(3) + ')';
-        fx.fillText(ch, c * CELL_W, r * CELL_H);
-      }
-    }
-  }
-
-  // ---------- butterflies ---------------------------------------------------
-
-  // Each one is drawn from a silhouette worked out per cell rather than a
-  // hand-drawn sprite, so the wings can fold smoothly instead of snapping
-  // between two frames.
-  var TINTS = [
-    [255, 0, 145],     // deep pink
-    [255, 77, 174],    // light pink
-    [75, 107, 245],    // main blue
-    [255, 156, 45]     // the warm accent, used sparingly
-  ];
-
-  var flock = [];
-  function makeFlock() {
-    flock = [];
-    var n = COLS < 90 ? 2 : (COLS < 160 ? 3 : 4);
-    // A butterfly that reads well on a desktop fills a phone, so the wingspan
-    // follows the width of the grid rather than being a fixed number of cells.
-    var scale = Math.max(0.5, Math.min(1, COLS / 150));
-    for (var i = 0; i < n; i++) {
-      flock.push({
-        x: Math.random() * COLS,
-        y: Math.random() * ROWS,
-        size: (10 + Math.random() * 6) * scale,   // cells per half-wingspan
-        speed: 0.045 + Math.random() * 0.055,
-        dir: Math.random() * Math.PI * 2,
-        turn: (Math.random() - 0.5) * 0.015,
-        flap: Math.random() * Math.PI * 2,
-        flapRate: 0.09 + Math.random() * 0.07,
-        tint: TINTS[i % TINTS.length]
-      });
-    }
-  }
-
-  // Wing silhouette in the butterfly's own space, x and y in units of half a
-  // wingspan. fold is 0..1, 1 being wide open. Two merged ellipses read as a
-  // blob, so this is four lobes: a large upper pair swept up and out, a
-  // smaller lower pair tucked in, a tapering body, and antennae, which are
-  // what actually make the shape read as a butterfly rather than a moth.
-  function wingDensity(dx, dy, fold) {
-    var ax = Math.abs(dx);
-
-    // Spindle body, fattest at the thorax, stopping where the wings stop.
-    if (dy > -0.92 && dy < 1.02) {
-      var tail = dy > 0 ? (1 - dy / 1.02) : 1;
-      var head = dy < 0 ? (1 - Math.abs(dy) / 0.92) : 1;
-      var bw = 0.035 + 0.055 * Math.min(1, tail * 0.7 + head * 0.7);
-      if (ax < bw) return 1;
-    }
-
-    // Antennae, curving out from the head.
-    if (dy < -0.80 && dy > -1.34) {
-      var t = (-dy - 0.80) / 0.54;
-      var want = t * t * 0.46 + 0.02;
-      if (Math.abs(ax - want) < 0.055) return 0.8;
-    }
-
-    var wx = ax / Math.max(0.18, fold);          // folding squeezes x only
-
-    var ux = wx - 0.50, uy = dy + 0.40;
-    var up = 1 - (ux * ux / 0.26 + uy * uy / 0.30 + ux * uy * 0.55);
-
-    var lwx = wx - 0.36, lwy = dy - 0.58;
-    var lo = 1 - (lwx * lwx / 0.13 + lwy * lwy / 0.17 - lwx * lwy * 0.35);
-
-    var v = Math.max(up, lo);
-    if (v <= 0) return 0;
-    if (dy > 0.02 && dy < 0.20) v *= 0.55;       // a hint of a notch, not a gap
-
-    // Denser at the outer edge, so the silhouette keeps an outline.
-    var edge = 1 - Math.min(1, v * 1.7);
-    return Math.min(1, v * 0.8 + edge * 0.5);
-  }
-
-  function drawFlock(t) {
-    lx.font = FONT(700);
-    lx.textBaseline = 'top';
-    for (var i = 0; i < flock.length; i++) {
-      var b = flock[i];
-      var fold = 0.35 + 0.65 * Math.abs(Math.cos(b.flap));   // the flap
-      var reachC = Math.ceil(b.size * 1.9);
-      var reachR = Math.ceil(b.size * 1.5 / ASPECT);
-      var cx = Math.round(b.x), cy = Math.round(b.y);
-      for (var r = cy - reachR; r <= cy + reachR; r++) {
-        if (r < 0 || r >= ROWS) continue;
-        for (var c = cx - reachC; c <= cx + reachC; c++) {
-          if (c < 0 || c >= COLS) continue;
-          var dx = (c - b.x) / b.size;
-          var dy = (r - b.y) * ASPECT / b.size;
-          var d = wingDensity(dx, dy, fold);
-          if (d <= 0.06) continue;
-          var ch = RAMP[Math.min(RAMP.length - 1, 3 + Math.floor(d * (RAMP.length - 4)))];
-          lx.fillStyle = 'rgba(' + b.tint[0] + ',' + b.tint[1] + ',' + b.tint[2] + ',' +
-                         (0.22 + d * 0.72).toFixed(3) + ')';
-          lx.fillText(ch, c * CELL_W, r * CELL_H);
-        }
-      }
-    }
-  }
-
-  function moveFlock() {
-    for (var i = 0; i < flock.length; i++) {
-      var b = flock[i];
-      b.flap += b.flapRate;
-      b.dir += b.turn + (Math.random() - 0.5) * 0.02;
-      b.x += Math.cos(b.dir) * b.speed;
-      b.y += Math.sin(b.dir) * b.speed * 0.55 / ASPECT;   // rows are taller
-      var m = 6;
-      if (b.x < -m) b.x = COLS + m; else if (b.x > COLS + m) b.x = -m;
-      if (b.y < -m) b.y = ROWS + m; else if (b.y > ROWS + m) b.y = -m;
-    }
-  }
-
-  // ---------- ripples -------------------------------------------------------
-
-  var ripples = [];
-  var RIPPLE_MS = 1900;
-
-  function drawRipples(now) {
-    lx.font = FONT(700);
-    for (var i = ripples.length - 1; i >= 0; i--) {
-      var p = ripples[i];
-      var age = (now - p.t0) / RIPPLE_MS;
-      if (age >= 1) { ripples.splice(i, 1); continue; }
-      var radius = age * Math.max(COLS, ROWS) * 0.85;
-      var fade = 1 - age;
-      // Only the cells in the ring need visiting, not the whole grid.
-      var band = 3.2;
-      var r0 = Math.max(0, Math.floor(p.r - radius - band));
-      var r1 = Math.min(ROWS - 1, Math.ceil(p.r + radius + band));
-      for (var r = r0; r <= r1; r++) {
-        var dyc = (r - p.r) * ASPECT;               // cells are taller than wide
-        var inner = radius * radius - dyc * dyc;
-        if (inner < 0) continue;
-        var half = Math.sqrt(inner);
-        for (var side = 0; side < 2; side++) {
-          var centre = side ? p.c + half : p.c - half;
-          var cs = Math.max(0, Math.floor(centre - band));
-          var ce = Math.min(COLS - 1, Math.ceil(centre + band));
-          for (var c = cs; c <= ce; c++) {
-            var dxc = c - p.c;
-            var dist = Math.sqrt(dxc * dxc + dyc * dyc);
-            var off = Math.abs(dist - radius);
-            if (off > band) continue;
-            var strength = (1 - off / band) * fade;
-            if (strength <= 0.05) continue;
-            var ch = RAMP[Math.min(RAMP.length - 1, 2 + Math.floor(strength * (RAMP.length - 3)))];
-            lx.fillStyle = 'rgba(255,0,145,' + (strength * 0.85).toFixed(3) + ')';
-            lx.fillText(ch, c * CELL_W, r * CELL_H);
-          }
-        }
-      }
-    }
-  }
-
-  var WORDS = ['AI magic', 'AI magic', 'prompt → pixels', 'shipped', 'in code'];
-  var wordAt = 0;
-
-  function spark(px, py) {
-    var el = document.createElement('span');
-    el.className = 'spark';
-    el.textContent = WORDS[wordAt % WORDS.length];
-    wordAt++;
-    el.style.left = px + 'px';
-    el.style.top = py + 'px';
-    hero.appendChild(el);
-    setTimeout(function () { el.remove(); }, 1600);
-  }
-
-  hero.addEventListener('pointerdown', function (e) {
-    var rect = hero.getBoundingClientRect();
-    var px = e.clientX - rect.left, py = e.clientY - rect.top;
-    ripples.push({ c: px / CELL_W, r: py / CELL_H, t0: performance.now() });
-    if (ripples.length > 6) ripples.shift();
-    spark(px, py);
+  burger.addEventListener('click', function () { setOpen(links.hidden); });
+  links.addEventListener('click', function (e) {
+    if (e.target.closest('a') && mq.matches) setOpen(false);
   });
-
-  // ---------- the loop ------------------------------------------------------
-
-  var t = 0, lastField = 0, lastFrame = 0;
-  var FRAME_MS = 1000 / 30;        // 30fps: this is a texture, not a game
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-    if (now - lastFrame < FRAME_MS) return;
-    lastFrame = now;
-
-    if (running) {
-      t += 0.016;
-      moveFlock();
-    }
-    // The field drifts slowly, so it is repainted a few times a second at most.
-    if (running && now - lastField > 220) { paintField(t); lastField = now; }
-
-    lx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    lx.clearRect(0, 0, COLS * CELL_W + CELL_W, ROWS * CELL_H + CELL_H);
-    drawFlock(t);
-    drawRipples(now);
-  }
-
-  // ---------- size, pause, start -------------------------------------------
-
-  function resize() {
-    var w = hero.clientWidth, h = hero.clientHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    measureCell();
-    COLS = Math.ceil(w / CELL_W) + 1;
-    ROWS = Math.ceil(h / CELL_H) + 1;
-    [field, life].forEach(function (cv) {
-      cv.width = Math.floor(w * DPR);
-      cv.height = Math.floor(h * DPR);
-      cv.style.width = w + 'px';
-      cv.style.height = h + 'px';
-    });
-    makeFlock();
-    paintField(t);
-  }
-
-  function setRunning(on) {
-    running = on;
-    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
-    btnIcon.innerHTML = on ? '&#10073;&#10073;' : '&#9654;';
-    btnText.textContent = on ? 'Pause' : 'Play';
-  }
-  btn.addEventListener('click', function () { setRunning(!running); });
-
-  var rt;
-  window.addEventListener('resize', function () {
-    clearTimeout(rt); rt = setTimeout(resize, 150);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && mq.matches && !links.hidden) { setOpen(false); burger.focus(); }
   });
-
-  reduced.addEventListener('change', function (e) { setRunning(!e.matches); });
-
-  resize();
-  setRunning(running);
-  requestAnimationFrame(frame);
+  mq.addEventListener('change', sync);
+  sync();
 })();
 </script>
 </body>
