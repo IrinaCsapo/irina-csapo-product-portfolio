@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Veva Prototype</title>
+<meta name="description" content="Clickable prototype of the Veva EV charge point app: charge point statuses and conditions, with simulated live data.">
+<script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<script defer src="https://irina-umami.vercel.app/recorder.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1F2A44; --cyan:#00A9CE; --cyan-2:#2BC4E4; --lime:#CEDC00; --lime-2:#E3F000;
+  --green:#6CC04A; --purple:#8E2C8E; --purple-2:#B620E0; --blue:#1D4FA8; --blue-2:#2E73DB;
+  --yellow:#FFE100; --red:#E8282B; --orange:#F47B20; --grey:#8F96A3;
+  --ink:#1F2A44; --ink-2:#4A5468; --muted:#7C8596; --line:#E4E8EE; --card-line:#9FDCEB;
+  --app-bg:#FFFFFF; --soft:#F2FAFD;
+  --page:#EEF2F6; --page-ink:#1F2A44; --panel:#FFFFFF; --panel-line:#DCE2EA;
+  --slab:'Roboto Slab',Georgia,serif; --sans:'Ubuntu',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --page:#0E1424; --page-ink:#E8ECF4; --panel:#161E33; --panel-line:#26304A; }
+}
+:root[data-theme="dark"]{ --page:#0E1424; --page-ink:#E8ECF4; --panel:#161E33; --panel-line:#26304A; }
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--page);color:var(--page-ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:6px}
+
+/* ---------- stage ---------- */
+.stage{height:100dvh;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
+.device-wrap{flex:none;width:calc(384px*var(--s,1));height:calc(812px*var(--s,1))}
+.device{width:384px;height:812px;transform:scale(var(--s,1));transform-origin:top left;border-radius:52px;background:#0B0F19;padding:12px;box-shadow:0 30px 80px -20px rgba(15,25,50,.45),0 0 0 1px rgba(255,255,255,.06) inset}
+.phone{position:relative;width:360px;height:788px;border-radius:40px;overflow:hidden;background:var(--app-bg);color:var(--ink)}
+
+/* ---------- demo panel ---------- */
+.panel{width:340px;max-height:calc(100dvh - 48px);overflow:auto;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:20px}
+.panel h1{font-family:var(--slab);font-size:20px;font-weight:600;display:flex;align-items:center;gap:10px}
+.panel h1 small{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:color-mix(in oklab,var(--cyan) 15%,transparent);color:var(--cyan)}
+.panel p.lede{font-size:13px;line-height:1.5;opacity:.75;margin-top:6px}
+.panel h2{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+.live{border:1px solid var(--panel-line);border-radius:14px;padding:14px}
+.live-top{display:flex;align-items:baseline;justify-content:space-between}
+.live-rate{font-family:var(--slab);font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+.live-rate span{font-size:15px;opacity:.6;margin-left:2px}
+.live-tag{font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px}
+.live-tag i{width:8px;height:8px;border-radius:50%;background:var(--grey)}
+.live-tag.on i{background:#3DD68C;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.spark{display:block;width:100%;height:64px;margin:8px 0 10px}
+.live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px}
+.live-grid b{display:block;font-family:var(--slab);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.live-grid div{opacity:.9}
+.cond-group{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.cond-group .lbl{font-size:11px;opacity:.55;margin:4px 0 2px}
+.cond{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:10px;font-size:13.5px;border:1px solid transparent}
+.cond:hover{background:color-mix(in oklab,var(--page-ink) 6%,transparent)}
+.cond[aria-pressed="true"]{border-color:var(--cyan);background:color-mix(in oklab,var(--cyan) 10%,transparent)}
+.cond .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.cond .n{margin-left:auto;font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--panel-line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;padding:7px 0;border-radius:7px;font-size:13px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--cyan);color:#fff}
+.sim-btn{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--panel-line);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.sim-btn:disabled{opacity:.4;cursor:not-allowed}
+.credit{font-size:11px;opacity:.5;line-height:1.5}
+.demo-fab,.panel-close{display:none}
+
+/* ---------- app chrome ---------- */
+.sbar{position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:500;z-index:5;background:var(--app-bg)}
+.sbar .r{display:flex;gap:6px;align-items:center}
+.view{position:absolute;top:40px;left:0;right:0;bottom:72px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.nav{position:absolute;bottom:0;left:0;right:0;height:72px;border-top:1px solid #DDE7F0;background:#F7FBFE;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:8px}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--ink)}
+.nav button[aria-current="page"]{color:var(--cyan);font-weight:700}
+.nav::after{content:"";position:absolute;bottom:6px;left:50%;width:110px;height:3px;margin-left:-55px;border-radius:3px;background:#C9CED6}
+
+/* ---------- home ---------- */
+.home{text-align:center;padding:14px 20px 24px;display:flex;flex-direction:column;align-items:center}
+.status-ic{height:24px;display:flex;justify-content:center}
+.status-lbl{font-size:13px;margin-top:4px}
+.status-title{font-family:var(--slab);font-weight:600;font-size:18px;margin-top:2px;min-height:26px}
+.dial-row{position:relative;width:100%;display:flex;justify-content:center;margin-top:14px;touch-action:pan-y}
+.dial{width:200px;height:200px;position:relative}
+.dial svg{display:block;width:100%;height:100%;overflow:visible}
+.ring-rot{transform-origin:100px 100px}
+.is-live .ring-rot{animation:spin 9s linear infinite}
+.flow{display:none}
+.dial canvas.rive{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s}
+.dial.rive-on canvas.rive{opacity:1}
+.dial.rive-on svg{visibility:hidden}
+.is-live .flow{display:block;animation:flow 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{stroke-dashoffset:-528}}
+.is-error .ring-rot{animation:throb 1.6s ease-in-out infinite}
+@keyframes throb{50%{opacity:.82}}
+.swipe{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;color:#8E95A3;border-radius:50%}
+.swipe:hover{background:#F1F4F8}
+.swipe.next{right:-6px}.swipe.prev{left:-6px}
+.cp-name{font-family:var(--slab);font-weight:600;font-size:13.5px;margin-top:12px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#D5DAE2}
+.dots i.on{background:var(--cyan)}
+.chip{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;font-size:11.5px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.chip.purple{background:linear-gradient(90deg,var(--purple),var(--purple-2))}
+.chip.lime{background:var(--lime-2);color:var(--navy)}
+.chip.yellow{background:var(--yellow);color:var(--navy)}
+.chip.cyan{background:var(--cyan)}
+.vrow{width:100%;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;margin-top:16px}
+.vrow .sep{height:70px;background:#C9CED6}
+.vcell{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13.5px}
+.vcell .ic{color:var(--cyan);height:26px;display:grid;place-items:center}
+.vcell b{font-family:var(--slab);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.dim b{color:#9AA1AD}
+.card{width:100%;margin-top:18px;border:1px solid var(--card-line);border-radius:16px;padding:16px 18px;text-align:left}
+.card .cap{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.kv{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:6px 0}
+.kv .k-ic{width:22px;height:22px;border-radius:50%;background:var(--cyan);display:grid;place-items:center;color:#fff;flex:none}
+.kv b{margin-left:auto;font-family:var(--slab);font-weight:600;font-variant-numeric:tabular-nums}
+.kv .tick{animation:tick .5s ease-out}
+@keyframes tick{from{color:var(--cyan)}}
+.card.center{text-align:center;padding:20px 18px}
+.card.boostcard{border-color:#D7B7DE}
+.card.boostcard p:first-child{font-size:13.5px}
+.card.boostcard p.big{font-family:var(--slab);font-weight:600;font-size:14.5px;margin:6px 0 14px}
+.card.errcard{border-color:#F2A6A2;padding:24px 18px}
+.errcard .et{color:var(--red);font-weight:700;font-size:13px;margin:12px 0 6px}
+.errcard .eh{font-size:18px;line-height:1.35}
+.errcard .eb{font-size:13px;line-height:1.5;margin-top:12px;color:var(--ink-2)}
+.errcard .ecount{margin-top:14px;font-size:12px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.btn{width:100%;height:48px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;margin-top:22px;box-shadow:0 6px 14px -8px rgba(31,42,68,.6);transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.card .btn{margin-top:0}
+.btn.cyan{background:linear-gradient(90deg,var(--cyan-2),var(--cyan))}
+.btn.lime{background:linear-gradient(90deg,var(--lime),var(--lime-2));color:var(--navy)}
+.btn.purple{background:linear-gradient(90deg,var(--purple),var(--purple-2))}
+.btn.navy{background:linear-gradient(90deg,#2B4C8C,#0B5FD8)}
+.fade-in{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}}
+.slide-l{animation:slideL .35s ease}.slide-r{animation:slideR .35s ease}
+@keyframes slideL{from{opacity:0;transform:translateX(30px)}}
+@keyframes slideR{from{opacity:0;transform:translateX(-30px)}}
+
+/* ---------- sheet + toast ---------- */
+.scrim{position:absolute;inset:0;background:rgba(31,42,68,.35);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:12px 20px 28px;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:21;text-align:center}
+.sheet.open{transform:none}
+.grab{width:56px;height:4px;border-radius:4px;background:#C9CED6;margin:0 auto 18px}
+.sheet .bic{width:44px;height:44px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--purple-2));color:#fff}
+.sheet h3{font-family:var(--slab);font-weight:600;font-size:17px;margin-top:12px}
+.sheet p{font-size:13px;margin-top:8px;line-height:1.45}
+.picker{display:grid;grid-template-columns:1fr 1fr;border:1px solid #DCC6E2;border-radius:16px;margin:18px 0;padding:12px 10px}
+.picker h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.wheel{height:150px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel button{display:block;width:70px;margin:0 auto;height:30px;scroll-snap-align:center;font-size:14px;color:#9AA1AD;border-radius:8px}
+.wheel .pad{height:60px}
+.wheel button.sel{background:#EEF0F3;color:var(--ink);font-weight:700;font-size:16px}
+.toast{position:absolute;left:50%;top:48px;transform:translate(-50%,-12px);background:var(--navy);color:#fff;font-size:13px;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:30;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- history ---------- */
+.hist-banner{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;background:var(--red);color:#fff;font-weight:700;font-size:13.5px}
+.hist-top{background:linear-gradient(180deg,#152447,#1F3566);color:#fff;padding:14px 0 0}
+.toggle{display:flex;width:max-content;margin:0 auto;background:rgba(255,255,255,.12);border-radius:14px;padding:4px}
+.toggle button{padding:7px 18px;border-radius:10px;font-size:14px}
+.toggle button[aria-pressed="true"]{background:var(--cyan);font-weight:500}
+.datenav{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:12px}
+.datenav button{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
+.datenav b{font-family:var(--slab);font-weight:600;font-size:16px;min-width:120px;text-align:center}
+.datenav-sub{text-align:center;font-size:11.5px;opacity:.7;margin-top:2px}
+.chart{position:relative;height:150px;margin-top:14px;padding:0 6px;display:flex;align-items:flex-end;gap:3px;background:repeating-linear-gradient(180deg,transparent 0 29px,rgba(255,255,255,.08) 29px 30px)}
+.bar{flex:1;background:var(--cyan);border-radius:2px 2px 0 0;min-height:3px;transition:height .4s}
+.bar.solar{background:var(--yellow)}
+.bar.sel{background:#fff}
+.tip{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--navy);font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;margin-top:-8px}
+.chart-foot{display:flex;justify-content:space-between;align-items:center;background:#0E1A36;padding:7px 10px;font-size:12px;font-weight:700}
+.chart-foot button{display:flex;align-items:center;gap:4px}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--ink-2);padding:10px 0 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cp-switch{display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--slab);font-weight:600;font-size:13.5px;padding:12px 0 4px}
+.sess-h{text-align:center;font-size:14px;color:var(--ink-2);margin:12px 0 10px}
+.sess{display:flex;align-items:center;margin:0 16px 10px;background:#E4F4FA;border-radius:12px;padding:12px 14px;font-size:12px}
+.sess .l{display:flex;flex-direction:column;gap:5px}
+.sess .l div{display:flex;gap:6px;align-items:center}
+.sess .kw{font-family:var(--slab);font-weight:600;font-size:15px}
+.sess .gbp{margin-left:auto;font-family:var(--slab);font-weight:600;font-size:20px;color:#0E7FA0}
+.month-tot{display:grid;grid-template-columns:1fr 1fr 1fr;margin:6px 16px 14px;border:1px solid var(--card-line);border-radius:14px;padding:12px;text-align:center;font-size:11.5px;color:var(--ink-2)}
+.month-tot b{display:block;font-family:var(--slab);font-size:17px;color:var(--ink);margin-top:3px}
+
+/* ---------- settings ---------- */
+.set-h{font-family:var(--slab);font-weight:600;font-size:18px;text-align:center;padding:16px 0 18px;position:relative}
+.set-h .back{position:absolute;left:12px;top:12px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.srow{display:flex;align-items:center;gap:14px;width:100%;padding:0 20px;height:68px;border-top:1px solid var(--line);font-family:var(--slab);font-weight:500;font-size:15px;text-align:left}
+.srow:last-of-type{border-bottom:1px solid var(--line)}
+.srow:hover{background:var(--soft)}
+.srow .ic{color:var(--cyan);display:grid}
+.srow .ic.red{color:var(--red)}
+.srow .chev{margin-left:auto}
+.slink{display:flex;width:100%;justify-content:space-between;align-items:center;padding:12px 22px;font-size:14px}
+.slink:first-of-type{margin-top:16px}
+.logout{display:block;width:calc(100% - 28px);margin:22px 14px;height:52px;border-radius:12px;background:#EFEFEF;color:var(--red);font-size:15px;font-weight:500}
+.cpcard{margin:0 16px 14px;border:1px solid var(--card-line);border-radius:16px;padding:16px}
+.cpcard h4{font-family:var(--slab);font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.cpcard h4 .st{margin-left:auto;font-family:var(--sans);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#E4F4FA;color:#0E7FA0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;margin-top:12px}
+.trow + .trow{margin-top:0}
+.trow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.switch{width:46px;height:28px;border-radius:99px;background:#C9CED6;position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--cyan)}
+.switch[aria-checked="true"]::after{transform:translateX(18px)}
+.sched{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;width:100%;text-align:left}
+.sched .sw{width:10px;height:10px;border-radius:50%}
+.sched span:last-child{margin-left:auto;color:var(--muted);font-size:12.5px}
+
+
+/* ---------- wi-fi setup flow ---------- */
+.phone.no-nav .nav{display:none}
+.phone.no-nav .view{bottom:0}
+.wf{min-height:100%;position:relative;padding:12px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:radial-gradient(circle at 180px 133px,#EEF8FB 0 180px,#F4FAFC 180px 246px,#F9FCFD 246px 311px,#fff 311px)}
+.wf.plain{background:#fff}
+.wf-head{width:100%;position:relative;font-family:var(--slab);font-weight:600;font-size:17px;padding:10px 30px;min-height:44px}
+.wf-head .back{position:absolute;left:-8px;top:4px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.wf .dial{margin-top:10px}
+.wf h2{font-family:var(--slab);font-weight:600;font-size:19px;line-height:1.35;margin-top:22px;max-width:290px}
+.wf p.body{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin-top:10px;max-width:300px}
+.steps{list-style:none;width:100%;margin-top:18px;text-align:left;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:14px;align-items:flex-start;font-size:14.5px;line-height:1.4}
+.steps li span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cyan);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px;margin-top:-4px}
+.waiting{margin-top:18px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.waiting i{width:14px;height:14px;border-radius:50%;border:2px solid #CDE9F2;border-top-color:var(--cyan);animation:spin .8s linear infinite}
+.support{margin-top:auto;padding-top:22px;font-size:14px;color:var(--ink-2)}
+.support b{color:var(--cyan)}
+.wf .btn{margin-top:24px}
+.wf-err-ic{width:50px;height:50px;border-radius:50%;background:#FDECEC;color:var(--red);display:grid;place-items:center;margin-top:18px}
+.wf-hi{font-family:var(--slab);font-weight:600;font-size:18px;margin-top:16px;align-self:flex-start;text-align:left}
+.wf-hi + p.body{text-align:left;align-self:flex-start;max-width:none;margin-top:8px}
+.wf-status{margin-top:6px}
+.netlbl{align-self:flex-start;font-size:14.5px;margin:30px 3px 10px}
+.net{display:flex;align-items:center;gap:10px;width:calc(100% + 20px);margin:0 -10px 10px;height:65px;padding:0 20px;border-radius:14px;border:1px solid var(--card-line);background:#fff;font-size:15px;font-weight:500;text-align:left}
+.net:hover{background:var(--soft)}
+.net .lk{margin-left:auto;color:var(--ink);display:grid}
+.net .wi{color:var(--cyan);display:grid}
+.wf-ic{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--cyan-2),var(--cyan));color:#fff;display:grid;place-items:center;margin-top:60px}
+.field{position:relative;width:100%;margin-top:26px}
+.field input{width:100%;height:60px;border-radius:12px;border:1px solid #B9C2CF;padding:0 52px 0 18px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.field input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,169,206,.18)}
+.field button{position:absolute;right:10px;top:12px;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ring-ex{display:flex;align-items:center;gap:22px;text-align:left;width:100%;margin-top:22px;font-size:13.5px;line-height:1.45}
+.ring-ex .lr{flex:none;width:100px;height:100px;border-radius:50%;border:11px solid}
+.ring-ex .lr.red{border-color:#F03A2E;box-shadow:0 0 18px rgba(240,58,46,.45),inset 0 0 10px rgba(240,58,46,.3)}
+.ring-ex .lr.green{border-color:#5DC24A;box-shadow:0 0 18px rgba(93,194,74,.45),inset 0 0 10px rgba(93,194,74,.3)}
+.btn-sm{margin-top:10px;height:42px;padding:0 26px;border-radius:10px;border:1.5px solid var(--cyan);color:var(--cyan);font-weight:500;font-size:14px}
+.done-h{font-family:var(--slab);font-weight:600;font-size:19px;margin-top:40px}
+.done-sub{font-weight:700;font-size:15px;margin-top:20px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- small screens: the phone IS the screen ---------- */
+@media (max-width: 760px){
+  body{overflow:hidden}
+  .stage{padding:0;display:block}
+  .device-wrap{width:100vw;height:100dvh}
+  .device{width:100vw;height:100dvh;transform:none;border-radius:0;padding:0;box-shadow:none;background:#fff}
+  .phone{width:100%;height:100%;border-radius:0}
+  .sbar{display:none}
+  .view{top:env(safe-area-inset-top)}
+  .panel{position:fixed;inset:auto 0 0 0;width:auto;max-height:82dvh;border-radius:20px 20px 0 0;z-index:50;transform:translateY(105%);transition:transform .3s;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .panel.open{transform:none}
+  .panel-close{display:grid;place-items:center;position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:color-mix(in oklab,var(--page-ink) 8%,transparent)}
+  .demo-fab{display:flex;align-items:center;gap:6px;position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:40;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device-wrap" id="deviceWrap">
+    <div class="device">
+      <div class="phone" id="phone">
+        <div class="sbar" aria-hidden="true"><span id="clock">09:34</span><span class="r">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.8 10.8 0 0 0 8 .4C5.2.4 2.5 1.5.5 3.4l1.2 1.3C3.4 3.1 5.6 2.2 8 2.2Zm0 3.4c1.5 0 2.9.6 3.9 1.5l1.2-1.3A7.3 7.3 0 0 0 8 3.9c-1.9 0-3.7.7-5.1 1.9l1.2 1.3c1-.9 2.4-1.5 3.9-1.5Zm0 3.4c.6 0 1.2.2 1.6.6L8 11.6 6.4 9.6c.4-.4 1-.6 1.6-.6Z"/></svg>
+          <svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="3.8" y="5.5" width="2.4" height="6.5" rx=".5"/><rect x="7.6" y="3" width="2.4" height="9" rx=".5" opacity=".35"/><rect x="11.4" y="0" width="2.4" height="12" rx=".5" opacity=".35"/></svg>
+          99% <svg width="9" height="14" viewBox="0 0 9 14" fill="currentColor"><rect x="2.5" y="0" width="4" height="1.5" rx=".5"/><rect x="0" y="1.5" width="9" height="12.5" rx="1.5"/></svg></span></div>
+        <main class="view" id="view" aria-live="polite"></main>
+        <nav class="nav" aria-label="Main">
+          <button data-tab="home" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/></svg>Home</button>
+          <button data-tab="history"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="4" height="9"/><rect x="10" y="5" width="4" height="15"/><rect x="16" y="8" width="4" height="12"/></svg>History</button>
+          <button data-tab="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="3.2"/></svg>Settings</button>
+        </nav>
+        <div class="scrim" id="scrim"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="grab"></div>
+          <div class="bic"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+          <h3 id="sheetTitle">Set Boost Duration</h3>
+          <p>The vehicle will be charged at full power<br>while the boost is active.</p>
+          <div class="picker">
+            <div><h4>Hours</h4><div class="wheel" id="wheelH"></div></div>
+            <div><h4>Mins</h4><div class="wheel" id="wheelM"></div></div>
+          </div>
+          <button class="btn purple" id="boostDone" style="margin-top:0">Done</button>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Prototype controls">
+    <button class="panel-close" id="panelClose" aria-label="Close demo controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+    <div>
+      <h1>Veva <small>Prototype</small></h1>
+      <p class="lede">EV charge point app. Click through the app itself, or jump to any charge point condition below. All data is simulated.</p>
+    </div>
+    <section class="live" aria-label="Live charge point data">
+      <div class="live-top">
+        <div class="live-rate" id="pRate">0.0<span>kW</span></div>
+        <div class="live-tag" id="pTag"><i></i><span>Idle</span></div>
+      </div>
+      <svg class="spark" id="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="live-grid">
+        <div>Energy<b id="pKwh">0.00 kWh</b></div>
+        <div>Cost<b id="pCost">£0.00</b></div>
+        <div>Tariff<b id="pTariff">19.6p</b></div>
+      </div>
+    </section>
+    <section>
+      <h2>Charge point conditions</h2>
+      <div id="condList"></div>
+    </section>
+    <section>
+      <h2>Simulation speed</h2>
+      <div class="seg" id="speed" role="group" aria-label="Simulation speed">
+        <button data-s="1">1×</button><button data-s="10" aria-pressed="true">10×</button><button data-s="60">60×</button>
+      </div>
+      <button class="sim-btn" id="cloudBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.86A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19Z"/></svg>Pass a cloud over the panels</button>
+      <label class="sim-btn" style="cursor:pointer"><input type="checkbox" id="failWifi"> Wi-Fi setup: fail the first attempt</label>
+      <button class="sim-btn" id="gridBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Grid demand spike</button>
+    </section>
+    <p class="credit">Designed by Irina Csapo. Interactive prototype built from the Veva Mobile UI file. Not a live product.</p>
+  </aside>
+</div>
+<button class="demo-fab" id="demoFab" aria-controls="panel" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Demo</button>
+
+<script src="rive/rive.js"></script>
+<script>
+(() => {
+/* ================= icons ================= */
+const I = {
+  status:c=>`<svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"><path d="M7 5.5a9 9 0 0 0 0 13M4 3a12.5 12.5 0 0 0 0 18M19 5.5a9 9 0 0 1 0 13M22 3a12.5 12.5 0 0 1 0 18"/><path d="M14 6.5 10.5 12.5h5L12 18" stroke-linejoin="round"/></svg>`,
+  car:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 11 7 6h10l2 5M4 11h16v6H4zM6 17v2h3v-2M15 17v2h3v-2"/><circle cx="8" cy="14" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg>`,
+  batt:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 6H4v12h5M15 6h5v12h-5M22 10v4"/><path d="m13 7-3 5h4l-3 5" /></svg>`,
+  solar:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h16l1.5 10h-19zM12 5v10M3.2 10h17.6M8 5l-.5 10M16 5l.5 10M12 15v4M8 19h8"/></svg>`,
+  clock:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v6l4 2"/></svg>`,
+  bolt:`<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  pound:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M16 7a4 4 0 0 0-7 2.5V19M6 13h8M6 19h11"/></svg>`,
+  warn:`<svg width="34" height="30" viewBox="0 0 24 22" fill="#E8282B"><path d="M12 1 23 21H1z"/><path d="M12 8v6M12 16.5v1.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  chevR:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>`,
+  chevL:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>`,
+  arrowR:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  user:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2a6.5 6.5 0 0 1 11 0"/></svg>`,
+  cal:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="7" y="13" width="3" height="3" fill="currentColor" stroke="none"/></svg>`,
+  poundc:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 8.5a2.5 2.5 0 0 0-4.5 1.5v6M8.5 12.5h5M8.5 16h7"/></svg>`,
+  wifi:`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6c3.3 0 6.3 1.3 8.5 3.4l-1.3 1.3A10.2 10.2 0 0 0 12 7.8c-2.8 0-5.4 1.1-7.2 2.9L3.5 9.4A12 12 0 0 1 12 6Zm0 4c2.2 0 4.2.9 5.7 2.3l-1.3 1.3A6.1 6.1 0 0 0 12 11.8c-1.7 0-3.3.7-4.4 1.8l-1.3-1.3A8 8 0 0 1 12 10Zm0 4c1.1 0 2.1.4 2.8 1.2L12 18l-2.8-2.8c.7-.8 1.7-1.2 2.8-1.2Z"/></svg>`,
+  help:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h16v13H9l-5 4z"/><path d="M10 8.5a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4M12 14.2v.3" stroke-linecap="round"/></svg>`,
+  trash:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h16M9 6V3.5h6V6M6 6l1 15h10l1-15M10 11l4 5M14 11l-4 5"/></svg>`,
+  sun:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E7FA0" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>`,
+  hglass:`<svg width="12" height="12" viewBox="0 0 24 24" fill="#1F2A44"><path d="M6 2h12v5l-4 5 4 5v5H6v-5l4-5-4-5z"/></svg>`,
+  clk:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1F2A44" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  boltd:`<svg width="14" height="14" viewBox="0 0 24 24" fill="#1F2A44"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+};
+
+/* ================= rings ================= */
+const RINGS = {
+  grey:   ['#8F96A3','#E1E4E9'],
+  cyan:   ['#00A9CE','#40CDEB'],
+  green:  ['#CEDC00','#5DB94A'],
+  yellow: ['#FFE100','#CEDC00'],
+  purple: ['#7E2A85','#C023E6'],
+  red:    ['#E8282B','#F47B20'],
+  seg:    ['#163F92','#2E73DB'],
+};
+const VEVA_LOGO = `<g fill="#1F2A44"><path d="M78.67 92.12 73.73 102.27 68.87 92.12H65.96L73.68 107.87 81.57 92.12z"/><path d="M118.39 107.87h2.9l4.94-10.15 4.86 10.15H134l-7.71-15.75z"/><path d="M96.76 94.2h-7.05v4.58h6.85v2.08h-6.85v4.93h7.05v2.08h-9.71V92.12h9.71z"/><path d="M104.96 92.12 109.83 102.27 114.76 92.12h2.9L109.77 107.87 102.05 92.12z"/><path d="M75 92.12C78.36 81.51 88.29 73.8 99.99 73.8c11.04 0 20.51 6.86 24.36 16.55l1.26-2.51C121.04 78.27 111.28 71.64 99.99 71.64c-12.9 0-23.82 8.66-27.24 20.48z"/><path d="M124.98 107.87C121.63 118.48 111.69 126.19 99.99 126.19c-11.01 0-20.46-6.83-24.33-16.48l-1.26 2.51c4.57 9.53 14.32 16.13 25.59 16.13 12.9 0 23.82-8.67 27.24-20.48z"/></g>`;
+function dial(kind){
+  const [a,b] = RINGS[kind]; const id = 'g'+kind;
+  const seg = kind==='seg';
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Charge point dial">
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+      <linearGradient id="gbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFEFEF"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#9D9D9D" flood-opacity=".45"/></filter>
+    </defs>
+    <g class="ring-rot"><circle cx="100" cy="100" r="84" fill="none" stroke="url(#${id})" stroke-width="${seg?17:15}" ${seg?'stroke-dasharray="12.6 5" ':''}/></g>
+    <circle class="flow" cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="15" stroke-dasharray="34 494" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+    <circle cx="100" cy="99" r="53" fill="#fff" stroke="url(#gbg)" stroke-width="30"/>
+    <circle cx="100" cy="100" r="53" fill="#fff" filter="url(#sh)"/>
+    ${VEVA_LOGO}
+  </svg>`;
+}
+
+/* ================= conditions ================= */
+const ICON_C = {grey:'#9AA1AD',cyan:'#00A9CE',lime:'#C2CF00',red:'#E8282B'};
+const COND = {
+  unknown:  {num:'',  title:'Not connected',             list:'Status unknown',          ring:'grey',  ic:'grey', veh:'Not Connected', rate:'na', card:'last-empty', dim:true},
+  standby:  {num:1,   title:'Standby',                   list:'Standby, EV not plugged in', ring:'cyan', ic:'cyan', veh:'Not Connected', rate:'na', card:'last'},
+  charging: {num:2,   title:'Charging',                  list:'Charging',                 ring:'green', ic:'lime', veh:'Connected', rate:'live', card:'live', live:true, tariff:.196, btn:['Pause Charge','cyan','pause']},
+  pausedApp:{num:3,   title:'Charging paused by app',    list:'Paused by app',            ring:'seg',   ic:'cyan', veh:'Connected', rate:'zero', card:'live', btn:['Restart Charge','lime','resume']},
+  pausedEv: {num:4,   title:'Charging paused by vehicle',list:'Paused by vehicle',        ring:'seg',   ic:'cyan', veh:'Connected', rate:'zero', card:'live'},
+  waiting:  {num:5,   title:'Waiting',                   list:'Waiting for schedule',     ring:'purple',ic:'cyan', veh:'Connected', rate:'na', card:'boost', chip:['purple','Scheduled Charge Start: 18:00']},
+  boost:    {num:6,   title:'Charging (Boost Override)', list:'Boost override',           ring:'purple',ic:'lime', veh:'Connected', rate:'live', card:'live', live:true, tariff:.196, chip:['purple','boost'], btn:['End Boost','navy','endBoost']},
+  scheduled:{num:7,   title:'Scheduled charge',          list:'Scheduled charge',         ring:'green', ic:'lime', veh:'Connected', rate:'live', card:'live', live:true, tariff:.075, chip:['lime','Scheduled charge in progress'], btn:['Pause Charge','navy','pause']},
+  solar:    {num:8,   title:'Solar charging',            list:'Solar charge',             ring:'yellow',ic:'lime', veh:'Connected', rate:'live', card:'live', live:true, tariff:0, solar:true, chip:['yellow','Solar charge in progress'], btn:['Activate Boost','purple','boostSheet']},
+  delay:    {num:9,   title:'Waiting (Random Delay)',    list:'Random delay',             ring:'purple',ic:'cyan', veh:'Connected', rate:'na', card:'none', chip:['purple','delay'], btn:['Cancel Delay','purple','cancelDelay']},
+  holiday:  {num:10,  title:'Holiday Mode',              list:'Holiday mode',             ring:'cyan',  ic:'cyan', veh:'Not Connected', rate:'na', card:'holiday', chip:['cyan','Charge point disabled']},
+  noWifi:   {num:'',  title:'Not Connected',             list:'Not on Wi-Fi (setup flow)', ring:'grey', ic:'grey', veh:'Not Connected', rate:'na', card:'none'},
+  error:    {num:11,  title:'Error',                     list:'Error, too warm',          ring:'red',   ic:'red',  veh:'Connected', rate:'zero', card:'error'},
+};
+const GROUPS = [
+  ['No vehicle', ['unknown','standby','holiday']],
+  ['Charging', ['charging','boost','scheduled','solar']],
+  ['Paused or waiting', ['pausedApp','pausedEv','waiting','delay']],
+  ['Fault', ['error']],
+  ['Setup', ['noWifi']],
+];
+const DOT = k => { const [a,b]=RINGS[COND[k].ring]; return `linear-gradient(135deg,${a},${b})`; };
+
+/* ================= state ================= */
+const chargers = [
+  {name:'Veva - Front House', cond:'charging', sec:3720, kwh:12.5, cost:2.45, rate:7.2, last:{sec:3600,kwh:12.5,cost:2.45}, holiday:false},
+  {name:'Veva - Garage',      cond:'standby',  sec:0,    kwh:0,    cost:0,    rate:0,   last:{sec:5280,kwh:9.8,cost:1.92},  holiday:false},
+];
+let cur = 0, tab = 'home', sub = null, speed = 10;
+let boostLeft = 0, boostFrom = 'waiting', delayLeft = 0, errorLeft = 0;
+let cloud = 0, spike = 0, simT = 0;
+const hist = new Array(120).fill(7.2);
+const ch = () => chargers[cur];
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const view = $('#view'); const phone = $('#phone');
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const fmtDur = s => `${Math.floor(s/3600)}h ${pad(s%3600/60)}m ${pad(s%60)}s`;
+const fmtHM = s => `${pad(s/3600)}:${pad(s%3600/60)}`;
+const fmtMS = s => `${pad(s/60)}:${pad(s%60)}`;
+const gbp = v => '£'+v.toFixed(2);
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ================= HOME ================= */
+function chipText(c){
+  if(c.chip[1]==='boost') return `Boost charge active: ${fmtHM(boostLeft)} left`;
+  if(c.chip[1]==='delay') return `Random delay: charging starts in ${fmtMS(delayLeft)}`;
+  return c.chip[1];
+}
+function rateText(c,x){ return c.rate==='na' ? 'N/A' : c.rate==='zero' ? '0kW' : x.rate.toFixed(1)+'kW'; }
+function renderHome(anim){
+  if(ch().cond==='noWifi') return renderWifi();
+  phone.classList.remove('no-nav');
+  const x = ch(), c = COND[x.cond];
+  const card = (() => {
+    if(c.card==='live' || c.card==='last' || c.card==='last-empty'){
+      const src = c.card==='live' ? x : x.last; const empty = c.card==='last-empty';
+      return `<div class="card">${c.card!=='live'?'<p class="cap">Last charging session:</p>':''}
+        <div class="kv"><span class="k-ic">${I.clock}</span>Charge duration:<b id="hDur">${empty?'N/A':fmtDur(src.sec)}</b></div>
+        <div class="kv"><span class="k-ic">${I.bolt}</span>Charge added:<b id="hKwh">${empty?'N/A':src.kwh.toFixed(2)+'kWh'}</b></div>
+        <div class="kv"><span class="k-ic">${I.pound}</span>Cost:<b id="hCost">${empty?'N/A':gbp(src.cost)}</b></div></div>`;
+    }
+    if(c.card==='boost') return `<div class="card center boostcard"><p>Activate Boost</p><p class="big">This allows your vehicle to begin charging immediately.</p><button class="btn purple" data-act="boostSheet">Activate Boost</button></div>`;
+    if(c.card==='holiday') return `<div class="card center"><p class="big" style="font-family:var(--slab);font-weight:600;font-size:15px;margin-bottom:16px">Disable Holiday Mode<br>through Settings</p><button class="btn cyan" data-act="goSettings">Go to Settings</button></div>`;
+    if(c.card==='error') return `<div class="card center errcard">${I.warn}<p class="et">Error Alert</p><p class="eh">Charger is too warm and had to stop charging to cool down.</p><p class="eb">Charger too warm and has temporarily halted charging to cool down. Charging should resume automatically. Please wait 30 mins.</p><p class="ecount" id="hErr">Resuming in ${fmtMS(errorLeft)}</p></div>`;
+    return '';
+  })();
+  view.innerHTML = `<section class="home ${c.live?'is-live':''} ${x.cond==='error'?'is-error':''}">
+    <div class="status-ic">${I.status(ICON_C[c.ic])}</div>
+    <p class="status-lbl">Status</p>
+    <h1 class="status-title">${c.title}</h1>
+    <div class="${anim||'fade-in'}" style="width:100%">
+      <div class="dial-row" id="dialRow">
+        ${cur>0?`<button class="swipe prev" data-act="prev" aria-label="Previous charge point">${I.chevL}</button>`:''}
+        <div class="dial">${dial(c.ring)}</div>
+        ${cur<chargers.length-1?`<button class="swipe next" data-act="next" aria-label="Next charge point">${I.chevR}</button>`:''}
+      </div>
+      <p class="cp-name">${x.name}</p>
+      <div class="dots" aria-label="Charge point ${cur+1} of ${chargers.length}">${chargers.map((_,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>
+      ${c.chip?`<span class="chip ${c.chip[0]}" id="hChip">${chipText(c)}</span>`:''}
+      <div class="vrow ${c.dim?'dim':''}">
+        <div class="vcell"><span class="ic">${I.car}</span>Vehicle Status:<b>${c.veh}</b></div>
+        <div class="sep"></div>
+        <div class="vcell"><span class="ic">${c.solar?I.solar:I.batt}</span>Charge Rate:<b id="hRate">${rateText(c,x)}</b></div>
+      </div>
+      ${card}
+      ${c.btn?`<button class="btn ${c.btn[1]}" data-act="${c.btn[2]}">${c.btn[0]}</button>`:''}
+    </div>
+  </section>`;
+  bindSwipe(); mountRive();
+}
+function bindSwipe(){
+  const el = $('#dialRow'); if(!el) return; let sx=null;
+  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  el.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null;
+    if(dx<-40) go(cur+1); else if(dx>40) go(cur-1); });
+}
+function go(i){ if(i<0||i>=chargers.length||i===cur) return; const dir = i>cur?'slide-l':'slide-r'; cur=i; hist.fill(chargers[i].rate); renderHome(dir); renderPanel(); }
+
+/* ================= RIVE DIALS ================= */
+const RIVE_AB = {
+  unknown:'Status: chargepoint not connected', standby:'EV not connected, not charging (Cond. 1) - v2',
+  charging:'EV connected and charging (Cond. 2)', pausedApp:'EV connected, charging paused by app (Cond. 3)',
+  pausedEv:'EV connected, charging paused by EV (Cond. 4)', waiting:'EV connected, waiting for scheduled charge (Cond. 5)',
+  boost:'EV connected, Charging, Boost Override (Cond. 6)', scheduled:'EV connected, scheduled charge in progress (Cond. 7)',
+  solar:'EV connected, solar charge in progress (Cond. 8)', delay:'EV connected, waiting for random delay to end (Cond.9)',
+  holiday:'Holiday mode enabled (Cond.10)', error:'Chargepoint is in error state (Cond.11)',
+};
+let riveBuf=null, riveInst=null, riveAb=null;
+const riveCanvas=document.createElement('canvas'); riveCanvas.className='rive'; riveCanvas.setAttribute('aria-hidden','true');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduceMotion && window.rive){
+  try{ rive.RuntimeLoader.setWasmUrl('rive/rive.wasm');
+    fetch('rive/veva-dials.riv').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{ riveBuf=b; if(tab==='home') mountRive(); }).catch(()=>{});
+  }catch(e){}
+}
+function mountRive(){
+  const d=view.querySelector('.dial'); if(!d||!riveBuf) return;
+  const ab=d.dataset.ab||RIVE_AB[ch().cond]; d.appendChild(riveCanvas);
+  if(ab===riveAb && riveInst){ d.classList.add('rive-on'); return; }
+  try{ riveInst?.cleanup(); }catch(e){}
+  riveAb=ab;
+  riveInst=new rive.Rive({buffer:riveBuf, canvas:riveCanvas, artboard:ab, stateMachines:'State Machine 1', autoplay:true,
+    layout:new rive.Layout({fit:rive.Fit.Contain}),
+    onLoad:()=>{ riveInst.resizeDrawingSurfaceToCanvas(); view.querySelector('.dial')?.classList.add('rive-on'); }});
+}
+
+/* ================= WI-FI SETUP ================= */
+let wifiStep='home', wifiNet='SKY-096885', wifiFail=false, wifiFailedOnce=false, wifiTimer=null, pwShow=false;
+const WIFI_AB = { home:'Status: chargepoint not connected', instr:'Status: chargepoint witing to connect to wi-fi',
+  instrErr:'Status: chargepoint connection error', apOk:'Status: chargepoint connected to wi-fi' };
+const WIFI_BACK = { instr:'home', instrErr:'home', apOk:'instr', list:'apOk', pass:'list', done:'pass' };
+const ICW = {
+  wifiErr:`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c4.3 0 8.3 1.5 11.4 4.2L12 21 .6 7.2A17.9 17.9 0 0 1 12 3Zm0 2C8.8 5 5.8 6 3.4 7.6L12 18l3-3.7V12h2v-.1l1.9-2.4A14.5 14.5 0 0 0 12 5Zm9 9v2h-2v-2h2Zm0-5v4h-2V9h2Z" opacity=".95"/></svg>`,
+  lock:`<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h1V7a6 6 0 1 1 12 0v1Zm-2 0V7a4 4 0 1 0-8 0v1h8Zm-5 6v4h2v-4h-2Z"/></svg>`,
+  wifi:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M.7 7.2A17.9 17.9 0 0 1 12 3c4.3 0 8.3 1.5 11.3 4.2l-1.4 1.4A16 16 0 0 0 12 5C8.2 5 4.7 6.3 2.1 8.6L.7 7.2Zm3.5 3.6A12.3 12.3 0 0 1 12 8c2.9 0 5.6 1 7.8 2.8l-1.4 1.4A10.4 10.4 0 0 0 12 10c-2.4 0-4.6.8-6.3 2.2l-1.5-1.4Zm3.6 3.5A6.7 6.7 0 0 1 12 13c1.6 0 3.1.5 4.2 1.4l-1.4 1.4A4.8 4.8 0 0 0 12 15c-1 0-2 .3-2.8.8l-1.4-1.5ZM12 21l-2.2-2.2c.6-.5 1.4-.8 2.2-.8.8 0 1.6.3 2.2.8L12 21Z"/></svg>`,
+  eye:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>`,
+};
+const NETS = ['vodafone0987FE','SKY-096885','BT Wi-Fi','BT-Vfon'];
+const support = `<p class="support">Having problems? <b>Contact Support</b></p>`;
+const head = (back=true) => `<div class="wf-head">${back?`<button class="back" data-wf="back" aria-label="Back">${I.chevL}</button>`:''}Connect charge point to Wi-Fi</div>`;
+const STEPS = `<ol class="steps">
+  <li><span>1</span>Press and hold button for 2 seconds on charger point</li>
+  <li><span>2</span>Open your phone Wi-Fi settings</li>
+  <li><span>3</span>Connect to Wi-Fi: ‘Veva Setup’</li>
+  <li><span>4</span>Return to app</li></ol>`;
+function startWifi(step){ tab='home'; sub=null; if(ch().cond!=='noWifi') setCond('noWifi'); wifiStep=step; render(); }
+function wifiGo(to){
+  clearTimeout(wifiTimer);
+  if(to==='back') to = WIFI_BACK[wifiStep] || 'home';
+  if(to==='finish'){ const x=ch(); x.cond='noWifi'; setCond('standby'); wifiStep='home'; render(); toast(`Charge point connected to ${wifiNet}`); return; }
+  if(to.startsWith('net:')){ wifiNet=to.slice(4); to='pass'; }
+  wifiStep=to; pwShow=false; renderWifi();
+}
+function renderWifi(){
+  phone.classList.add('no-nav'); clearTimeout(wifiTimer);
+  const dialEl = ab => `<div class="dial" data-ab="${ab}">${dial('grey')}</div>`;
+  const S = {
+    home: ()=>`<section class="wf plain fade-in">
+        <div class="status-ic wf-status">${I.status(ICON_C.grey)}</div><p class="status-lbl">Status</p><h1 class="status-title">Not Connected</h1>
+        ${dialEl(WIFI_AB.home)}
+        <div class="wf-err-ic">${ICW.wifiErr}</div>
+        <p class="wf-hi">Hi John,</p>
+        <p class="body">Your charge point is not connected to Wi-Fi. Please follow the instructions on the next screen to connect your charge point to Wi-Fi.</p>
+        <button class="btn cyan" data-wf="instr">Connect charge point to Veva Wi-Fi</button>${support}</section>`,
+    instr: ()=>`<section class="wf fade-in">${head()}${dialEl(WIFI_AB.instr)}
+        <h2>Connect to your charge point first</h2>${STEPS}
+        <p class="waiting"><i></i>Waiting for your charge point…</p>${support}</section>`,
+    instrErr: ()=>`<section class="wf fade-in">${head()}${dialEl(WIFI_AB.instrErr)}
+        <p class="body" style="margin-top:22px;font-size:15px;color:var(--ink)">Something went wrong and we couldn’t connect to your charge point. Please try these steps again.</p>${STEPS}
+        <p class="waiting"><i></i>Waiting for your charge point…</p>${support}</section>`,
+    apOk: ()=>`<section class="wf fade-in">${head()}${dialEl(WIFI_AB.apOk)}
+        <h2>You are now connected to the Veva charge point.</h2>
+        <p class="body" style="margin-top:60px">The next step is to connect your charge point to your home Wi-Fi.</p>
+        <button class="btn cyan" data-wf="list">Connect charge point to home Wi-Fi</button>${support}</section>`,
+    list: ()=>`<section class="wf fade-in">${head()}
+        <p class="netlbl">Select the network you want to connect to:</p>
+        ${NETS.map(n=>`<button class="net" data-wf="net:${n}">${n}<span class="lk">${ICW.lock}</span><span class="wi">${ICW.wifi(20)}</span></button>`).join('')}
+        ${support}</section>`,
+    pass: ()=>`<section class="wf fade-in">${head()}
+        <div class="wf-ic">${ICW.wifi(30)}</div>
+        <h2 style="font-family:var(--sans);font-weight:500;font-size:16px;margin-top:28px">Enter the password for ${wifiNet}</h2>
+        <div class="field"><input id="pw" type="${pwShow?'text':'password'}" placeholder="Password" autocomplete="off" aria-label="Wi-Fi password"><button data-wf="eye" aria-label="Show password">${ICW.eye}</button></div>
+        <button class="btn cyan" id="joinBtn" data-wf="join" disabled>Join</button>${support}</section>`,
+    joining: ()=>`<section class="wf fade-in">${head(false)}${dialEl(WIFI_AB.instr)}
+        <h2>Connecting to ${wifiNet}…</h2><p class="waiting"><i></i>This can take up to a minute</p>${support}</section>`,
+    done: ()=>`<section class="wf plain fade-in">${head()}
+        <p class="done-h">Wi-Fi Network setup complete.</p>
+        <p class="done-sub">Check the charge point light ring</p>
+        <p class="body" style="margin-top:4px">If the light ring is red, please retry setup.</p>
+        <div class="ring-ex"><span class="lr red"></span><div>If the light ring shows red, there’s a problem with the Wi-Fi connection, re-type your password and please try again.<br><button class="btn-sm" data-wf="pass">Retry Setup</button></div></div>
+        <div class="ring-ex"><span class="lr green"></span><div>If the light ring shows green, you are connected to the Wi-Fi network successfully.</div></div>
+        <button class="btn cyan" data-wf="finish">Finish Setup</button>${support}</section>`,
+  };
+  if(wifiStep==='eye'){ wifiStep='pass'; }
+  view.innerHTML = S[wifiStep](); view.scrollTop=0; mountRive();
+  if(wifiStep==='instr' || wifiStep==='instrErr'){
+    wifiTimer=setTimeout(()=>{ if(wifiFail && !wifiFailedOnce){ wifiFailedOnce=true; wifiGo('instrErr'); } else { wifiFailedOnce=false; wifiGo('apOk'); } }, 4200);
+  }
+  if(wifiStep==='joining') wifiTimer=setTimeout(()=>wifiGo('done'), 2600);
+  const pw=$('#pw'); if(pw){ pw.addEventListener('input',()=>{ $('#joinBtn').disabled=!pw.value; }); }
+}
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-wf]'); if(!t) return;
+  if(t.dataset.wf==='eye'){ e.stopImmediatePropagation(); const pw=$('#pw'); pw.type = pw.type==='password'?'text':'password'; return; }
+  if(t.dataset.wf==='join'){ e.stopImmediatePropagation(); wifiGo('joining'); }
+}, true);
+
+/* ================= HISTORY ================= */
+let hMode='daily', hDay=0, hHalf=1, hSel=null, hCp=0;
+function rng(seed){ let s=seed*9301+49297; return ()=>((s=(s*9301+49297)%233280)/233280); }
+function dayData(d,cp){
+  const r=rng(d*7+cp*131+11), out=[];
+  for(let i=0;i<48;i++){
+    const h=i/2; let v=0, solar=false;
+    if(h<4.5 && h>=0.5) v = 5+ r()*2.4;              // off-peak overnight
+    else if(h>=10 && h<15.5 && r()>.25){ v = 1.2+Math.sin((h-10)/5.5*Math.PI)*4.5*r()+.6; solar=true; }
+    else if(h>=17 && h<20 && r()>.55) v = 6.8+r()*.6;
+    else if(r()>.85) v = .3+r()*1.2;
+    out.push({v:+v.toFixed(1),solar});
+  }
+  return out;
+}
+function dateStr(off){ const d=new Date(); d.setDate(d.getDate()+off); return d; }
+function renderHistory(){
+  phone.classList.remove('no-nav');
+  const daily = hMode==='daily';
+  let bars, labelL, labelR, title, sub2;
+  if(daily){
+    const data = dayData(hDay,hCp); bars = data.slice(hHalf*24-24, hHalf*24).map((b,i)=>({...b,lab:`${pad((hHalf-1)*12+i/2)}:${i%2?'30':'00'}`}));
+    labelL = hHalf===1?'00:00':'12:00'; labelR = hHalf===1?'12:00':'24:00';
+    title = dateStr(hDay).toLocaleDateString('en-GB',{day:'numeric',month:'long'}); sub2='kWh charge per 30 mins';
+  } else {
+    const d=dateStr(0); d.setMonth(d.getMonth()+hDay); const days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    const r=rng(d.getMonth()+hCp*50+3); bars=[]; for(let i=1;i<=days;i++){ const v=r()>.3? 6+r()*22:0; bars.push({v:+v.toFixed(1),solar:r()>.7,lab:`${i} ${d.toLocaleDateString('en-GB',{month:'short'})}`}); }
+    labelL='1st'; labelR=days+'th'; title=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}); sub2='kWh charged per day';
+  }
+  const max = Math.max(...bars.map(b=>b.v),1);
+  if(hSel==null || hSel>=bars.length) hSel = bars.reduce((m,b,i)=>b.v>bars[m].v?i:m,0);
+  const sel = bars[hSel];
+  const sessions = daily ? [
+    {kw:'3.6 kW',solar:true,start:`08:00, ${dateStr(hDay).getDate()}th`,dur:'2h 7m',gbp:'£0.00'},
+    {kw:'41.6 kW',start:`23:00, ${dateStr(hDay-1).getDate()}th`,dur:'7h 15m',gbp:'£3.12'},
+    {kw:'27.4 kW',start:`17:30, ${dateStr(hDay-1).getDate()}th`,dur:'3h 48m',gbp:'£5.37'},
+  ] : [];
+  const tot = bars.reduce((s,b)=>s+b.v,0);
+  view.innerHTML = `<section class="fade-in">
+    <button class="hist-banner" data-act="pricing">Electricity pricing not set. Set now. ${I.arrowR}</button>
+    <div class="hist-top">
+      <div class="toggle" role="group" aria-label="Range"><button data-h="daily" aria-pressed="${daily}">Daily</button><button data-h="monthly" aria-pressed="${!daily}">Monthly</button></div>
+      <div class="datenav"><button data-act="hPrev" aria-label="Previous">${I.chevL}</button><b>${title}</b><button data-act="hNext" aria-label="Next" ${hDay>=0?'disabled style="opacity:.3"':''}>${I.chevR}</button></div>
+      <p class="datenav-sub">${sub2}</p>
+      <div class="chart" id="chart">
+        ${bars.map((b,i)=>`<button class="bar ${b.solar?'solar':''} ${i===hSel?'sel':''}" data-bar="${i}" style="height:${Math.max(2,b.v/max*125)}px" aria-label="${b.lab}: ${b.v} kWh"></button>`).join('')}
+        <span class="tip" id="tip">⚡ ${sel.v}kWh • ${sel.lab}</span>
+      </div>
+      <div class="chart-foot">${daily?`<button data-act="half1">${I.chevL} ${labelL}</button><button data-act="half2">${labelR} ${I.chevR}</button>`:`<span>${labelL}</span><span>${labelR}</span>`}</div>
+    </div>
+    <div class="legend"><span><i style="background:var(--cyan)"></i>Grid</span><span><i style="background:var(--yellow)"></i>Solar</span></div>
+    <div class="cp-switch"><button data-act="hcp" aria-label="Previous charge point">${I.chevL}</button>${chargers[hCp].name}<button data-act="hcp" aria-label="Next charge point">${I.chevR}</button></div>
+    ${daily?`<p class="sess-h">Charging Sessions for ${title}</p>
+      ${sessions.map(s=>`<div class="sess"><div class="l"><div class="kw">${s.solar?I.sun:I.boltd} ${s.kw}</div><div>${I.clk} Started: <b>${s.start}</b></div><div>${I.hglass} Duration: <b>${s.dur}</b></div></div><span class="gbp">${s.gbp}</span></div>`).join('')}`
+    :`<div class="month-tot"><div>Energy<b>${tot.toFixed(0)} kWh</b></div><div>Cost<b>£${(tot*.11).toFixed(2)}</b></div><div>Solar share<b>${Math.round(bars.filter(b=>b.solar).reduce((s,b)=>s+b.v,0)/tot*100)}%</b></div></div>`}
+  </section>`;
+  const chart=$('#chart'), selEl=chart.querySelector('.bar.sel'), tip=$('#tip');
+  requestAnimationFrame(()=>{ const x=selEl.offsetLeft+selEl.offsetWidth/2; tip.style.left=Math.min(Math.max(x,60),chart.offsetWidth-60)+'px'; tip.style.top=(chart.offsetHeight-selEl.offsetHeight)+'px'; });
+}
+
+/* ================= SETTINGS ================= */
+function renderSettings(){
+  phone.classList.remove('no-nav');
+  if(sub==='cps') return renderChargerSettings();
+  const rows=[['user','My Account'],['cal','My Charge Points & Scheduling','cps'],['poundc','Set Electricity Pricing'],['wifi','Wi-Fi Setup','wifi'],['help','Support'],['trash','Delete Account',null,'red']];
+  view.innerHTML = `<section class="fade-in"><h1 class="set-h">Settings</h1>
+    ${rows.map(r=>`<button class="srow" data-sub="${r[2]||''}" data-label="${r[1]}"><span class="ic ${r[3]||''}">${I[r[0]]}</span>${r[1]}<span class="chev">${I.chevR}</span></button>`).join('')}
+    <button class="slink" data-label="Terms & Conditions">Terms &amp; Conditions ${I.chevR}</button>
+    <button class="slink" data-label="Privacy Policy">Privacy Policy ${I.chevR}</button>
+    <button class="logout" data-label="Log Out">Log Out</button></section>`;
+}
+function renderChargerSettings(){
+  view.innerHTML = `<section class="fade-in"><h1 class="set-h"><button class="back" data-act="back" aria-label="Back">${I.chevL}</button>Charge Points</h1>
+    ${chargers.map((c,i)=>`<div class="cpcard">
+      <h4>${c.name}<span class="st">${COND[c.cond].list}</span></h4>
+      <div class="trow"><div>Holiday mode<small>Disables charging while you're away</small></div>
+        <button class="switch" role="switch" aria-checked="${c.cond==='holiday'}" aria-label="Holiday mode for ${c.name}" data-hol="${i}"></button></div>
+      <button class="sched" data-label="Off-peak schedule"><span class="sw" style="background:var(--cyan)"></span>Off-peak<span>00:30 to 04:30</span></button>
+      <button class="sched" data-label="Solar schedule"><span class="sw" style="background:var(--yellow)"></span>Solar<span>When surplus &gt; 1.4kW</span></button>
+      <button class="sched" data-label="Top-ups"><span class="sw" style="background:var(--purple-2)"></span>Top-ups<span>Weekdays 18:00</span></button>
+    </div>`).join('')}</section>`;
+}
+
+/* ================= router ================= */
+function render(anim){
+  document.querySelectorAll('.nav button').forEach(b=> b.dataset.tab===tab ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  if(tab==='home') renderHome(anim); else if(tab==='history') renderHistory(); else renderSettings();
+  view.scrollTop = 0;
+}
+function setCond(k){
+  const x=ch(), prev=x.cond, wasLive=COND[prev].card==='live' && prev!=='pausedApp' && prev!=='pausedEv';
+  // keep a "last session" when a session ends
+  if(wasLive && !['live'].includes(COND[k].card) && x.sec>0){ x.last={sec:x.sec,kwh:x.kwh,cost:x.cost}; }
+  if(COND[k].card==='live' && COND[prev].card!=='live'){ x.sec=0; x.kwh=0; x.cost=0; }
+  if(k==='boost'){ if(!boostLeft) boostLeft=2*3600; }
+  if(k==='delay') delayLeft = 9*60 + 30;
+  if(k==='error') errorLeft = 30*60;
+  if(k==='noWifi' && prev!=='noWifi') wifiStep='home';
+  if(!COND[k].live) x.rate = 0; else if(!x.rate) x.rate = COND[k].solar?3:6.5;
+  x.cond=k;
+  if(tab==='home') renderHome(); renderPanel();
+}
+
+/* ================= actions ================= */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.tab){ tab=t.dataset.tab; sub=null; render(); return; }
+  if(t.dataset.wf){ wifiGo(t.dataset.wf); return; }
+  if(t.dataset.cond){ tab='home'; sub=null; if(cur!==0 && t.dataset.cur) {} setCond(t.dataset.cond); render(); closePanel(); return; }
+  if(t.dataset.s){ speed=+t.dataset.s; document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',b===t)); return; }
+  if(t.dataset.h){ hMode=t.dataset.h; hDay=0; hSel=null; renderHistory(); return; }
+  if(t.dataset.bar!=null){ hSel=+t.dataset.bar; renderHistory(); return; }
+  if(t.dataset.hol!=null){ const i=+t.dataset.hol, on=t.getAttribute('aria-checked')!=='true'; const keep=cur; cur=i; setCond(on?'holiday':'standby'); cur=keep; renderChargerSettings(); toast(on?'Holiday mode on':'Holiday mode off'); return; }
+  if(t.dataset.sub==='wifi'){ startWifi('instr'); return; }
+  if(t.dataset.sub){ sub=t.dataset.sub; renderSettings(); return; }
+  if(t.dataset.label){ toast(`${t.dataset.label} is not part of this prototype`); return; }
+  const a=t.dataset.act; if(!a) return;
+  ({
+    pause:()=>setCond('pausedApp'),
+    resume:()=>setCond('charging'),
+    endBoost:()=>{ boostLeft=0; setCond(boostFrom); toast('Boost ended'); },
+    cancelDelay:()=>{ setCond('charging'); toast('Delay cancelled, charging now'); },
+    boostSheet:()=>openSheet(),
+    goSettings:()=>{ tab='settings'; sub='cps'; render(); },
+    next:()=>go(cur+1), prev:()=>go(cur-1),
+    back:()=>{ sub=null; renderSettings(); },
+    pricing:()=>{ toast('Electricity pricing is not part of this prototype'); },
+    hPrev:()=>{ hDay--; hSel=null; renderHistory(); }, hNext:()=>{ if(hDay<0){hDay++; hSel=null; renderHistory();} },
+    half1:()=>{ hHalf=1; hSel=null; renderHistory(); }, half2:()=>{ hHalf=2; hSel=null; renderHistory(); },
+    hcp:()=>{ hCp=1-hCp; hSel=null; renderHistory(); },
+  })[a]?.();
+});
+
+/* ================= boost sheet ================= */
+let bH=2, bM=0;
+function wheel(el, vals, get, set){
+  el.innerHTML = `<div class="pad"></div>${vals.map(v=>`<button data-w="${v}">${v}</button>`).join('')}<div class="pad"></div>`;
+  const mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.w===get()));
+  el.onclick = e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); set(+b.dataset.w); mark(); b.scrollIntoView({block:'center',behavior:'smooth'}); };
+  let st; el.onscroll = ()=>{ clearTimeout(st); st=setTimeout(()=>{ const mid=el.scrollTop+el.clientHeight/2; let best=null,d=1e9; el.querySelectorAll('button').forEach(b=>{const c=b.offsetTop+b.offsetHeight/2; if(Math.abs(c-mid)<d){d=Math.abs(c-mid);best=b;}}); if(best){set(+best.dataset.w); mark();} },90); };
+  mark(); return ()=>{ const b=el.querySelector('.sel'); if(b) el.scrollTop=b.offsetTop-el.clientHeight/2+b.offsetHeight/2; };
+}
+const centerH = wheel($('#wheelH'),[0,1,2,3,4,5,6,7,8],()=>bH,v=>bH=v);
+const centerM = wheel($('#wheelM'),[0,15,30,45],()=>bM,v=>bM=v);
+function openSheet(){ $('#scrim').classList.add('open'); $('#sheet').classList.add('open'); requestAnimationFrame(()=>{centerH();centerM();}); $('#boostDone').focus({preventScroll:true}); }
+function closeSheet(){ $('#scrim').classList.remove('open'); $('#sheet').classList.remove('open'); }
+$('#scrim').onclick = closeSheet;
+$('#boostDone').onclick = e=>{ e.stopPropagation(); const s=bH*3600+bM*60; closeSheet(); if(!s){ toast('Pick a boost duration'); return; }
+  boostFrom = ch().cond==='solar' ? 'solar' : 'waiting'; boostLeft=s; setCond('boost'); toast(`Boost active for ${bH}h ${pad(bM)}m`); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeSheet(); closePanel(); }
+  if(tab==='home' && !e.target.closest('input')){ if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1);} });
+
+/* ================= panel ================= */
+function renderPanel(){
+  const k=ch().cond;
+  $('#condList').innerHTML = `<p style="font-size:12px;opacity:.7;margin:-2px 0 8px">Controlling <b>${ch().name}</b>. Swipe the dial to switch charger.</p>` + GROUPS.map(([g,ks])=>`<div class="cond-group"><span class="lbl">${g}</span>${ks.map(c=>`<button class="cond" data-cond="${c}" aria-pressed="${c===k}"><span class="dot" style="background:${DOT(c)}"></span>${COND[c].list}<span class="n">${COND[c].num?'Cond. '+COND[c].num:''}</span></button>`).join('')}</div>`).join('');
+  $('#cloudBtn').disabled = k!=='solar';
+  $('#gridBtn').disabled = !COND[k].live || k==='solar';
+}
+const panel=$('#panel'), fab=$('#demoFab');
+function closePanel(){ panel.classList.remove('open'); fab.setAttribute('aria-expanded','false'); }
+fab.onclick=()=>{ panel.classList.add('open'); fab.setAttribute('aria-expanded','true'); };
+$('#panelClose').onclick=closePanel;
+$('#cloudBtn').onclick=()=>{ cloud = 40; toast('A cloud drifts over the panels'); };
+$('#failWifi').onchange=e=>{ wifiFail=e.target.checked; wifiFailedOnce=false; };
+$('#gridBtn').onclick=()=>{ spike = 25; toast('Grid demand spike, load balancing'); };
+
+/* ================= live engine ================= */
+let jitter = 0;
+function targetRate(k, realDt){
+  const t = simT/60; // minutes
+  jitter += (Math.random()-.5)*.18; jitter*= .92;
+  let r;
+  if(k==='boost') r = 7.35 + jitter*.4;
+  else if(k==='solar'){
+    r = 4.3 + 1.9*Math.sin(t/9) + 0.6*Math.sin(t/2.3+1) + jitter*2.2;
+    if(cloud>0) r = 1.4 + Math.random()*.4;
+    if(cloud<=0 && Math.random() < realDt/18) cloud = 4 + Math.random()*6;
+    r = Math.min(7.2, Math.max(1.4, r));
+  } else {
+    r = 7.05 + jitter + .12*Math.sin(t/3);
+    if(spike>0) r = 4.6 + jitter;
+    if(spike<=0 && Math.random() < realDt/45) spike = 3 + Math.random()*4;
+    r = Math.min(7.4, Math.max(3.6, r));
+  }
+  return r;
+}
+let last = performance.now(), acc = 0;
+function step(now){
+  const realDt = Math.min(.5,(now-last)/1000); last = now; const dt = realDt*speed; simT += dt;
+  if(cloud>0) cloud -= realDt; if(spike>0) spike -= realDt;
+  chargers.forEach((x,i)=>{
+    const c = COND[x.cond];
+    if(c.live){
+      const tr = targetRate(x.cond, realDt);
+      x.rate += (tr - x.rate) * Math.min(1, realDt*2.2);
+      x.sec += dt; const e = x.rate*dt/3600; x.kwh += e; x.cost += e*c.tariff;
+    } else x.rate += (0 - x.rate)*Math.min(1,realDt*3);
+    {
+      if(x.cond==='boost'){ boostLeft -= dt; if(boostLeft<=0){ boostLeft=0; const keep=cur; cur=i; setCond(boostFrom); cur=keep; if(i===cur) toast('Boost finished'); } }
+      if(x.cond==='delay'){ delayLeft -= dt; if(delayLeft<=0){ const keep=cur; cur=i; setCond('charging'); cur=keep; } }
+      if(x.cond==='error'){ errorLeft -= dt; if(errorLeft<=0){ const keep=cur; cur=i; setCond('charging'); cur=keep; if(i===cur) toast('Charger cooled down, charging resumed'); } }
+    }
+  });
+  acc += realDt;
+  if(acc > .25){ acc = 0; paint(); }
+  requestAnimationFrame(step);
+}
+function setText(id, v){ const el=document.getElementById(id); if(el && el.textContent!==v){ el.textContent=v; } }
+let lastKwhStr='';
+function paint(){
+  const x = ch(), c = COND[x.cond];
+  // in-app
+  if(tab==='home'){
+    if(c.rate==='live') setText('hRate', x.rate.toFixed(1)+'kW');
+    if(c.card==='live'){
+      setText('hDur', fmtDur(x.sec));
+      const ks = x.kwh.toFixed(2)+'kWh';
+      if(ks!==lastKwhStr){ const el=$('#hKwh'); if(el){ el.textContent=ks; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } lastKwhStr=ks; }
+      setText('hCost', gbp(x.cost));
+    }
+    if(c.chip && (c.chip[1]==='boost'||c.chip[1]==='delay')) setText('hChip', chipText(c));
+    if(x.cond==='error') setText('hErr', 'Resuming in '+fmtMS(Math.max(0,errorLeft)));
+  }
+  // panel
+  const live = c.live;
+  $('#pRate').innerHTML = `${x.rate.toFixed(1)}<span>kW</span>`;
+  const tag=$('#pTag'); tag.classList.toggle('on',!!live); tag.querySelector('span').textContent = live ? (c.solar? (cloud>0?'Cloud cover':'Solar') : (spike>0?'Load balancing':'Live')) : 'Idle';
+  setText('pKwh', (c.card==='live'?x.kwh:0).toFixed(2)+' kWh');
+  setText('pCost', gbp(c.card==='live'?x.cost:0));
+  setText('pTariff', live ? (c.tariff===0?'Free':(c.tariff*100).toFixed(1)+'p') : '19.6p');
+  hist.push(x.rate); hist.shift();
+  const pts = hist.map((v,i)=>`${(i/(hist.length-1)*300).toFixed(1)},${(62 - v/8*58).toFixed(1)}`).join(' ');
+  const col = c.solar ? '#E6C800' : c.ring==='purple' ? '#B620E0' : '#00A9CE';
+  $('#spark').innerHTML = `<defs><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2="300" y1="${62-7.2/8*58}" y2="${62-7.2/8*58}" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="3 4"/>
+    <polygon points="0,64 ${pts} 300,64" fill="url(#sf)"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  // clock
+  const d=new Date(); setText('clock', pad(d.getHours())+':'+pad(d.getMinutes()));
+}
+
+/* ================= scale ================= */
+function fit(){ const s=Math.min(1,(innerHeight-48)/812, (innerWidth-48)/384); document.documentElement.style.setProperty('--s', s.toFixed(3)); }
+addEventListener('resize', fit); fit();
+
+render(); renderPanel(); requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
