@@ -92,8 +92,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ring-rot{transform-origin:100px 100px}
 .is-live .ring-rot{animation:spin 9s linear infinite}
 .flow{display:none}
-.dial canvas.rive{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s}
-.dial.rive-on canvas.rive{opacity:1}
+.dial canvas.rive{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s ease}
+.dial canvas.rive.show{opacity:1}
+.swap{animation:swapIn .28s ease}
+@keyframes swapIn{from{opacity:.25}}
 .dial.rive-on svg{visibility:hidden}
 .is-live .flow{display:block;animation:flow 2.6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -480,10 +482,10 @@ function renderHome(anim){
     if(c.card==='error') return `<div class="card center errcard">${I.warn}<p class="et">Error Alert</p><p class="eh">Charger is too warm and had to stop charging to cool down.</p><p class="eb">Charger too warm and has temporarily halted charging to cool down. Charging should resume automatically. Please wait 30 mins.</p><p class="ecount" id="hErr">Resuming in ${fmtMS(errorLeft)}</p></div>`;
     return '';
   })();
-  view.innerHTML = `<section class="home ${c.live?'is-live':''} ${x.cond==='error'?'is-error':''}">
-    <div class="status-ic">${I.status(ICON_C[c.ic])}</div>
+  const html = `<section class="home ${c.live?'is-live':''} ${x.cond==='error'?'is-error':''}" data-cp="${cur}">
+    <div data-part="status" style="width:100%"><div class="status-ic">${I.status(ICON_C[c.ic])}</div>
     <p class="status-lbl">Status</p>
-    <h1 class="status-title">${c.title}</h1>
+    <h1 class="status-title">${c.title}</h1></div>
     <div class="${anim||'fade-in'}" style="width:100%">
       <div class="dial-row" id="dialRow">
         ${cur>0?`<button class="swipe prev" data-act="prev" aria-label="Previous charge point">${I.chevL}</button>`:''}
@@ -492,16 +494,35 @@ function renderHome(anim){
       </div>
       <p class="cp-name">${x.name}</p>
       <div class="dots" aria-label="Charge point ${cur+1} of ${chargers.length}">${chargers.map((_,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>
-      ${c.chip?`<span class="chip ${c.chip[0]}" id="hChip">${chipText(c)}</span>`:''}
-      <div class="vrow ${c.dim?'dim':''}">
+      <div data-part="chip">${c.chip?`<span class="chip ${c.chip[0]}" id="hChip">${chipText(c)}</span>`:''}</div>
+      <div data-part="vrow" style="width:100%"><div class="vrow ${c.dim?'dim':''}">
         <div class="vcell"><span class="ic">${I.car}</span>Vehicle Status:<b>${c.veh}</b></div>
         <div class="sep"></div>
         <div class="vcell"><span class="ic">${c.solar?I.solar:I.batt}</span>Charge Rate:<b id="hRate">${rateText(c,x)}</b></div>
-      </div>
-      ${card}
-      ${c.btn?`<button class="btn ${c.btn[1]}" data-act="${c.btn[2]}">${c.btn[0]}</button>`:''}
+      </div></div>
+      <div data-part="card" style="width:100%">${card}</div>
+      <div data-part="btn" style="width:100%">${c.btn?`<button class="btn ${c.btn[1]}" data-act="${c.btn[2]}">${c.btn[0]}</button>`:''}</div>
     </div>
   </section>`;
+  // Same charger, already on screen: patch only what changed, keep the dial in place
+  const old = view.querySelector('section.home');
+  if(old && !anim && old.dataset.cp==String(cur)){
+    const neu = document.createElement('div'); neu.innerHTML = html; const n = neu.firstElementChild;
+    old.className = n.className;
+    old.querySelectorAll('[data-part]').forEach(el=>{
+      const fresh = n.querySelector(`[data-part="${el.dataset.part}"]`);
+      if(!fresh || fresh.innerHTML===el.innerHTML) return;
+      // live numbers tick every frame; only animate when the structure/labels changed
+      const strip = h=>h.replace(/<b id="h(Dur|Kwh|Cost|Rate|Err)"[^>]*>[^<]*<\/b>/g,'').replace(/id="hChip">[^<]*/,'');
+      const changed = strip(fresh.innerHTML)!==strip(el.innerHTML);
+      el.innerHTML = fresh.innerHTML;
+      if(changed){ el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+    });
+    const dOld = old.querySelector('.dial svg'), dNew = n.querySelector('.dial svg');
+    if(dOld && dNew) dOld.replaceWith(dNew);
+    mountRive(); return;
+  }
+  view.innerHTML = html;
   bindSwipe(); mountRive();
 }
 function bindSwipe(){
@@ -521,23 +542,33 @@ const RIVE_AB = {
   solar:'EV connected, solar charge in progress (Cond. 8)', delay:'EV connected, waiting for random delay to end (Cond.9)',
   holiday:'Holiday mode enabled (Cond.10)', error:'Chargepoint is in error state (Cond.11)',
 };
-let riveBuf=null, riveInst=null, riveAb=null;
-const riveCanvas=document.createElement('canvas'); riveCanvas.className='rive'; riveCanvas.setAttribute('aria-hidden','true');
+let riveBuf=null, riveInst=null, riveAb=null, riveCanvas=null, rivePend=null;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion && window.rive){
   try{ rive.RuntimeLoader.setWasmUrl('rive/rive.wasm');
     fetch('rive/veva-dials.riv').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{ riveBuf=b; if(tab==='home') mountRive(); }).catch(()=>{});
   }catch(e){}
 }
+// Cross-fade between dial states: the new artboard loads on a second canvas on top,
+// fades in, then the old one is disposed. Nothing else on the screen moves.
 function mountRive(){
   const d=view.querySelector('.dial'); if(!d||!riveBuf) return;
-  const ab=d.dataset.ab||RIVE_AB[ch().cond]; d.appendChild(riveCanvas);
+  const ab=d.dataset.ab||RIVE_AB[ch().cond];
+  if(riveCanvas && riveCanvas.parentNode!==d) d.appendChild(riveCanvas);
+  if(rivePend && rivePend.ab===ab){ if(rivePend.c.parentNode!==d) d.appendChild(rivePend.c); return; }
+  if(rivePend){ try{ rivePend.inst.cleanup(); }catch(e){} rivePend.c.remove(); rivePend=null; }
   if(ab===riveAb && riveInst){ d.classList.add('rive-on'); return; }
-  try{ riveInst?.cleanup(); }catch(e){}
-  riveAb=ab;
-  riveInst=new rive.Rive({buffer:riveBuf, canvas:riveCanvas, artboard:ab, stateMachines:'State Machine 1', autoplay:true,
+  const c=document.createElement('canvas'); c.className='rive'; c.setAttribute('aria-hidden','true'); d.appendChild(c);
+  const p={c, ab}; rivePend=p;
+  p.inst=new rive.Rive({buffer:riveBuf, canvas:c, artboard:ab, stateMachines:'State Machine 1', autoplay:true,
     layout:new rive.Layout({fit:rive.Fit.Contain}),
-    onLoad:()=>{ riveInst.resizeDrawingSurfaceToCanvas(); view.querySelector('.dial')?.classList.add('rive-on'); }});
+    onLoad:()=>{
+      if(rivePend!==p) return; rivePend=null;
+      p.inst.resizeDrawingSurfaceToCanvas();
+      const oldI=riveInst, oldC=riveCanvas; riveInst=p.inst; riveCanvas=c; riveAb=ab;
+      requestAnimationFrame(()=>{ c.classList.add('show'); c.parentNode?.classList.add('rive-on'); });
+      setTimeout(()=>{ try{ oldI?.cleanup(); }catch(e){} if(oldC && oldC!==c) oldC.remove(); }, 350);
+    }});
 }
 
 /* ================= WI-FI SETUP ================= */
