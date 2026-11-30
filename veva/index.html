@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stage{height:100dvh;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
 .device-wrap{flex:none;width:calc(384px*var(--s,1));height:calc(812px*var(--s,1))}
 .device{width:384px;height:812px;transform:scale(var(--s,1));transform-origin:top left;border-radius:52px;background:#0B0F19;padding:12px;box-shadow:0 30px 80px -20px rgba(15,25,50,.45),0 0 0 1px rgba(255,255,255,.06) inset}
-.phone{position:relative;width:360px;height:788px;border-radius:40px;overflow:hidden;background:var(--app-bg);color:var(--ink)}
+.phone{position:relative;width:360px;height:788px;border-radius:40px;overflow:hidden;overflow:clip;background:var(--app-bg);color:var(--ink)}
 
 /* ---------- demo panel ---------- */
 .panel{width:340px;max-height:calc(100dvh - 48px);overflow:auto;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:20px}
@@ -153,7 +153,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .scrim{position:absolute;inset:0;background:rgba(31,42,68,.35);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .scrim.open{opacity:1;pointer-events:auto}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:12px 20px 28px;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:21;text-align:center}
-.sheet.open{transform:none}
+.sheet:not(.open){visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.sheet.open{transform:none;visibility:visible}
 .grab{width:56px;height:4px;border-radius:4px;background:#C9CED6;margin:0 auto 18px}
 .sheet .bic{width:44px;height:44px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--purple-2));color:#fff}
 .sheet h3{font-family:var(--slab);font-weight:600;font-size:17px;margin-top:12px}
@@ -266,6 +267,110 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .done-h{font-family:var(--slab);font-weight:600;font-size:19px;margin-top:40px}
 .done-sub{font-weight:700;font-size:15px;margin-top:20px}
 
+
+/* ---------- settings ---------- */
+.set{min-height:100%;display:flex;flex-direction:column}
+.sh{position:relative;display:flex;align-items:center;justify-content:center;height:56px;border-bottom:1px solid var(--line);flex:none}
+.sh h1{font-family:var(--slab);font-weight:600;font-size:16px;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .back{position:absolute;left:10px;top:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.sh .back:hover,.crow:hover{background:var(--soft)}
+.crow{display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 18px 0 20px;border-bottom:1px solid var(--line);font-family:var(--slab);font-weight:500;font-size:14px;text-align:left}
+.crow .ic{color:var(--cyan);display:grid}
+.crow .chev{margin-left:auto;display:grid}
+.crow em{margin-left:auto;font-style:normal;font-family:var(--sans);font-size:12px;color:var(--muted)}
+.crow em.on{color:#7E8A00;font-weight:700}
+.crow em + .chev{margin-left:8px}
+.wifirow{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 20px;border-bottom:1px solid var(--line);font-family:var(--slab);font-weight:500;font-size:14px}
+.wifirow span{color:var(--cyan);display:grid}
+.tgs{padding:14px 20px 4px}
+.tgs.flush{padding:4px 20px;border-bottom:1px solid var(--line)}
+.tg{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:12px 0}
+.tg b{display:block;font-family:var(--slab);font-weight:500;font-size:14.5px}
+.tg small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+.switch[aria-checked="true"]{background:#D2DF00}
+.sblock{padding:16px 20px 6px}
+.sblock.nb{padding:14px 0 4px}
+.sblock b{display:block;font-family:var(--slab);font-weight:600;font-size:14.5px}
+.sblock small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+.tbox{margin-top:12px;background:#EEF6F9;border-radius:12px;padding:0 14px}
+.trow{display:flex;justify-content:space-between;width:100%;height:46px;align-items:center;font-size:14px;font-weight:500}
+.trow + .trow,.tpick + .trow{border-top:1px solid #D6E4EA}
+.trow span{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.trow.open span{color:var(--cyan);font-weight:700}
+.tpick{display:flex;justify-content:center;align-items:center;gap:6px;border-top:1px solid #D6E4EA;padding:4px 0}
+.tpick .wheel{width:80px;height:130px}
+.tpick .wheel .pad{height:50px}
+.tpick .wheel button{width:56px}
+.tpick .wheel button.sel{background:#fff}
+.pad-x{padding:6px 20px 20px}
+.pad-x.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.lead{font-size:14.5px;line-height:1.5;margin:16px 0 4px;color:var(--ink)}
+.body2{font-size:14px;line-height:1.55;color:var(--ink-2);margin-top:12px}
+.fld{display:block;width:100%;margin-top:14px;text-align:left}
+.fld > span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.fld input{width:100%;height:54px;border-radius:12px;border:1px solid #B9C2CF;padding:0 16px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.fld input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,169,206,.18)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.price div{position:relative}
+.price input{padding-right:30px;font-family:var(--slab);font-weight:600}
+.price i{position:absolute;right:14px;top:17px;font-style:normal;color:var(--muted)}
+.price em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:5px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:16px}
+.cta{position:sticky;bottom:0;margin-top:auto;padding:18px 20px 16px;background:linear-gradient(rgba(255,255,255,0),#fff 35%)}
+.cta .btn,.pad-x .btn{margin-top:22px}
+.cta .btn{margin-top:0}
+.btn.limecta{background:linear-gradient(90deg,var(--lime),var(--lime-2));color:var(--navy);display:flex;align-items:center;justify-content:center;gap:12px}
+.btn.red{background:linear-gradient(90deg,#F47B20,#E8282B)}
+.urow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 14px 20px;border-bottom:1px solid var(--line)}
+.urow b{display:block;font-family:var(--slab);font-weight:600;font-size:14.5px}
+.urow small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.urow button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.empty{padding:30px 20px;text-align:center;color:var(--muted);font-size:14px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--cyan);color:#fff;display:grid;place-items:center;flex:none}
+.av.big{width:56px;height:56px;margin-top:26px}
+.pad-x.center .lead{margin-top:10px;font-size:13.5px;color:var(--ink-2)}
+.me{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line);text-align:left}
+.me b{display:block;font-family:var(--slab);font-weight:600;font-size:15.5px}
+.me small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.seg2{display:flex;margin-top:12px;background:#EEF6F9;border-radius:12px;padding:4px}
+.seg2 button{flex:1;height:40px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.seg2 button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(31,42,68,.15)}
+.sld{margin-top:22px}
+.sld div{display:flex;justify-content:space-between;align-items:baseline}
+.sld b{font-family:var(--slab);font-weight:500;font-size:14.5px}
+.sld span{font-family:var(--slab);font-weight:600;color:var(--cyan);font-variant-numeric:tabular-nums}
+.sld input{width:100%;margin-top:12px;accent-color:var(--cyan);height:24px}
+.lr-prev{display:flex;flex-direction:column;align-items:center;padding:26px 0 6px;background:linear-gradient(#F5FAFC,#fff)}
+.lr-prev span{width:120px;height:120px;border-radius:50%;border:12px solid #5DC24A;opacity:calc(.25 + var(--b)*.75);box-shadow:0 0 calc(var(--b)*34px) rgba(93,194,74,calc(var(--b)*.9)),inset 0 0 calc(var(--b)*14px) rgba(93,194,74,.5);transition:background .3s}
+.lr-prev{transition:background .3s}
+.lr-prev.night{background:linear-gradient(#18223A,#2A3858)}
+.lr-prev.night small{color:#C9D2E3}
+.lr-prev small{font-size:12px;color:var(--muted);margin-top:12px}
+.dl{margin:12px 0 0 20px;font-size:14px;line-height:1.9;color:var(--ink-2)}
+.h2{font-family:var(--slab);font-weight:600;font-size:18px;margin-top:18px}
+.contact{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:16px;border:1px solid var(--card-line);border-radius:14px;font-size:14px;text-align:left}
+.contact .ic{color:var(--cyan);display:grid}
+.contact b{color:var(--cyan)}
+.legal .lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+.legal p:not(.lbl){font-size:13.5px;line-height:1.6;color:var(--ink-2);margin-top:12px}
+#csheet h3{font-family:var(--slab);font-weight:600;font-size:17px;margin-top:14px;line-height:1.35;padding:0 10px}
+#csheet p{font-size:13px;line-height:1.5;color:var(--ink-2);margin:8px 0 20px}
+.cs-ic{width:46px;height:46px;border-radius:50%;margin:0 auto;display:grid;place-items:center}
+.cs-ic.red{background:linear-gradient(135deg,#F47B20,#E8282B)}
+.cs-cancel{display:block;margin:14px auto 0;padding:8px 20px;font-size:14px;font-weight:500}
+/* splash */
+.splash{position:relative;min-height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:radial-gradient(120% 70% at 50% 25%,#2E7D4F 0%,#14402E 45%,#0B1F1A 100%);color:#fff}
+.sp-rings{position:absolute;top:-80px;left:50%;width:0;height:0}
+.sp-rings i{position:absolute;border-radius:50%;border:34px solid;transform:translate(-50%,-50%);top:280px}
+.sp-rings i:nth-child(1){width:300px;height:300px;border-color:rgba(206,220,0,.35)}
+.sp-rings i:nth-child(2){width:470px;height:470px;border-color:rgba(108,192,74,.22)}
+.sp-rings i:nth-child(3){width:650px;height:650px;border-color:rgba(0,169,206,.16)}
+.sp-logo{position:relative;width:150px;margin-top:150px}
+.sp-card{position:relative;margin-top:auto;width:100%;background:rgba(11,22,40,.82);backdrop-filter:blur(8px);border-radius:26px 26px 0 0;padding:30px 24px 34px;text-align:center}
+.sp-card h1{font-family:var(--slab);font-weight:600;font-size:22px}
+.sp-card p{font-size:14.5px;line-height:1.5;opacity:.8;margin-top:10px}
+.sp-btn{background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:10px}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -313,6 +418,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           </div>
           <button class="btn purple" id="boostDone" style="margin-top:0">Done</button>
         </div>
+        <div class="sheet" id="csheet" role="dialog" aria-modal="true"></div>
         <div class="toast" id="toast" role="status"></div>
       </div>
     </div>
@@ -606,7 +712,7 @@ function renderWifi(){
         <div class="status-ic wf-status">${I.status(ICON_C.grey)}</div><p class="status-lbl">Status</p><h1 class="status-title">Not Connected</h1>
         ${dialEl(WIFI_AB.home)}
         <div class="wf-err-ic">${ICW.wifiErr}</div>
-        <p class="wf-hi">Hi John,</p>
+        <p class="wf-hi">Hi ${esc(me.name.split(' ')[0])},</p>
         <p class="body">Your charge point is not connected to Wi-Fi. Please follow the instructions on the next screen to connect your charge point to Wi-Fi.</p>
         <button class="btn cyan" data-wf="instr">Connect charge point to Veva Wi-Fi</button>${support}</section>`,
     instr: ()=>`<section class="wf fade-in">${head()}${dialEl(WIFI_AB.instr)}
@@ -691,7 +797,7 @@ function renderHistory(){
   ] : [];
   const tot = bars.reduce((s,b)=>s+b.v,0);
   view.innerHTML = `<section class="fade-in">
-    <button class="hist-banner" data-act="pricing">Electricity pricing not set. Set now. ${I.arrowR}</button>
+    ${pricing.set?'':`<button class="hist-banner" data-act="pricing">Electricity pricing not set. Set now. ${I.arrowR}</button>`}
     <div class="hist-top">
       <div class="toggle" role="group" aria-label="Range"><button data-h="daily" aria-pressed="${daily}">Daily</button><button data-h="monthly" aria-pressed="${!daily}">Monthly</button></div>
       <div class="datenav"><button data-act="hPrev" aria-label="Previous">${I.chevL}</button><b>${title}</b><button data-act="hNext" aria-label="Next" ${hDay>=0?'disabled style="opacity:.3"':''}>${I.chevR}</button></div>
@@ -713,31 +819,213 @@ function renderHistory(){
 }
 
 /* ================= SETTINGS ================= */
-function renderSettings(){
+const me = { name:'John Smith', email:'john.smith@gmail.com' };
+const pricing = { set:false, wdOff:12.678, wdPeak:16.123, weOff:12.678, wePeak:65.123 };
+let sst = [], openTime = null, loggedOut = false, sheetCtx = null;
+const IS = {
+  charger:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M2.5 21h14M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="m10 7-2.5 4h3L8 15"/></svg>`,
+  user:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
+  ring:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M21 12h-5M12 21v-5M3 12h5"/></svg>`,
+  pen:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M15.5 4.5 19.5 8.5 8 20H4v-4zM13 7l4 4"/></svg>`,
+  cal:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+  sun:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>`,
+  topup:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="1.5"/><path d="M10 2h4M12 9v7M8.5 12.5h7"/></svg>`,
+  lock:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>`,
+  plus:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  xc:`<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#C9CED6"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+  mail:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>`,
+  phone:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>`,
+  wifi:`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.7 7.2A17.9 17.9 0 0 1 12 3c4.3 0 8.3 1.5 11.3 4.2l-1.4 1.4A16 16 0 0 0 12 5C8.2 5 4.7 6.3 2.1 8.6L.7 7.2Zm3.5 3.6A12.3 12.3 0 0 1 12 8c2.9 0 5.6 1 7.8 2.8l-1.4 1.4A10.4 10.4 0 0 0 12 10c-2.4 0-4.6.8-6.3 2.2l-1.5-1.4Zm3.6 3.5A6.7 6.7 0 0 1 12 13c1.6 0 3.1.5 4.2 1.4l-1.4 1.4A4.8 4.8 0 0 0 12 15c-1 0-2 .3-2.8.8l-1.4-1.5ZM12 21l-2.2-2.2c.6-.5 1.4-.8 2.2-.8.8 0 1.6.3 2.2.8L12 21Z"/></svg>`,
+  trashW:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h16M9 6V3.5h6V6M6 6l1 15h10l1-15M10 11l4 5M14 11l-4 5"/></svg>`,
+  logoutW:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>`,
+};
+function cfg(x){
+  if(!x.set) x.set = { local:false, anytime:true,
+    off:{on:true, wd:['00:30','04:30'], we:['00:30','04:30'], gmt:false},
+    solar:{on:false, wd:['09:00','11:30'], we:['09:00','15:00'], battery:true, grid:'none'},
+    top:{on:false, wd:['12:30','13:30'], we:['20:30','21:30']},
+    light:{day:43, night:78},
+    users:[{n:'Amy Smith',e:'amy.smith@gmail.com'},{n:'John Smith',e:'john.smith@gmail.com'}] };
+  return x.set;
+}
+const today = () => { const d=new Date(); return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`; };
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hdr = (title, back=true) => `<header class="sh">${back?`<button class="back" data-act="sback" aria-label="Back">${I.chevL}</button>`:''}<h1>${title}</h1></header>`;
+const crow = (go, ic, label, extra='') => `<button class="crow" data-go="${go}"><span class="ic">${ic}</span>${label}${extra}<span class="chev">${I.chevR}</span></button>`;
+const tog = (key, on, title, desc, attrs='') => `<div class="tg"><div><b>${title}</b>${desc?`<small>${desc}</small>`:''}</div><button class="switch" role="switch" aria-checked="${!!on}" aria-label="${title}" data-tog="${key}" ${attrs}></button></div>`;
+const field = (id, label, val='', type='text', extra='') => `<label class="fld"><span>${label}</span><input id="${id}" type="${type}" value="${esc(val)}" autocomplete="off" ${extra}></label>`;
+const cta = (label, act, cls='limecta', icon=IS.plus) => `<div class="cta"><button class="btn ${cls}" data-act="${act}">${icon||''}${label}</button></div>`;
+function timeBox(i, grp, day, vals){
+  return `<div class="tbox">${['Start Time','End Time'].map((lab,k)=>{
+    const key=`${i}.${grp}.${day}.${k}`, open=openTime===key;
+    return `<button class="trow ${open?'open':''}" data-time="${key}">${lab}<span>${vals[k]}</span></button>${open?`<div class="tpick"><div class="wheel" id="twH"></div><span>:</span><div class="wheel" id="twM"></div></div>`:''}`;
+  }).join('')}</div>`;
+}
+const sched = (i, grp, s) => `
+  <div class="sblock"><b>Weekday schedule</b><small>You can set your weekday charging schedule here. You can change this any time you want.</small>${timeBox(i,grp,'wd',s.wd)}</div>
+  <div class="sblock"><b>Weekend schedule</b><small>You can set your weekend charging schedule here. You can change this any time you want.</small>${timeBox(i,grp,'we',s.we)}</div>`;
+
+const SET = {
+  root: () => `<h1 class="set-h">Settings</h1>
+    ${[['user','My Account','account'],['cal','My Charge Points & Scheduling','chargers'],['poundc','Set Electricity Pricing','pricing'],['wifi','Wi-Fi Setup','@wifi'],['help','Support','support'],['trash','Delete Account','deleteAcct','red']]
+      .map(r=>`<button class="srow" ${r[2]==='@wifi'?'data-sub="wifi"':`data-go="${r[2]}"`}><span class="ic ${r[3]||''}">${I[r[0]]}</span>${r[1]}<span class="chev">${I.chevR}</span></button>`).join('')}
+    <button class="slink" data-go="terms">Terms &amp; Conditions ${I.chevR}</button>
+    <button class="slink" data-go="privacy">Privacy Policy ${I.chevR}</button>
+    <button class="logout" data-act="logoutSheet">Log Out</button>`,
+  account: () => `${hdr('My Account')}
+    <div class="me"><span class="av">${IS.user}</span><div><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>
+    ${crow('editName', IS.pen, 'Edit Name &amp; Email')}${crow('password', IS.lock, 'Change Password')}`,
+  editName: () => `${hdr('Edit Name &amp; Email')}<div class="pad-x"><p class="lead">Edit name and email here.</p>
+    ${field('fName','Name',me.name)}${field('fEmail','Email',me.email,'email')}
+    <button class="btn cyan" data-act="saveName">Done</button></div>`,
+  password: () => `${hdr('Change Password')}<div class="pad-x"><p class="lead">You can change your password here.</p>
+    ${field('pCur','Type current password','','password')}${field('pNew','New password','','password')}${field('pConf','Confirm new password','','password')}
+    <button class="btn cyan" data-act="savePw">Done</button></div>`,
+  chargers: () => `${hdr('Chargers &amp; Scheduling')}
+    ${chargers.map((c,i)=>crow('charger:'+i, IS.charger, esc(c.name))).join('')}
+    ${cta('Add new charge point','addCp')}`,
+  charger: i => { const x=chargers[i], s=cfg(x); return `${hdr(esc(x.name))}
+    <div class="wifirow">Wi-Fi Connected<span>${IS.wifi}</span></div>
+    ${crow('sched:'+i, IS.cal, 'Charging Schedules')}${crow('users:'+i, IS.user, 'Users')}${crow('light:'+i, IS.ring, 'Light Ring Settings')}
+    ${crow('rename:'+i, IS.pen, 'Edit Charge Point Name')}${crow('delcp:'+i, I.trash.replace('width="24" height="24"','width="20" height="20"'), 'Delete Charge Point')}
+    <div class="tgs">
+      ${tog('hol', x.cond==='holiday', 'Holiday Mode', 'Pauses all charging and schedules on this charge point while you’re away.', `data-hol="${i}"`)}
+      ${tog(i+'.local', s.local, 'Local Override Boost', 'Lets anyone start a full-power boost using the button on the charge point.')}
+    </div>`; },
+  sched: i => { const s=cfg(chargers[i]); const st=o=>`<em class="${o.on?'on':''}">${o.on?'On':'Off'}</em>`; return `${hdr('Charging Schedules')}
+    <div class="tgs flush">${tog(i+'.anytime', s.anytime, 'Anytime Charging', 'Charge as soon as a vehicle is plugged in, outside of any schedule.')}</div>
+    ${crow('off:'+i, IS.cal, 'Off-Peak Charging Schedules', st(s.off))}
+    ${crow('solar:'+i, IS.sun, 'Solar Charging Schedules', st(s.solar))}
+    ${crow('top:'+i, IS.topup, 'Additional Top Up Schedules', st(s.top))}`; },
+  off: i => { const s=cfg(chargers[i]).off; return `${hdr('Off-Peak Schedule Settings')}
+    <div class="tgs flush">${tog(i+'.off.on', s.on, 'Enable off-peak schedule', 'Match the off-peak schedule times to a GMT only electricity meter.')}</div>
+    ${s.on?`${sched(i,'off',s)}<div class="tgs flush">${tog(i+'.off.gmt', s.gmt, 'Use GMT time all year round', 'Match the off peak schedule times to a GMT only electricity meter.')}</div>`:''}`; },
+  solar: i => { const s=cfg(chargers[i]).solar; return `${hdr('Solar Charging Schedules')}
+    <div class="tgs flush">${tog(i+'.solar.on', s.on, 'Enable solar schedule', 'Charge from your solar panels when they produce more than your home uses.')}</div>
+    ${s.on?`${sched(i,'solar',s)}<div class="tgs flush">${tog(i+'.solar.battery', s.battery, 'Battery Storage Save Mode', 'Prevents draining of solar battery storage for vehicle charging.')}</div>
+      <div class="sblock"><b>Grid Power Support</b><small>Choose whether to top up from the grid when there isn’t enough solar power.</small>
+      <div class="seg2" role="group" aria-label="Grid Power Support"><button data-grid="${i}.none" aria-pressed="${s.grid==='none'}">No Grid</button><button data-grid="${i}.always" aria-pressed="${s.grid==='always'}">Always Charge</button></div></div>`:''}`; },
+  top: i => { const s=cfg(chargers[i]).top; return `${hdr('Additional Top Up Schedules')}
+    <div class="tgs flush">${tog(i+'.top.on', s.on, 'Enable Top-Up Schedule', 'Add short extra charging windows on top of your other schedules.')}</div>
+    ${s.on?sched(i,'top',s):''}`; },
+  users: i => { const s=cfg(chargers[i]); return `${hdr('Users')}
+    ${s.users.length?s.users.map((u,j)=>`<div class="urow"><div><b>${esc(u.n)}</b><small>${esc(u.e)}</small></div><button data-deluser="${i}.${j}" aria-label="Delete ${esc(u.n)}">${IS.xc}</button></div>`).join(''):'<p class="empty">No other users yet.</p>'}
+    ${cta('Add new user','goAddUser')}`; },
+  adduser: i => `${hdr('Add new user')}<div class="pad-x center"><span class="av big">${IS.user}</span><p class="lead">Add a new user</p>
+    ${field('uName','Name','','text','placeholder="Name"')}${field('uEmail','Email','','email','placeholder="Email"')}
+    <button class="btn cyan" data-act="addUser">Add user</button></div>`,
+  light: i => { const l=cfg(chargers[i]).light; return `${hdr('Light Ring Settings')}
+    <div class="lr-prev"><span id="lrRing" style="--b:${l.day/100}"></span><small id="lrLbl">Daytime preview</small></div>
+    <div class="pad-x">${['day','night'].map(k=>`<div class="sld"><div><b>${k==='day'?'Daytime brightness':'Night-time brightness'}</b><span id="lv-${k}">${l[k]}%</span></div>
+      <input type="range" min="0" max="100" value="${l[k]}" data-light="${i}.${k}" aria-label="${k} brightness"></div>`).join('')}</div>`; },
+  rename: i => `${hdr('Edit Charge Point Name')}<div class="pad-x"><p class="lead">Edit charge point name here.</p>
+    ${field('cpName','Charge Point Name',chargers[i].name)}<button class="btn cyan" data-act="saveCpName">Done</button></div>`,
+  delcp: i => `${hdr('Delete Charge Point')}<div class="pad-x"><p class="lead">Permanently delete this charge point: <b>${today()}</b></p>
+    <p class="body2">Veva will delete all information regarding this charge point:</p>
+    <ul class="dl"><li>All of your device information</li><li>All of your charge point logs</li><li>All of your account information</li><li>All of your charge point data</li></ul></div>
+    ${cta('Delete Charge Point','delCpSheet','red','')}`,
+  pricing: () => { const P=(id,l,v)=>`<label class="fld price"><span>${l}</span><div><input id="${id}" type="number" step="0.001" min="0" value="${v}"><i>p</i></div><em>Pence / kWh</em></label>`; return `${hdr('Set electricity pricing')}
+    <div class="pad-x"><div class="sblock nb"><b>Weekday electricity prices</b><div class="two">${P('prWdOff','Off-Peak Price',pricing.wdOff)}${P('prWdPeak','Peak Price',pricing.wdPeak)}</div></div>
+    <div class="sblock nb"><b>Weekend electricity prices</b><div class="two">${P('prWeOff','Off-Peak Price',pricing.weOff)}${P('prWePeak','Peak Price',pricing.wePeak)}</div></div>
+    <p class="hint">You can normally find this information on your electricity bill. Adding the cost will help us accurately report on your costs.</p>
+    <button class="btn cyan" data-act="savePricing">Save</button></div>`; },
+  support: () => `${hdr('Support')}<div class="pad-x"><h2 class="h2">Get in touch</h2>
+    <p class="body2">If there’s anything you’d like help with or send us feedback on how to improve our services and devices, please don’t hesitate to contact us:</p>
+    <button class="contact" data-act="mail"><span class="ic">${IS.mail}</span>Contact <b>support@veva.co.uk</b></button>
+    <button class="contact" data-act="call"><span class="ic">${IS.phone}</span>Call: <b>01234 567890</b></button></div>`,
+  terms: () => `${hdr('Terms &amp; Conditions')}<div class="pad-x legal"><p class="lbl">Legal</p>${LOREM}</div>`,
+  privacy: () => `${hdr('Privacy Policy')}<div class="pad-x legal"><p class="lbl">Legal</p>${LOREM}</div>`,
+  deleteAcct: () => `${hdr('Delete Account')}<div class="pad-x"><p class="lead">Permanently delete this account on: <b>${today()}</b></p>
+    <p class="body2">Veva will delete all your personal information under your account as follows:</p>
+    <ul class="dl"><li>All of your device information</li><li>All of your charge point logs</li><li>All of your account information</li><li>All of your charge point data</li></ul></div>
+    ${cta('Delete Account','delAcctSheet','red','')}`,
+};
+const LOREM = `<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+  <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</p>
+  <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p>`;
+
+function renderSettings(anim){
   phone.classList.remove('no-nav');
-  if(sub==='cps') return renderChargerSettings();
-  const rows=[['user','My Account'],['cal','My Charge Points & Scheduling','cps'],['poundc','Set Electricity Pricing'],['wifi','Wi-Fi Setup','wifi'],['help','Support'],['trash','Delete Account',null,'red']];
-  view.innerHTML = `<section class="fade-in"><h1 class="set-h">Settings</h1>
-    ${rows.map(r=>`<button class="srow" data-sub="${r[2]||''}" data-label="${r[1]}"><span class="ic ${r[3]||''}">${I[r[0]]}</span>${r[1]}<span class="chev">${I.chevR}</span></button>`).join('')}
-    <button class="slink" data-label="Terms & Conditions">Terms &amp; Conditions ${I.chevR}</button>
-    <button class="slink" data-label="Privacy Policy">Privacy Policy ${I.chevR}</button>
-    <button class="logout" data-label="Log Out">Log Out</button></section>`;
+  const top = sst[sst.length-1] || 'root'; const [k,arg] = top.split(':'); const i = +arg;
+  if(arg!=null && !chargers[i]){ sst=['chargers']; return renderSettings(anim); }
+  const keep = anim===false ? view.scrollTop : 0;
+  view.innerHTML = `<section class="set ${anim===false?'':'fade-in'}">${SET[k](i)}</section>`;
+  view.scrollTop = keep;
+  if(openTime) mountTimeWheels();
 }
-function renderChargerSettings(){
-  view.innerHTML = `<section class="fade-in"><h1 class="set-h"><button class="back" data-act="back" aria-label="Back">${I.chevL}</button>Charge Points</h1>
-    ${chargers.map((c,i)=>`<div class="cpcard">
-      <h4>${c.name}<span class="st">${COND[c.cond].list}</span></h4>
-      <div class="trow"><div>Holiday mode<small>Disables charging while you're away</small></div>
-        <button class="switch" role="switch" aria-checked="${c.cond==='holiday'}" aria-label="Holiday mode for ${c.name}" data-hol="${i}"></button></div>
-      <button class="sched" data-label="Off-peak schedule"><span class="sw" style="background:var(--cyan)"></span>Off-peak<span>00:30 to 04:30</span></button>
-      <button class="sched" data-label="Solar schedule"><span class="sw" style="background:var(--yellow)"></span>Solar<span>When surplus &gt; 1.4kW</span></button>
-      <button class="sched" data-label="Top-ups"><span class="sw" style="background:var(--purple-2)"></span>Top-ups<span>Weekdays 18:00</span></button>
-    </div>`).join('')}</section>`;
+function sgo(s){ openTime=null; sst.push(s); renderSettings(); view.scrollTop=0; }
+function sback(){ openTime=null; sst.pop(); renderSettings(); }
+function timeRef(key){ const [i,g,d,k]=key.split('.'); return {arr:cfg(chargers[+i])[g][d], k:+k}; }
+function mountTimeWheels(){
+  const h=$('#twH'), m=$('#twM'); if(!h) return; const r=timeRef(openTime);
+  const get=()=>r.arr[r.k].split(':').map(Number);
+  const set=(hh,mm)=>{ r.arr[r.k]=`${pad(hh)}:${pad(mm)}`; const sp=view.querySelector('.trow.open span'); if(sp) sp.textContent=r.arr[r.k]; };
+  const cH=wheel(h,[...Array(24).keys()],()=>get()[0],v=>set(v,get()[1]),pad);
+  const cM=wheel(m,[...Array(12).keys()].map(x=>x*5),()=>get()[1]-get()[1]%5,v=>set(get()[0],v),pad);
+  requestAnimationFrame(()=>{cH();cM();});
 }
+function openCSheet(html){ $('#csheet').innerHTML=`<div class="grab"></div>${html}`; $('#scrim').classList.add('open'); $('#csheet').classList.add('open'); }
+function renderSplash(){
+  phone.classList.add('no-nav');
+  view.innerHTML = `<section class="splash fade-in">
+    <div class="sp-rings"><i></i><i></i><i></i></div>
+    <svg class="sp-logo" viewBox="60 66 80 68" aria-label="Veva">${VEVA_LOGO.replace('fill="#1F2A44"','fill="#fff"')}</svg>
+    <div class="sp-card"><h1>Run Greener with veva</h1><p>A car charger that’s simple, beautiful, and won’t cost the earth.</p>
+      <button class="btn sp-btn" data-act="login">Get Started ${I.arrowR}</button></div></section>`;
+}
+
+/* settings interactions */
+document.addEventListener('click', e=>{
+  const t=e.target.closest('button'); if(!t || tab!=='settings') return;
+  if(t.dataset.go){ e.stopImmediatePropagation(); sgo(t.dataset.go); return; }
+  if(t.dataset.tog && t.dataset.hol==null){ e.stopImmediatePropagation();
+    const path=t.dataset.tog.split('.'), i=+path.shift(); let o=cfg(chargers[i]); const last=path.pop(); path.forEach(p=>o=o[p]);
+    o[last]=!o[last]; t.setAttribute('aria-checked', o[last]);
+    if(last==='on'){ openTime=null; renderSettings(false); }
+    if(last==='local') toast(o[last]?'Local override boost enabled':'Local override boost disabled');
+    return; }
+  if(t.dataset.time){ e.stopImmediatePropagation(); openTime = openTime===t.dataset.time ? null : t.dataset.time; renderSettings(false); return; }
+  if(t.dataset.grid){ e.stopImmediatePropagation(); const [i,v]=t.dataset.grid.split('.'); cfg(chargers[+i]).solar.grid=v; t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t)); return; }
+  if(t.dataset.deluser){ e.stopImmediatePropagation(); const [i,j]=t.dataset.deluser.split('.').map(Number); const u=cfg(chargers[i]).users[j]; sheetCtx={i,j};
+    openCSheet(`<div class="cs-ic red">${IS.trashW}</div><h3>Delete this user?</h3><p>You’re about to delete this user:<br><b>${esc(u.e)}</b></p><button class="btn red" data-act="delUser">Delete User</button><button class="cs-cancel" data-act="closeSheet">Cancel</button>`); return; }
+}, true);
+document.addEventListener('input', e=>{
+  const r=e.target.closest('[data-light]'); if(!r) return;
+  const [i,k]=r.dataset.light.split('.'); cfg(chargers[+i]).light[k]=+r.value;
+  $('#lv-'+k).textContent=r.value+'%'; const ring=$('#lrRing'); ring.style.setProperty('--b', r.value/100); ring.parentNode.classList.toggle('night',k==='night'); $('#lrLbl').textContent=k==='day'?'Daytime preview':'Night-time preview';
+});
+const SACT = {
+  sback, closeSheet:()=>closeSheet(),
+  saveName:()=>{ const n=$('#fName').value.trim(), m=$('#fEmail').value.trim(); if(!n||!/.+@.+\..+/.test(m)) return toast('Enter a name and a valid email'); me.name=n; me.email=m; sback(); toast('Name and email updated'); },
+  savePw:()=>{ const c=$('#pCur').value, n=$('#pNew').value, f=$('#pConf').value; if(!c||!n) return toast('Fill in all password fields'); if(n!==f) return toast('New passwords don’t match'); sback(); toast('Password changed'); },
+  addCp:()=>toast('Adding a charge point is not part of this prototype'),
+  goAddUser:()=>{ const i=+sst[sst.length-1].split(':')[1]; sgo('adduser:'+i); },
+  addUser:()=>{ const i=+sst[sst.length-1].split(':')[1]; const n=$('#uName').value.trim(), m=$('#uEmail').value.trim(); if(!n||!/.+@.+\..+/.test(m)) return toast('Enter a name and a valid email'); cfg(chargers[i]).users.push({n,e:m}); sback(); toast(`${n} added`); },
+  delUser:()=>{ const {i,j}=sheetCtx; const u=cfg(chargers[i]).users.splice(j,1)[0]; closeSheet(); renderSettings(false); toast(`${u.n} removed`); },
+  saveCpName:()=>{ const i=+sst[sst.length-1].split(':')[1]; const n=$('#cpName').value.trim(); if(!n) return toast('Enter a name'); chargers[i].name=n; sst.pop(); sst[sst.length-1]='charger:'+i; renderSettings(); renderPanel(); toast('Charge point renamed'); },
+  delCpSheet:()=>openCSheet(`<div class="cs-ic red">${IS.trashW}</div><h3>Are you sure you want to delete this charge point?</h3><p>All your charge point data will be removed. You can always add a new charge point through Settings.</p><button class="btn red" data-act="delCp">Yes, delete charge point.</button><button class="cs-cancel" data-act="closeSheet">Cancel</button>`),
+  delCp:()=>{ closeSheet(); const i=+sst[sst.length-1].split(':')[1]; if(chargers.length<2) return toast('Keep at least one charge point in this demo');
+    const nm=chargers[i].name; chargers.splice(i,1); cur=0; hCp=0; sst=['chargers']; renderSettings(); renderPanel(); toast(`${nm} deleted`); },
+  savePricing:()=>{ const v=id=>parseFloat($(id).value); const vals=[v('#prWdOff'),v('#prWdPeak'),v('#prWeOff'),v('#prWePeak')]; if(vals.some(x=>!(x>=0))) return toast('Enter all four prices');
+    [pricing.wdOff,pricing.wdPeak,pricing.weOff,pricing.wePeak]=vals; pricing.set=true;
+    COND.charging.tariff=COND.boost.tariff=pricing.wdPeak/100; COND.scheduled.tariff=pricing.wdOff/100;
+    sback(); toast('Electricity pricing saved'); },
+  mail:()=>toast('Opens your email app'), call:()=>toast('Opens your phone app'),
+  logoutSheet:()=>openCSheet(`<div class="cs-ic red">${IS.logoutW}</div><h3>Are you sure you want to log out?</h3><p>You can always log back in with your username and email.</p><button class="btn red" data-act="logout">Log Out</button><button class="cs-cancel" data-act="closeSheet">Cancel</button>`),
+  delAcctSheet:()=>openCSheet(`<div class="cs-ic red">${IS.trashW}</div><h3>Are you sure you want to delete your account?</h3><p>All your personal information and charge point data will be removed. This can’t be undone.</p><button class="btn red" data-act="delAcct">Yes, delete my account.</button><button class="cs-cancel" data-act="closeSheet">Cancel</button>`),
+  logout:()=>{ closeSheet(); loggedOut=true; sst=[]; render(); },
+  delAcct:()=>{ closeSheet(); loggedOut=true; sst=[]; render(); toast('Account deleted'); },
+  login:()=>{ loggedOut=false; tab='home'; render(); },
+};
+document.addEventListener('click', e=>{
+  const t=e.target.closest('button[data-act]'); if(!t || !SACT[t.dataset.act]) return;
+  e.stopImmediatePropagation(); SACT[t.dataset.act]();
+}, true);
 
 /* ================= router ================= */
 function render(anim){
   document.querySelectorAll('.nav button').forEach(b=> b.dataset.tab===tab ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  if(loggedOut){ renderSplash(); view.scrollTop=0; return; }
   if(tab==='home') renderHome(anim); else if(tab==='history') renderHistory(); else renderSettings();
   view.scrollTop = 0;
 }
@@ -758,15 +1046,14 @@ function setCond(k){
 /* ================= actions ================= */
 document.addEventListener('click', e=>{
   const t = e.target.closest('button'); if(!t) return;
-  if(t.dataset.tab){ tab=t.dataset.tab; sub=null; render(); return; }
+  if(t.dataset.tab){ tab=t.dataset.tab; sub=null; sst=[]; openTime=null; render(); return; }
   if(t.dataset.wf){ wifiGo(t.dataset.wf); return; }
-  if(t.dataset.cond){ tab='home'; sub=null; if(cur!==0 && t.dataset.cur) {} setCond(t.dataset.cond); render(); closePanel(); return; }
+  if(t.dataset.cond){ tab='home'; sub=null; loggedOut=false; sst=[]; if(cur!==0 && t.dataset.cur) {} setCond(t.dataset.cond); render(); closePanel(); return; }
   if(t.dataset.s){ speed=+t.dataset.s; document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',b===t)); return; }
   if(t.dataset.h){ hMode=t.dataset.h; hDay=0; hSel=null; renderHistory(); return; }
   if(t.dataset.bar!=null){ hSel=+t.dataset.bar; renderHistory(); return; }
-  if(t.dataset.hol!=null){ const i=+t.dataset.hol, on=t.getAttribute('aria-checked')!=='true'; const keep=cur; cur=i; setCond(on?'holiday':'standby'); cur=keep; renderChargerSettings(); toast(on?'Holiday mode on':'Holiday mode off'); return; }
+  if(t.dataset.hol!=null){ const i=+t.dataset.hol, on=t.getAttribute('aria-checked')!=='true'; const keep=cur; cur=i; setCond(on?'holiday':'standby'); cur=keep; renderSettings(false); toast(on?'Holiday mode on':'Holiday mode off'); return; }
   if(t.dataset.sub==='wifi'){ startWifi('instr'); return; }
-  if(t.dataset.sub){ sub=t.dataset.sub; renderSettings(); return; }
   if(t.dataset.label){ toast(`${t.dataset.label} is not part of this prototype`); return; }
   const a=t.dataset.act; if(!a) return;
   ({
@@ -775,10 +1062,9 @@ document.addEventListener('click', e=>{
     endBoost:()=>{ boostLeft=0; setCond(boostFrom); toast('Boost ended'); },
     cancelDelay:()=>{ setCond('charging'); toast('Delay cancelled, charging now'); },
     boostSheet:()=>openSheet(),
-    goSettings:()=>{ tab='settings'; sub='cps'; render(); },
+    goSettings:()=>{ tab='settings'; sst=['chargers','charger:'+cur]; render(); },
     next:()=>go(cur+1), prev:()=>go(cur-1),
-    back:()=>{ sub=null; renderSettings(); },
-    pricing:()=>{ toast('Electricity pricing is not part of this prototype'); },
+    pricing:()=>{ tab='settings'; sst=['pricing']; render(); },
     hPrev:()=>{ hDay--; hSel=null; renderHistory(); }, hNext:()=>{ if(hDay<0){hDay++; hSel=null; renderHistory();} },
     half1:()=>{ hHalf=1; hSel=null; renderHistory(); }, half2:()=>{ hHalf=2; hSel=null; renderHistory(); },
     hcp:()=>{ hCp=1-hCp; hSel=null; renderHistory(); },
@@ -787,8 +1073,8 @@ document.addEventListener('click', e=>{
 
 /* ================= boost sheet ================= */
 let bH=2, bM=0;
-function wheel(el, vals, get, set){
-  el.innerHTML = `<div class="pad"></div>${vals.map(v=>`<button data-w="${v}">${v}</button>`).join('')}<div class="pad"></div>`;
+function wheel(el, vals, get, set, fmt){
+  el.innerHTML = `<div class="pad"></div>${vals.map(v=>`<button data-w="${v}">${fmt?fmt(v):v}</button>`).join('')}<div class="pad"></div>`;
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.w===get()));
   el.onclick = e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); set(+b.dataset.w); mark(); b.scrollIntoView({block:'center',behavior:'smooth'}); };
   let st; el.onscroll = ()=>{ clearTimeout(st); st=setTimeout(()=>{ const mid=el.scrollTop+el.clientHeight/2; let best=null,d=1e9; el.querySelectorAll('button').forEach(b=>{const c=b.offsetTop+b.offsetHeight/2; if(Math.abs(c-mid)<d){d=Math.abs(c-mid);best=b;}}); if(best){set(+best.dataset.w); mark();} },90); };
@@ -797,7 +1083,7 @@ function wheel(el, vals, get, set){
 const centerH = wheel($('#wheelH'),[0,1,2,3,4,5,6,7,8],()=>bH,v=>bH=v);
 const centerM = wheel($('#wheelM'),[0,15,30,45],()=>bM,v=>bM=v);
 function openSheet(){ $('#scrim').classList.add('open'); $('#sheet').classList.add('open'); requestAnimationFrame(()=>{centerH();centerM();}); $('#boostDone').focus({preventScroll:true}); }
-function closeSheet(){ $('#scrim').classList.remove('open'); $('#sheet').classList.remove('open'); }
+function closeSheet(){ $('#scrim').classList.remove('open'); $('#sheet').classList.remove('open'); $('#csheet').classList.remove('open'); }
 $('#scrim').onclick = closeSheet;
 $('#boostDone').onclick = e=>{ e.stopPropagation(); const s=bH*3600+bM*60; closeSheet(); if(!s){ toast('Pick a boost duration'); return; }
   boostFrom = ch().cond==='solar' ? 'solar' : 'waiting'; boostLeft=s; setCond('boost'); toast(`Boost active for ${bH}h ${pad(bM)}m`); };
