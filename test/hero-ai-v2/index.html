@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Hero test — AI Projects</title>
+
+<!-- A sandbox, not a page of the site. Nothing links here and it is noindexed.
+     The AI Projects page's own type and colour are kept: Albert Sans, white
+     ground, #000645 ink, #ff0091 accent, 70px headline. No new typeface. -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+:root{
+  --midnight-blue:#000645;
+  --deep-pink:#ff0091;
+  --main:#4b6bf5;
+  --grey-1:#3b4661;
+  --grey-2:#7c8499;
+  --grey-4:#cbd0df;
+  --haze:#f4f5f9;
+  --f:"Albert Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
+  -webkit-font-smoothing:antialiased}
+
+.wrap{width:100%;max-width:1290px;margin-inline:auto}
+
+/* ---------- the nav ---------------------------------------------------- */
+
+.nav{position:sticky;top:0;z-index:50;background:#fff;padding:22px 3% 0}
+.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding-bottom:20px;border-bottom:1px solid var(--grey-4);position:relative}
+
+.nav__logo{display:block;flex:0 0 auto;line-height:0}
+.nav__logo img{height:22px;width:auto;display:block}
+
+.nav__links{display:flex;align-items:center;gap:30px}
+/* Sentence case, not caps. Lowercase reads smaller at the same size, so this
+   sits a little larger than the uppercase version did. */
+.nav__links a{
+  font-size:16px;font-weight:600;letter-spacing:.005em;
+  color:var(--midnight-blue);text-decoration:none;white-space:nowrap;
+  padding:6px 0;transition:color .2s}
+.nav__links a:hover{color:var(--deep-pink)}
+.nav__links a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:4px;border-radius:2px}
+.nav__links a[aria-current="page"]{
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
+  text-decoration-color:var(--deep-pink)}
+
+.nav__cta{
+  display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;
+  min-height:44px;padding:11px 22px;border:1.5px solid var(--midnight-blue);border-radius:999px;
+  font-size:15px;font-weight:600;letter-spacing:.005em;
+  color:var(--midnight-blue);text-decoration:none;background:transparent;
+  transition:background .2s,color .2s}
+.nav__cta svg{width:16px;height:16px;flex:0 0 auto}
+.nav__cta:hover{background:var(--midnight-blue);color:#fff}
+.nav__cta:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
+
+.nav__burger{display:none;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;background:transparent;color:var(--midnight-blue);cursor:pointer}
+.nav__burger svg{width:24px;height:24px}
+.nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
+
+@media (max-width:960px){
+  .nav__links{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;
+    gap:0;background:#fff;border-bottom:1px solid var(--grey-4);padding:0;z-index:2}
+  .nav__links[hidden]{display:none}
+  .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px}
+  .nav__links a:last-child{border-bottom:0}
+  .nav__cta{display:none}
+  .nav__burger{display:inline-flex}
+}
+
+/* ---------- the hero ---------------------------------------------------- */
+
+.hero{position:relative;overflow:hidden;min-height:min(88svh,880px);
+  display:flex;flex-direction:column;cursor:crosshair}
+/* Back to front: the colour wash, the grey character field, then the meadow
+   and the butterflies. */
+.wash{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.wash i{position:absolute;display:block;border-radius:50%;filter:blur(90px)}
+.wash .w1{width:46vw;height:46vw;background:#fff3b0;left:-8vw;top:-14vw;opacity:.75}
+.wash .w2{width:52vw;height:52vw;background:#e4ddff;left:24vw;top:-10vw;opacity:.8}
+.wash .w3{width:50vw;height:50vw;background:#ffc7e8;right:-10vw;top:-12vw;opacity:.85}
+.wash .w4{width:38vw;height:38vw;background:#ff8ccd;right:-12vw;top:18vw;opacity:.55}
+.wash .w5{width:40vw;height:40vw;background:#d9e2ff;left:8vw;top:12vw;opacity:.5}
+/* It fades out low, so the page settles back to white under the hero. */
+.wash::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;
+  background:linear-gradient(180deg,rgba(255,255,255,0),#fff 76%)}
+
+#ascii,#meadow{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ascii{z-index:1}
+#meadow{z-index:2}
+
+.hero__text{position:relative;z-index:3;text-align:center;
+  padding:clamp(44px,7vw,92px) 3% 0;pointer-events:none}
+/* The flowers drift behind the copy, and over a dense blue character the lede
+   fell to 2.1:1, well under the 4.5:1 that 20px text needs. This keeps the
+   text on near-white wherever they wander, without weakening them elsewhere.
+   It sits inside .hero__text's own stacking context, so it covers the canvas
+   but stays behind the words. */
+.hero__text::before{content:"";position:absolute;inset:-4% -2% -8% -2%;z-index:-1;
+  background:radial-gradient(62% 58% at 50% 44%,
+    rgba(255,255,255,.94), rgba(255,255,255,.80) 52%, rgba(255,255,255,0) 80%);
+  pointer-events:none}
+.eyebrow{font-size:22px;font-weight:700;margin:0 0 18px}
+.eyebrow span{color:var(--deep-pink)}
+h1{font-size:clamp(38px,6.6vw,70px);line-height:1.12;font-weight:700;letter-spacing:-.01em;
+  margin:0 auto;max-width:17ch;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--main));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:20px;line-height:1.55;color:var(--grey-1);max-width:60ch;margin:22px auto 0}
+
+.motion{position:absolute;right:3%;bottom:22px;z-index:4;
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
+  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
+  backdrop-filter:blur(6px);
+  font-family:var(--f);font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
+.motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
+.motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
+
+.note{max-width:1290px;margin:0 auto;padding:26px 3% 70px;color:var(--grey-2);font-size:14px}
+.note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--grey-1)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="nav__logo" href="../../" aria-label="Irina Csapo, home">
+      <img src="../../assets/images/66145a68325fc9bb34a7e36c_IC_logo_3-blue.svg" width="292" height="52" alt="">
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="../../">Product Design</a>
+      <a href="../../ai-projects/" aria-current="page">AI Projects</a>
+      <a href="../../about/">About</a>
+      <a href="../../assets/docs/6a8f880410adf144d77e3d93_v4---Senior-Product-Designer---Irina-Csapo---CV---August-2026.pdf" target="_blank" rel="noopener">CV</a>
+      <a href="../../contact/">Contact</a>
+    </nav>
+
+    <a class="nav__cta" href="../../contact/">
+      Work with me
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </svg>
+    </a>
+
+    <button class="nav__burger" id="burger" type="button" aria-expanded="false"
+            aria-controls="navLinks" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="wash" aria-hidden="true">
+    <i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><i class="w5"></i>
+  </div>
+  <canvas id="ascii" aria-hidden="true"></canvas>
+  <canvas id="meadow" aria-hidden="true"></canvas>
+
+  <div class="hero__text">
+    <p class="eyebrow">Product Designer | <span>AI Builder</span></p>
+    <h1>I design and build <em>AI-powered</em> products, from first idea to live release.</h1>
+    <p class="lede">I prototype fast, iterate in the open, and sweat the details until the
+      magic holds up in the real world.</p>
+  </div>
+
+  <button class="motion" id="motion" type="button" aria-pressed="false">
+    <span id="motionIcon" aria-hidden="true">&#10073;&#10073;</span>
+    <span id="motionText">Pause</span>
+  </button>
+</section>
+
+<p class="note">Sandbox at <code>/test/hero-ai/</code>. Nothing links here and it is noindexed.
+  Hover a flower, click anywhere for a ripple.</p>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- nav ---------------------------------------------------------
+  var burger = document.getElementById('burger');
+  var links  = document.getElementById('navLinks');
+  var navMq = window.matchMedia('(max-width: 960px)');
+  function setOpen(open) {
+    links.hidden = !open;
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  function syncNav() {
+    if (navMq.matches) setOpen(false);
+    else { links.hidden = false; burger.setAttribute('aria-expanded', 'false'); }
+  }
+  burger.addEventListener('click', function () { setOpen(links.hidden); });
+  links.addEventListener('click', function (e) {
+    if (e.target.closest('a') && navMq.matches) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && navMq.matches && !links.hidden) { setOpen(false); burger.focus(); }
+  });
+  navMq.addEventListener('change', syncNav);
+  syncNav();
+
+  // ---------- setup --------------------------------------------------------
+
+  var hero = document.getElementById('hero');
+  var af = document.getElementById('ascii').getContext('2d');
+  var mc = document.getElementById('meadow');
+  var mx = mc.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var running = !reduced.matches;
+
+
+  var ripples = [];
+
+
+  // ---------- the grey character field ------------------------------------
+  // Static: it is a texture, so it is painted once and then left alone. The
+  // ripples are drawn over it on the live canvas instead, which keeps a grid
+  // of ten thousand cells off the per-frame budget.
+
+  var CELL_W = 8.4, CELL_H = 14, COLS = 0, ROWS = 0;
+  var RAMP = ".,:;ox*O0@";
+
+  function FONT(weight) { return weight + ' ' + CELL_H + 'px "JetBrains Mono", ui-monospace, monospace'; }
+
+  function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function noise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return (hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u) * (1 - v) +
+           (hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u) * v;
+  }
+
+  function paintField() {
+    var m = document.createElement('canvas').getContext('2d');
+    m.font = FONT(500);
+    CELL_W = m.measureText('M').width || 8.4;
+    COLS = Math.ceil(W / CELL_W) + 1;
+    ROWS = Math.ceil(H / CELL_H) + 1;
+
+    af.setTransform(DPR, 0, 0, DPR, 0, 0);
+    af.clearRect(0, 0, W, H);
+    af.font = FONT(500);
+    af.textBaseline = 'top';
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var n = noise(c * 0.045, r * 0.07);
+        var d = Math.max(0, (n - 0.3) / 0.7);
+        var ch = RAMP[Math.min(RAMP.length - 1, Math.floor(d * RAMP.length))];
+        // Light grey, but it has to survive sitting on top of the colour wash,
+        // so it is a good deal stronger than it first was.
+        af.fillStyle = 'rgba(0,6,69,' + (0.055 + d * 0.13).toFixed(3) + ')';
+        af.fillText(ch, c * CELL_W, r * CELL_H);
+      }
+    }
+  }
+
+  function drawRipples(now) {
+    if (!ripples.length) return;
+    mx.font = FONT(700);
+    mx.textBaseline = 'top';
+    var ASPECT = CELL_H / CELL_W;
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var p = ripples[i];
+      var age = (now - p.t0) / 2100;
+      if (age >= 1) { ripples.splice(i, 1); continue; }
+      var radius = age * Math.max(COLS, ROWS) * 0.95;
+      var fade = 1 - age, band = 3.4;
+      var r0 = Math.max(0, Math.floor(p.r - radius - band));
+      var r1 = Math.min(ROWS - 1, Math.ceil(p.r + radius + band));
+      for (var r = r0; r <= r1; r++) {
+        var dyc = (r - p.r) * ASPECT;
+        var inner = radius * radius - dyc * dyc;
+        if (inner < 0) continue;
+        var half = Math.sqrt(inner);
+        for (var side = 0; side < 2; side++) {
+          var centre = side ? p.c + half : p.c - half;
+          var cs = Math.max(0, Math.floor(centre - band));
+          var ce = Math.min(COLS - 1, Math.ceil(centre + band));
+          for (var c = cs; c <= ce; c++) {
+            var dxc = c - p.c;
+            var off = Math.abs(Math.sqrt(dxc * dxc + dyc * dyc) - radius);
+            if (off > band) continue;
+            var s = (1 - off / band) * fade;
+            if (s <= 0.05) continue;
+            var ch = RAMP[Math.min(RAMP.length - 1, 2 + Math.floor(s * (RAMP.length - 3)))];
+            mx.fillStyle = 'rgba(255,0,145,' + (s * 0.5).toFixed(3) + ')';
+            mx.fillText(ch, c * CELL_W, r * CELL_H);
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- the ASCII flowers -------------------------------------------
+  // Drawn into the same character grid as the field behind them, so they read
+  // as the background text resolving into a flower rather than as artwork
+  // dropped on top. No WebGL: the shading is worked out per cell.
+
+  var blooms = [];
+
+  function build() {
+    var small = W < 780;
+    var rad = Math.min(W * (small ? 0.34 : 0.21), H * (small ? 0.26 : 0.38));
+    blooms = [
+      { x: W * (small ? 0.16 : 0.15), y: H * (small ? 0.74 : 0.54), r: rad,
+        petals: 6, spin: 0.25, spinRate: 0.055, colour: [255, 0, 145], phase: 0 },
+      { x: W * (small ? 0.86 : 0.86), y: H * (small ? 0.46 : 0.44), r: rad * 0.88,
+        petals: 8, spin: 1.1, spinRate: -0.042, colour: [75, 107, 245], phase: 2.1 }
+    ];
+  }
+
+  // Brightness of a flower at a point in its own space, x and y in units of
+  // its radius. 0 is nothing, 1 is the densest character in the ramp.
+  function bloomAt(dx, dy, b, open) {
+    var r = Math.hypot(dx, dy);
+    if (r > 1.04) return 0;
+    var th = Math.atan2(dy, dx) + b.spin;
+    var k = Math.abs(Math.cos(b.petals * th / 2));       // 1 on a petal spine, 0 in a gap
+    var R = (0.46 + 0.54 * Math.pow(k, 0.75)) * open;
+    if (r > R) return 0;
+    var radial = r / R;
+    // Bright along the spine and falling to the petal edge: this is what makes
+    // the petals legible instead of a disc.
+    var lum = 0.16 + 0.64 * Math.pow(k, 1.15);
+    lum *= 0.74 + 0.44 * Math.sin(Math.min(1, radial) * Math.PI);
+    lum += 0.07 * Math.cos(th - b.spin + 2.4);           // one soft light, kept gentle
+    var t = 0.24 * open;
+    if (r < t) lum = 0.52 + 0.46 * (r / t);              // dark throat
+    else if (r < t * 1.22) lum = Math.max(lum, 0.93);    // bright rim of stamens
+    return Math.max(0, Math.min(1, lum));
+  }
+
+  function drawBlooms(t) {
+    mx.font = FONT(500);
+    mx.textBaseline = 'top';
+    var ASPECT = CELL_H / CELL_W;
+    for (var i = 0; i < blooms.length; i++) {
+      var b = blooms[i];
+      if (running) b.spin += b.spinRate * 0.016;
+      var open = 0.92 + 0.08 * Math.sin(t * 0.5 + b.phase);   // a slow breath
+      var rad = b.r * open;
+      var c0 = Math.max(0, Math.floor((b.x - rad * 1.1) / CELL_W));
+      var c1 = Math.min(COLS - 1, Math.ceil((b.x + rad * 1.1) / CELL_W));
+      var r0 = Math.max(0, Math.floor((b.y - rad * 1.1) / CELL_H));
+      var r1 = Math.min(ROWS - 1, Math.ceil((b.y + rad * 1.1) / CELL_H));
+      for (var r = r0; r <= r1; r++) {
+        for (var c = c0; c <= c1; c++) {
+          var px = c * CELL_W + CELL_W * 0.5, py = r * CELL_H + CELL_H * 0.5;
+          var dx = (px - b.x) / rad;
+          var dy = (py - b.y) / rad;
+          var v = bloomAt(dx, dy, b, 1);
+          if (v <= 0.06) continue;
+          var ch = RAMP[Math.min(RAMP.length - 1, Math.floor(v * RAMP.length))];
+          mx.fillStyle = 'rgba(' + b.colour[0] + ',' + b.colour[1] + ',' + b.colour[2] + ','
+                       + (0.14 + v * 0.80).toFixed(3) + ')';
+          mx.fillText(ch, c * CELL_W, r * CELL_H);
+        }
+      }
+    }
+  }
+
+  // ---------- loop ---------------------------------------------------------
+
+  var last = 0, t = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+    last = now;
+    if (running) t += dt;
+
+    mx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    mx.clearRect(0, 0, W, H);
+
+    drawRipples(now);
+    drawBlooms(t);
+  }
+
+  // ---------- input, size, pause -------------------------------------------
+
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true;
+  });
+  hero.addEventListener('pointerleave', function () { mouse.on = false; });
+
+  hero.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('a, button')) return;
+    var r = hero.getBoundingClientRect();
+    ripples.push({ c: (e.clientX - r.left) / CELL_W, r: (e.clientY - r.top) / CELL_H,
+                   t0: performance.now() });
+    if (ripples.length > 6) ripples.shift();
+  });
+
+  function resize() {
+    W = hero.clientWidth; H = hero.clientHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    [document.getElementById('ascii'), mc].forEach(function (cv) {
+      cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    });
+    paintField();
+    build();
+  }
+
+  var btn = document.getElementById('motion');
+  var icon = document.getElementById('motionIcon');
+  var label = document.getElementById('motionText');
+  function setRunning(on) {
+    running = on;
+    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+    icon.innerHTML = on ? '&#10073;&#10073;' : '&#9654;';
+    label.textContent = on ? 'Pause' : 'Play';
+  }
+  btn.addEventListener('click', function () { setRunning(!running); });
+  reduced.addEventListener('change', function (e) { setRunning(!e.matches); });
+
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+
+  window.meadow = {
+    get blooms() { return blooms; }, get ripples() { return ripples; }, rebuild: resize
+  };
+
+  resize();
+  setRunning(running);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
