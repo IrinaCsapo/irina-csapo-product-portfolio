@@ -1057,7 +1057,14 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   }
 
   function paintBloom(b) {
-    var R = b.r, pad = R * 0.36, size = Math.ceil((R + pad) * 2), m = size / 2;
+    // The canvas has to hold the halo, and the halo reaches past the bloom by
+    // its own scale, again by the wobble on its outline, and again by its
+    // blur. At a flat 0.36R it did not: the halo ran off the edge and was cut
+    // square against it, which is a straight line across the top of a flower.
+    var R = b.r;
+    var halo = b.haloScale || (b.kind === 'cluster' ? 0.98 : 1.26);
+    var pad = R * Math.max(0.3, halo * (1 + b.wob) - 1 + 0.2);
+    var size = Math.ceil((R + pad) * 2), m = size / 2;
     var cv = document.createElement('canvas');
     cv.width = cv.height = Math.ceil(size * DPR);
     var g = cv.getContext('2d');
