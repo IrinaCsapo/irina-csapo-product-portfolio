@@ -13,6 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
+<!-- The live page's own gradient-word and sparkle styles, so the sandboxes
+     and the site cannot drift apart. -->
+<link rel="stylesheet" href="../../assets/css/gradient-words.css">
 
 <style>
 :root{
@@ -119,8 +122,9 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .eyebrow span{color:var(--deep-pink)}
 h1{font-size:clamp(38px,6.6vw,70px);line-height:1.12;font-weight:700;letter-spacing:-.01em;
   margin:0 auto;max-width:17ch;text-wrap:balance}
-h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--main));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
+/* The hyphen is a break opportunity, so without this the browser is free to
+   split "AI-" from "powered" across two lines, and does. */
+h1 .grad-word{white-space:nowrap}
 .lede{font-size:20px;line-height:1.55;color:var(--grey-1);max-width:60ch;margin:22px auto 0}
 
 .motion{position:absolute;right:3%;bottom:22px;z-index:4;
@@ -176,7 +180,13 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
 
   <div class="hero__text">
     <p class="eyebrow">Product Designer | <span>AI Builder</span></p>
-    <h1>I design and build <em>AI-powered</em> products.</h1>
+    <h1>I design and build <span class="grad-word grad-ai has-sparkle">AI-powered<span
+      class="ai-sparkle" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><defs>
+      <linearGradient id="sparkle-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff0091"/>
+      <stop offset="1" stop-color="#8a5cff"/></linearGradient></defs>
+      <path fill="url(#sparkle-g2)" d="M13 2c.4 4.2 1.4 6.9 3 8.5 1.6 1.6 4.3 2.6 8.5 3-4.2.4-6.9 1.4-8.5 3-1.6 1.6-2.6 4.3-3 8.5-.4-4.2-1.4-6.9-3-8.5-1.6-1.6-4.3-2.6-8.5-3 4.2-.4 6.9-1.4 8.5-3C11.6 8.9 12.6 6.2 13 2Z"/>
+      <path fill="url(#sparkle-g2)" d="M25 18c.2 2.2.7 3.6 1.5 4.4.8.8 2.2 1.3 4.5 1.6-2.3.2-3.7.7-4.5 1.5-.8.8-1.3 2.2-1.5 4.5-.2-2.3-.7-3.7-1.5-4.5-.8-.8-2.2-1.3-4.5-1.5 2.3-.2 3.7-.7 4.5-1.6.8-.8 1.3-2.2 1.5-4.4Z"/>
+      </svg></span></span> products.</h1>
     <p class="lede">I prototype fast, iterate in the open, and sweat the details until the
       magic holds up in the real world.</p>
   </div>

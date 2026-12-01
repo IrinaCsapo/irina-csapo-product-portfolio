@@ -12,7 +12,10 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700;900&display=swap">
+<!-- The same stylesheet the live AI Projects page uses for the sliding
+     gradient word and its sparkle, so the two cannot drift apart. -->
+<link rel="stylesheet" href="../../assets/css/gradient-words.css">
 
 <style>
 :root{
@@ -87,10 +90,13 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 .hero{position:relative;overflow:hidden;min-height:min(88svh,880px);
   display:flex;flex-direction:column;cursor:crosshair}
-/* Back to front: the dot field, then the meadow and the butterflies. */
-#ascii,#meadow{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Back to front: the dot field, the meadow, the headline, the butterflies.
+   The butterflies have a canvas of their own above the text so they can pass
+   over the headline and land on it, rather than disappearing behind it. */
+#ascii,#meadow,#flyers{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ascii{z-index:1}
 #meadow{z-index:2}
+#flyers{z-index:4;pointer-events:none}
 
 .hero__text::before{content:"";position:absolute;inset:-5% -2% -14% -2%;z-index:-1;
   background:radial-gradient(64% 60% at 50% 46%,
@@ -112,11 +118,16 @@ h1 .keep{white-space:nowrap}
 /* Below this it cannot fit on one line, and nowrap would push it off the
    edge rather than wrap, so it is allowed to break again. */
 @media (max-width:540px){ h1 .keep{white-space:normal} }
-h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--main));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
+/* The phrase may break there, but the hyphenated word itself never should,
+   or the sparkle is left stranded at the end of a line on its own. */
+h1 .grad-word{white-space:nowrap}
+/* The gradient word and sparkle come from gradient-words.css. Only the two
+   sizes are tuned here: at 93px the shared .5em sparkle would collide with
+   the "p" of products, so it is pulled in and down a touch. */
+h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:28px auto 0}
 
-.motion{position:absolute;right:3%;bottom:22px;z-index:4;
+.motion{position:absolute;right:3%;bottom:22px;z-index:5;
   display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
   border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
   backdrop-filter:blur(6px);
@@ -163,10 +174,17 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
 <section class="hero" id="hero">
   <canvas id="ascii" aria-hidden="true"></canvas>
   <canvas id="meadow" aria-hidden="true"></canvas>
+  <canvas id="flyers" aria-hidden="true"></canvas>
 
   <div class="hero__text">
     <p class="eyebrow">Product Designer | <span>AI Builder</span></p>
-    <h1>I design and build <span class="keep"><em>AI-powered</em> products.</span></h1>
+    <h1>I design and build <span class="keep"><span class="grad-word grad-ai has-sparkle">AI-powered<span
+      class="ai-sparkle" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><defs>
+      <linearGradient id="sparkle-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff0091"/>
+      <stop offset="1" stop-color="#8a5cff"/></linearGradient></defs>
+      <path fill="url(#sparkle-g2)" d="M13 2c.4 4.2 1.4 6.9 3 8.5 1.6 1.6 4.3 2.6 8.5 3-4.2.4-6.9 1.4-8.5 3-1.6 1.6-2.6 4.3-3 8.5-.4-4.2-1.4-6.9-3-8.5-1.6-1.6-4.3-2.6-8.5-3 4.2-.4 6.9-1.4 8.5-3C11.6 8.9 12.6 6.2 13 2Z"/>
+      <path fill="url(#sparkle-g2)" d="M25 18c.2 2.2.7 3.6 1.5 4.4.8.8 2.2 1.3 4.5 1.6-2.3.2-3.7.7-4.5 1.5-.8.8-1.3 2.2-1.5 4.5-.2-2.3-.7-3.7-1.5-4.5-.8-.8-2.2-1.3-4.5-1.5 2.3-.2 3.7-.7 4.5-1.6.8-.8 1.3-2.2 1.5-4.4Z"/>
+      </svg></span></span> products.</span></h1>
     <p class="lede">I prototype fast, iterate in the open, and sweat the details until the
       magic holds up in the real world.</p>
   </div>
@@ -178,7 +196,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
 </section>
 
 <p class="note">Sandbox at <code>/test/hero-ai/</code>. Nothing links here and it is noindexed.
-  Hover a flower, click anywhere for a ripple.</p>
+  Hover a flower, click anywhere for a ripple. The butterflies chase each other and
+  land on the flowers and on the headline.</p>
 
 <script>
 (function () {
@@ -213,6 +232,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   var af = document.getElementById('ascii').getContext('2d');
   var mc = document.getElementById('meadow');
   var mx = mc.getContext('2d');
+  var bc = document.getElementById('flyers');
+  var bx = bc.getContext('2d');
   var W = 0, H = 0, DPR = 1;
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -221,7 +242,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   var STEM  = ['#dfe5fb', '#d2dbf7', '#e9ddf2', '#c9d4f5'];
   var BLOOM = ['#ff0091', '#ff4dae', '#4b6bf5', '#7b8cff', '#ffd9ef'];
 
-  var stems = [], flyers = [], ripples = [], wind = 0;
+  var stems = [], flyers = [], ripples = [], perches = [], wind = 0;
   var mouse = { x: -9999, y: -9999, on: false };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -358,9 +379,42 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
         flap: Math.random() * Math.PI * 2,
         flapRate: rnd(0.2, 0.3),
         colour: Math.random() < 0.55 ? '#ff0091' : '#4b6bf5',
-        state: 'drift', wait: rnd(2, 9), target: null, rest: 0, chase: 0
+        state: 'drift', wait: rnd(2, 9), target: null, rest: 0, chase: 0,
+        phase: Math.random() * 6.283, lead: null, chasedBy: null, chaseT: 0,
+        preferPerch: false
       });
     }
+    // One of them makes for the headline straight away, so the landing is the
+    // first thing you see rather than something you have to wait around for.
+    if (flyers.length) { flyers[0].preferPerch = true; flyers[0].wait = 1.4; }
+  }
+
+  // Where a butterfly can stand on the headline: the cap line of each line of
+  // type, measured from the laid-out text rather than guessed, so it survives
+  // a reflow or a different font size.
+  function measurePerches() {
+    perches = [];
+    var h1 = document.querySelector('.hero__text h1');
+    if (!h1 || !document.createRange) return;
+    var hr = hero.getBoundingClientRect();
+    var rng = document.createRange();
+    rng.selectNodeContents(h1);
+    var rects = rng.getClientRects(), lines = {};
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r.width < 24 || r.height < 12) continue;
+      var key = Math.round(r.top / 8);
+      var L = lines[key];
+      if (!L) lines[key] = { top: r.top, h: r.height, l: r.left, r: r.right };
+      else { L.l = Math.min(L.l, r.left); L.r = Math.max(L.r, r.right); }
+    }
+    Object.keys(lines).forEach(function (k) {
+      var L = lines[k], w = L.r - L.l;
+      if (w < 80) return;
+      [0.2, 0.46, 0.74].forEach(function (p) {
+        perches.push({ x: L.l - hr.left + w * p, y: L.top - hr.top + L.h * 0.16 });
+      });
+    });
   }
 
   // Where a stem's tip is, with the wind and with any push from the pointer.
@@ -484,34 +538,59 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
       ? 0.2 + 0.06 * Math.sin(f.flap * 0.5)
       : 0.35 + 0.65 * Math.abs(Math.cos(f.flap));
     var s = f.size, ang = Math.atan2(f.vy, f.vx) * 0.25;
-    mx.save();
-    mx.translate(f.x, f.y);
-    mx.rotate(ang);
+    bx.save();
+    bx.translate(f.x, f.y);
+    bx.rotate(ang);
     for (var side = -1; side <= 1; side += 2) {
-      mx.save();
-      mx.scale(side * open, 1);
-      mx.beginPath();
-      mx.ellipse(s * 0.52, -s * 0.30, s * 0.56, s * 0.44, -0.28, 0, Math.PI * 2);
-      mx.fillStyle = f.colour; mx.globalAlpha = 0.9; mx.fill();
-      mx.beginPath();
-      mx.ellipse(s * 0.40, s * 0.34, s * 0.38, s * 0.30, 0.3, 0, Math.PI * 2);
-      mx.globalAlpha = 0.72; mx.fill();
-      mx.restore();
+      bx.save();
+      bx.scale(side * open, 1);
+      bx.beginPath();
+      bx.ellipse(s * 0.52, -s * 0.30, s * 0.56, s * 0.44, -0.28, 0, Math.PI * 2);
+      bx.fillStyle = f.colour; bx.globalAlpha = 0.9; bx.fill();
+      bx.beginPath();
+      bx.ellipse(s * 0.40, s * 0.34, s * 0.38, s * 0.30, 0.3, 0, Math.PI * 2);
+      bx.globalAlpha = 0.72; bx.fill();
+      bx.restore();
     }
-    mx.globalAlpha = 1;
-    mx.beginPath(); mx.ellipse(0, 0, s * 0.085, s * 0.42, 0, 0, Math.PI * 2);
-    mx.fillStyle = '#000645'; mx.fill();
-    mx.strokeStyle = '#000645'; mx.lineWidth = Math.max(0.8, s * 0.045);
-    mx.beginPath();
-    mx.moveTo(-s * 0.04, -s * 0.38); mx.quadraticCurveTo(-s * 0.3, -s * 0.66, -s * 0.34, -s * 0.52);
-    mx.moveTo( s * 0.04, -s * 0.38); mx.quadraticCurveTo( s * 0.3, -s * 0.66,  s * 0.34, -s * 0.52);
-    mx.stroke();
-    mx.restore();
+    bx.globalAlpha = 1;
+    bx.beginPath(); bx.ellipse(0, 0, s * 0.085, s * 0.42, 0, 0, Math.PI * 2);
+    bx.fillStyle = '#000645'; bx.fill();
+    bx.strokeStyle = '#000645'; bx.lineWidth = Math.max(0.8, s * 0.045);
+    bx.beginPath();
+    bx.moveTo(-s * 0.04, -s * 0.38); bx.quadraticCurveTo(-s * 0.3, -s * 0.66, -s * 0.34, -s * 0.52);
+    bx.moveTo( s * 0.04, -s * 0.38); bx.quadraticCurveTo( s * 0.3, -s * 0.66,  s * 0.34, -s * 0.52);
+    bx.stroke();
+    bx.restore();
   }
 
-  function pickTarget() {
+  // A butterfly settles either on a flower or on the headline itself.
+  function pickTarget(preferPerch) {
+    if (perches.length && (preferPerch || Math.random() < 0.42)) {
+      var p = perches[(Math.random() * perches.length) | 0];
+      return { kind: 'perch', px: p.x, py: p.y };
+    }
     var f = stems.filter(function (s) { return s.bloom; });
-    return f.length ? f[(Math.random() * f.length) | 0] : null;
+    if (!f.length) return null;
+    return { kind: 'flower', stem: f[(Math.random() * f.length) | 0] };
+  }
+
+  function goalOf(tg, t) {
+    if (!tg) return null;
+    if (tg.kind === 'perch') return { x: tg.px, y: tg.py };
+    return tipOf(tg.stem, t);
+  }
+
+  // Someone to follow: near enough to be worth chasing, not already being
+  // chased, not resting, and not the one chasing you.
+  function findMate(f) {
+    if (Math.random() > 0.34) return null;
+    var pool = [];
+    for (var i = 0; i < flyers.length; i++) {
+      var o = flyers[i];
+      if (o === f || o.chasedBy || o.lead === f || o.state === 'rest') continue;
+      if (Math.hypot(o.x - f.x, o.y - f.y) < W * 0.5) pool.push(o);
+    }
+    return pool.length ? pool[(Math.random() * pool.length) | 0] : null;
   }
 
   function stepFlyer(f, dt, t) {
@@ -526,12 +605,35 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
       f.x += f.vx; f.y += f.vy;
       if (f.x < -50) f.x = W + 50; else if (f.x > W + 50) f.x = -50;
       if (f.wait <= 0) {
-        var s = pickTarget();
-        if (s) { f.target = s; f.state = 'approach'; f.chase = 0; } else f.wait = 4;
+        var mate = f.preferPerch ? null : findMate(f);
+        if (mate) {
+          f.state = 'chase'; f.lead = mate; mate.chasedBy = f;
+          f.chaseT = rnd(3.5, 7.5);
+        } else {
+          var s = pickTarget(f.preferPerch);
+          f.preferPerch = false;
+          if (s) { f.target = s; f.state = 'approach'; f.chase = 0; } else f.wait = 4;
+        }
+      }
+    } else if (f.state === 'chase') {
+      // Aim a little behind the leader and weave, so it reads as a chase
+      // rather than a tow bar.
+      var L = f.lead;
+      f.chaseT -= dt;
+      var bxg = L.x - L.vx * 22 + Math.cos(t * 2.1 + f.phase) * 26;
+      var byg = L.y - L.vy * 22 + Math.sin(t * 2.7 + f.phase) * 18;
+      var cdx = bxg - f.x, cdy = byg - f.y, cd = Math.hypot(cdx, cdy) || 1;
+      var csp = Math.min(2.9, 0.09 * cd + 0.55);
+      f.vx = (cdx / cd) * csp; f.vy = (cdy / cd) * csp;
+      f.x += f.vx; f.y += f.vy;
+      if (f.chaseT <= 0 || L.state === 'rest') {
+        if (L.chasedBy === f) L.chasedBy = null;
+        f.lead = null; f.state = 'drift'; f.wait = rnd(1.5, 5);
       }
     } else if (f.state === 'approach') {
-      var tip = tipOf(f.target, t);
-      var gx = tip.x, gy = tip.y - f.size * 0.42;
+      var goal = goalOf(f.target, t);
+      if (!goal) { f.state = 'drift'; f.wait = 3; f.target = null; return; }
+      var gx = goal.x, gy = goal.y - f.size * 0.42;
       var dx = gx - f.x, dy = gy - f.y, d = Math.hypot(dx, dy) || 1;
       f.chase += dt;
       if (d < 5) { f.state = 'rest'; f.rest = rnd(2.5, 6); f.chase = 0; }
@@ -543,11 +645,14 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
         f.x += f.vx; f.y += f.vy;
       }
     } else if (f.state === 'rest') {
-      var tp = tipOf(f.target, t);
+      var tp = goalOf(f.target, t);
+      if (!tp) { f.state = 'drift'; f.wait = 3; f.target = null; return; }
       f.x = tp.x; f.y = tp.y - f.size * 0.42;
       f.vx = 0; f.vy = 0;
       f.rest -= dt;
       if (f.rest <= 0) {
+        if (f.chasedBy) { f.chasedBy.lead = null; f.chasedBy.state = 'drift';
+                          f.chasedBy.wait = rnd(1, 4); f.chasedBy = null; }
         f.state = 'drift'; f.wait = rnd(4, 11);
         f.vx = rnd(-0.6, 0.6) || 0.4; f.vy = -rnd(0.25, 0.6);
         f.target = null;
@@ -603,6 +708,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
     var i;
     for (i = 0; i < stems.length; i++) drawStem(stems[i], t);
     for (i = 0; i < stems.length; i++) if (stems[i].bloom) drawBloom(stems[i], t);
+    bx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bx.clearRect(0, 0, W, H);
     for (i = 0; i < flyers.length; i++) {
       if (running) stepFlyer(flyers[i], dt, t);
       drawFlyer(flyers[i]);
@@ -628,12 +735,13 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   function resize() {
     W = hero.clientWidth; H = hero.clientHeight;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    [document.getElementById('ascii'), mc].forEach(function (cv) {
+    [document.getElementById('ascii'), mc, bc].forEach(function (cv) {
       cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
     });
     paintField();
     build();
+    measurePerches();
   }
 
   var btn = document.getElementById('motion');
