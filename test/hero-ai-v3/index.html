@@ -690,7 +690,8 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
       flyers.push({
         x: rnd(0, W), y: rnd(H * 0.1, H * 0.85),
         vx: rnd(-0.5, 0.5) || 0.3, vy: rnd(-0.2, 0.2),
-        size: rnd(17, 27),
+        // Bigger than before: a halftone wing needs room for its dots.
+        size: rnd(23, 36),
         flap: Math.random() * Math.PI * 2,
         // A wide spread of speeds, not a narrow one: at 0.2 to 0.3 every
         // butterfly beat its wings within a third of the others and a dozen
@@ -1166,36 +1167,147 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     c.restore();
   }
 
+  // ---------- the butterflies ----------------------------------------------
+  // Screened, the way the flowers are: a wing is a shape sampled on a grid
+  // with the dot size carrying the tone, not two filled ellipses. Each
+  // butterfly bakes one wing and one body once, and the flap is that wing
+  // drawn twice, scaled on x, so the cost per frame is two drawImage calls.
+
+  // A wing lobe: a superellipse in its own rotated frame. The exponent is
+  // what makes a forewing come to a point and a hindwing stay round.
+  function lobeR(px, py, L) {
+    var dx = px - L.x, dy = py - L.y;
+    var ca = Math.cos(L.rot), sa = Math.sin(L.rot);
+    var u = (dx * ca + dy * sa) / L.a;
+    var v = (-dx * sa + dy * ca) / L.b;
+    var r = Math.pow(Math.pow(Math.abs(u), L.p) + Math.pow(Math.abs(v), L.p), 1 / L.p);
+    if (L.scallop) r /= (1 + L.scallop * Math.cos(Math.atan2(v, u) * L.waves));
+    return r;
+  }
+
+  // How dark the wing is at a point, and which wing it belongs to. The three
+  // things that make it read as a butterfly rather than as a blob: a dark
+  // outer margin, a pale band inside it, and veins fanning from the root.
+  function wingTone(px, py, F, Hd) {
+    var rf = lobeR(px, py, F), rh = lobeR(px, py, Hd);
+    var fore = rf <= rh, r = fore ? rf : rh;
+    if (r > 1) return null;
+    // A seam where the two wings meet, or they fuse into one shape and the
+    // whole thing reads as a moth.
+    if (rf < 1 && rh < 1 && Math.abs(rf - rh) < 0.075) return null;
+    var t;
+    if (r > 0.80) t = 1;                                   // the dark margin
+    else if (fore && r > 0.44 && r < 0.70) t = 0.14;       // the pale band
+    else if (!fore && r > 0.38 && r < 0.6) t = 0.18;
+    else t = 0.5 + 0.3 * r;
+    var L = fore ? F : Hd;
+    var a = Math.atan2(py - L.y, px - L.x);
+    var vein = Math.abs(Math.sin(a * (fore ? 4.5 : 3.5) + 0.7));
+    if (vein > 0.9 && r < 0.86) t = Math.min(1, t + 0.45);
+    // thin out towards the very root, where a wing meets the body
+    if (r < 0.14) t *= 0.5;
+    return { t: t, fore: fore, margin: r > 0.82 };
+  }
+
+  function shade(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgb(' + Math.round((n >> 16 & 255) * k) + ',' +
+                    Math.round((n >> 8 & 255) * k) + ',' +
+                    Math.round((n & 255) * k) + ')';
+  }
+
+  function makeWingSprite(f) {
+    var s = f.size;
+    // wing space, in units of the butterfly's size
+    var x0 = -0.14, x1 = 1.42, y0 = -1.22, y1 = 1.0;
+    // A forewing that sweeps up and out to a point, and a hindwing that is
+    // round and nearly as big: the proportions are most of the silhouette.
+    var F  = { x: 0.60, y: -0.46, a: 0.74, b: 0.32, rot: -0.74, p: 1.62 };
+    var Hd = { x: 0.47, y: 0.33, a: 0.54, b: 0.4, rot: 0.34, p: 2.3,
+               scallop: 0.055, waves: 6 };
+    var w = (x1 - x0) * s, h = (y1 - y0) * s;
+    var cv = document.createElement('canvas');
+    cv.width = Math.ceil(w * DPR); cv.height = Math.ceil(h * DPR);
+    var g = cv.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    var step = Math.max(1.5, s * 0.075);
+    var dark = shade(f.wing.fore, 0.52), darkH = shade(f.wing.hind, 0.56);
+    for (var py = 0; py < h; py += step) {
+      for (var px = 0; px < w; px += step) {
+        var sh = wingTone(x0 + px / s, y0 + py / s, F, Hd);
+        if (!sh || sh.t <= 0.06) continue;
+        var rad = step * 0.56 * Math.pow(sh.t, 0.62);
+        if (rad < 0.22) continue;
+        g.fillStyle = sh.margin ? (sh.fore ? dark : darkH)
+                                : (sh.fore ? f.wing.fore : f.wing.hind);
+        g.beginPath();
+        g.arc(px, py, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    f.wingSprite = cv;
+    f.wingBox = { x: x0 * s, y: y0 * s, w: w, h: h };
+  }
+
+  function makeBodySprite(f) {
+    var s = f.size;
+    var x0 = -0.62, x1 = 0.62, y0 = -1.12, y1 = 0.92;
+    var w = (x1 - x0) * s, h = (y1 - y0) * s;
+    var cv = document.createElement('canvas');
+    cv.width = Math.ceil(w * DPR); cv.height = Math.ceil(h * DPR);
+    var g = cv.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.fillStyle = '#000645';
+    var ox = -x0 * s, oy = -y0 * s;
+    function dot(ux, uy, ur, alpha) {
+      g.globalAlpha = alpha === undefined ? 1 : alpha;
+      g.beginPath(); g.arc(ox + ux * s, oy + uy * s, ur * s, 0, Math.PI * 2); g.fill();
+    }
+    // Head, thorax, then an abdomen that tapers and breaks into segments.
+    // Slim: at the old radii the dots fused into a bar down the middle.
+    dot(0, -0.40, 0.055);
+    dot(0, -0.28, 0.066);
+    dot(0, -0.15, 0.072);
+    dot(0, -0.03, 0.068);
+    for (var k = 0; k < 6; k++) {
+      var u = k / 5;
+      dot(0, 0.1 + u * 0.5, 0.058 - u * 0.03, 0.95 - u * 0.2);
+    }
+    // antennae: a dotted curve out to a club, as in the references
+    for (var side = -1; side <= 1; side += 2) {
+      for (var i = 0; i <= 7; i++) {
+        var u2 = i / 7;
+        var ax = side * (0.05 + 0.42 * Math.pow(u2, 1.25));
+        var ay = -0.46 - 0.56 * u2 + 0.1 * u2 * u2;
+        dot(ax, ay, i === 7 ? 0.055 : 0.028, 0.95);
+      }
+    }
+    g.globalAlpha = 1;
+    f.bodySprite = cv;
+    f.bodyBox = { x: x0 * s, y: y0 * s, w: w, h: h };
+  }
+
   function drawFlyer(f) {
+    if (!f.wingSprite) { makeWingSprite(f); makeBodySprite(f); }
     // Resting used to fold the wings almost shut, which left a sliver sitting
     // on the letter rather than a butterfly. They sit open now, and breathe
     // slowly rather than holding still.
     var open = f.state === 'rest'
       ? 0.84 + 0.14 * Math.sin(f.flap * 0.5)
       : 0.35 + 0.65 * Math.abs(Math.cos(f.flap));
-    var s = f.size, ang = f.heading * 0.25;
+    var ang = f.heading * 0.25;
     bx.save();
     bx.translate(f.drawX, f.drawY);
     bx.rotate(ang);
+    var wb = f.wingBox;
     for (var side = -1; side <= 1; side += 2) {
       bx.save();
       bx.scale(side * open, 1);
-      bx.beginPath();
-      bx.ellipse(s * 0.52, -s * 0.30, s * 0.56, s * 0.44, -0.28, 0, Math.PI * 2);
-      bx.fillStyle = f.wing.fore; bx.globalAlpha = 0.92; bx.fill();
-      bx.beginPath();
-      bx.ellipse(s * 0.40, s * 0.34, s * 0.38, s * 0.30, 0.3, 0, Math.PI * 2);
-      bx.fillStyle = f.wing.hind; bx.globalAlpha = 0.85; bx.fill();
+      bx.drawImage(f.wingSprite, wb.x, wb.y, wb.w, wb.h);
       bx.restore();
     }
-    bx.globalAlpha = 1;
-    bx.beginPath(); bx.ellipse(0, 0, s * 0.085, s * 0.42, 0, 0, Math.PI * 2);
-    bx.fillStyle = '#000645'; bx.fill();
-    bx.strokeStyle = '#000645'; bx.lineWidth = Math.max(0.8, s * 0.045);
-    bx.beginPath();
-    bx.moveTo(-s * 0.04, -s * 0.38); bx.quadraticCurveTo(-s * 0.3, -s * 0.66, -s * 0.34, -s * 0.52);
-    bx.moveTo( s * 0.04, -s * 0.38); bx.quadraticCurveTo( s * 0.3, -s * 0.66,  s * 0.34, -s * 0.52);
-    bx.stroke();
+    bx.drawImage(f.bodySprite, f.bodyBox.x, f.bodyBox.y, f.bodyBox.w, f.bodyBox.h);
     bx.restore();
   }
 
