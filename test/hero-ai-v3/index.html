@@ -241,6 +241,21 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var running = !reduced.matches;
 
+  // Every butterfly was one of two flat colours. They take a pair now, a
+  // forewing and a paler hindwing, all of it from the site's own palette:
+  // the pink and blue it already uses, the violet from the sparkle, and the
+  // cyan, coral and amber from the gradient words on the live pages.
+  var WINGS = [
+    { fore: '#ff0091', hind: '#ff8ac4' },
+    { fore: '#4b6bf5', hind: '#9fb4ff' },
+    { fore: '#8a5cff', hind: '#c9b6ff' },
+    { fore: '#27b3f2', hind: '#9fe2ff' },
+    { fore: '#ff5c3d', hind: '#ffb59f' },
+    { fore: '#f5a100', hind: '#ffd98f' },
+    { fore: '#ff4dae', hind: '#b98cff' },
+    { fore: '#5f7bf7', hind: '#7fe6cf' }
+  ];
+
   var STEM  = ['#dfe5fb', '#d2dbf7', '#e9ddf2', '#c9d4f5'];
   var BLOOM = ['#ff0091', '#ff4dae', '#4b6bf5', '#7b8cff', '#ffd9ef'];
 
@@ -432,6 +447,13 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 
     flyers = [];
     var n = W < 560 ? 3 : (W < 1000 ? 5 : 7);
+    // Dealt from a shuffled palette rather than drawn at random, or seven
+    // butterflies routinely come out wearing four colours between them.
+    var deck = WINGS.slice();
+    for (var sh = deck.length - 1; sh > 0; sh--) {
+      var sw = (Math.random() * (sh + 1)) | 0, tmp = deck[sh];
+      deck[sh] = deck[sw]; deck[sw] = tmp;
+    }
     for (var j = 0; j < n; j++) {
       flyers.push({
         x: rnd(0, W), y: rnd(H * 0.1, H * 0.85),
@@ -444,11 +466,22 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
         flapRate: rnd(0.14, 0.44),
         restRate: rnd(0.05, 0.13),
         burstT: rnd(0.2, 1.8), gliding: Math.random() < 0.4,
-        colour: Math.random() < 0.55 ? '#ff0091' : '#4b6bf5',
+        wing: deck[j % deck.length],
+        // The flutter: a small, fast, flattened loop that the butterfly
+        // rides while the path underneath it does the travelling, and whose
+        // tilt turns slowly, so the two together trace a rosette rather than
+        // a line. This is what a butterfly does that a bee does not.
+        loopPhase: rnd(0, 6.283), loopRate: rnd(3.4, 6.0),
+        loopA: rnd(12, 26), loopB: rnd(3.5, 8),
+        loopTilt: rnd(0, 6.283), loopSpin: rnd(-0.62, 0.62),
+        flutter: 1, ox: 0, oy: 0,
+        drawX: 0, drawY: 0, lastX: 0, lastY: 0, hx: 1, hy: 0, heading: 0,
         state: 'drift', wait: rnd(2, 9), target: null, rest: 0, chase: 0,
         phase: Math.random() * 6.283, lead: null, chasedBy: null, chaseT: 0,
         preferPerch: false
       });
+      var nf = flyers[flyers.length - 1];
+      nf.drawX = nf.lastX = nf.x; nf.drawY = nf.lastY = nf.y;
     }
     // One of them makes for the headline straight away, so the landing is the
     // first thing you see rather than something you have to wait around for.
@@ -795,19 +828,19 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     var open = f.state === 'rest'
       ? 0.84 + 0.14 * Math.sin(f.flap * 0.5)
       : 0.35 + 0.65 * Math.abs(Math.cos(f.flap));
-    var s = f.size, ang = Math.atan2(f.vy, f.vx) * 0.25;
+    var s = f.size, ang = f.heading * 0.25;
     bx.save();
-    bx.translate(f.x, f.y);
+    bx.translate(f.drawX, f.drawY);
     bx.rotate(ang);
     for (var side = -1; side <= 1; side += 2) {
       bx.save();
       bx.scale(side * open, 1);
       bx.beginPath();
       bx.ellipse(s * 0.52, -s * 0.30, s * 0.56, s * 0.44, -0.28, 0, Math.PI * 2);
-      bx.fillStyle = f.colour; bx.globalAlpha = 0.9; bx.fill();
+      bx.fillStyle = f.wing.fore; bx.globalAlpha = 0.92; bx.fill();
       bx.beginPath();
       bx.ellipse(s * 0.40, s * 0.34, s * 0.38, s * 0.30, 0.3, 0, Math.PI * 2);
-      bx.globalAlpha = 0.72; bx.fill();
+      bx.fillStyle = f.wing.hind; bx.globalAlpha = 0.85; bx.fill();
       bx.restore();
     }
     bx.globalAlpha = 1;
@@ -862,6 +895,17 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     var beat = f.state === 'rest' ? f.restRate
              : f.flapRate * (f.gliding ? 0.12 : 1);
     f.flap += beat * dt * 60;
+
+    // The loop runs whatever the butterfly is doing; what changes is how much
+    // of it shows. It fades out as one closes on a landing, or it would circle
+    // the flower forever instead of settling on it, and it is off while
+    // resting.
+    f.loopPhase += f.loopRate * dt;
+    f.loopTilt += f.loopSpin * dt;
+    var ex = Math.cos(f.loopPhase) * f.loopA, ey = Math.sin(f.loopPhase) * f.loopB;
+    var ct = Math.cos(f.loopTilt), st = Math.sin(f.loopTilt);
+    f.ox = ex * ct - ey * st;
+    f.oy = ex * st + ey * ct;
     if (f.state === 'drift') {
       f.wait -= dt;
       f.vx += (Math.random() - 0.5) * 0.045;
@@ -925,6 +969,31 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
         f.target = null;
       }
     }
+
+    // How much of the loop is showing: none while resting, easing away over
+    // the last stretch of an approach, all of it otherwise.
+    var want = 1;
+    if (f.state === 'rest') want = 0;
+    else if (f.state === 'approach' && f.target) {
+      var gg = goalOf(f.target, t);
+      if (gg) {
+        var dd = Math.hypot(gg.x - f.x, gg.y - f.y - f.size * 0.42);
+        want = Math.max(0, Math.min(1, dd / 130));
+      }
+    }
+    f.flutter += (want - f.flutter) * Math.min(1, dt * 4.5);
+
+    f.drawX = f.x + f.ox * f.flutter;
+    f.drawY = f.y + f.oy * f.flutter;
+
+    // The heading comes from where it is actually going, loop included, which
+    // is what makes it bank into the turns instead of pointing straight on.
+    var ddx = f.drawX - f.lastX, ddy = f.drawY - f.lastY;
+    var k = Math.min(1, dt * 9);
+    if (f.state === 'rest') { f.hx += (1 - f.hx) * k; f.hy += (0 - f.hy) * k; }
+    else if (ddx || ddy) { f.hx += (ddx - f.hx) * k; f.hy += (ddy - f.hy) * k; }
+    f.lastX = f.drawX; f.lastY = f.drawY;
+    f.heading = Math.atan2(f.hy, f.hx);
   }
 
   // The pointer parts the meadow. Flowers and grass both lean away from it,
