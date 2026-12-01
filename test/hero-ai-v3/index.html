@@ -130,7 +130,14 @@ h1 .grad-word{white-space:nowrap;
    the front of the word rather than behind it, where it opened the line
    instead of trailing off it. */
 h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
-.lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:28px auto 0}
+/* The headline's scrim has faded to nothing by the time it reaches the body
+   copy, and a tall poppy behind that copy took it to 3.87:1. It gets a plate
+   of its own. */
+.lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:28px auto 0;
+  position:relative}
+.lede::before{content:"";position:absolute;inset:-26% -7%;z-index:-1;pointer-events:none;
+  background:radial-gradient(58% 74% at 50% 50%,
+    rgba(255,255,255,.97), rgba(255,255,255,.88) 56%, rgba(255,255,255,0) 86%)}
 
 .motion{position:absolute;right:3%;bottom:22px;z-index:5;
   display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
@@ -261,6 +268,10 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   ];
 
   var STEM  = ['#dfe5fb', '#d2dbf7', '#e9ddf2', '#c9d4f5'];
+  // The tall ones carry a real stem, green and thick enough to be seen, and
+  // a few blades are dried rather than growing.
+  var GREEN = ['#8cbf63', '#79ad52', '#9ccb74', '#6f9e4a'];
+  var DRIED = ['#cbab83', '#bd9a70', '#d8bf9c'];
   var BLOOM = ['#ff0091', '#ff4dae', '#4b6bf5', '#7b8cff', '#ffd9ef'];
 
   var stems = [], flyers = [], ripples = [], perches = [], wind = 0;
@@ -350,6 +361,16 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     { w: ['#ff7ab8', '#ff2f99', '#ff9ed0'], halo: '#ffe0a0', stamen: '#2f6f6c' }
   ];
 
+  // The tall poppies get their own, warmer set. The little ones keep the cool
+  // palette, so the scale change carries a temperature change with it and the
+  // two layers do not compete.
+  var POPPY = [
+    { w: ['#ffb49a', '#ff6a52', '#e23b3b'], halo: '#ffd98f', stamen: '#6f4f12', ring: '#4a2a18' },
+    { w: ['#ffe3a0', '#ffc05a', '#ff8f3d'], halo: '#fff0cc', stamen: '#6a6118', ring: '#5a4a16' },
+    { w: ['#ffc2d6', '#ff6f9c', '#ff2f7a'], halo: '#ffdff0', stamen: '#6a4a2a', ring: '#4a1f33' },
+    { w: ['#ffd0b8', '#ff8a6a', '#ff5c3d'], halo: '#ffe8d4', stamen: '#6f5320', ring: '#52301f' }
+  ];
+
   // A meadow repeats a colour across a neighbourhood rather than shuffling it
   // flower by flower. The width is cut into drifts, each drift takes a
   // palette, and a flower usually wears its own drift's.
@@ -370,8 +391,33 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     return WASH[(Math.random() * WASH.length) | 0];
   }
 
+  // Where the words are, measured rather than guessed, so a flower's dark
+  // centre can be kept off them. The pale washes over type are fine; it is
+  // the boss and its ring that take body copy to 1.67:1.
+  function textBoxes() {
+    var hb = hero.getBoundingClientRect(), out = [];
+    ['h1', '.lede'].forEach(function (sel) {
+      var el = document.querySelector('.hero__text ' + sel);
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      out.push({ l: r.left - hb.left, t: r.top - hb.top,
+                 r: r.right - hb.left, b: r.bottom - hb.top, sel: sel });
+    });
+    return out;
+  }
+
+  function clears(x, y, pad, boxes, skip) {
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      if (b.sel === skip) continue;
+      if (x > b.l - pad && x < b.r + pad && y > b.t - pad && y < b.b + pad) return false;
+    }
+    return true;
+  }
+
   function build() {
     stems = [];
+    var boxes = textBoxes();
     var drifts = makeDrifts();
     var band = H * 0.46;
     var total = Math.round(W / 10);
@@ -393,7 +439,9 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
         phase: Math.random() * Math.PI * 2,
         rate: rnd(0.25, 0.55),
         amp: rnd(6, 16) * lift,
-        colour: STEM[(Math.random() * STEM.length) | 0],
+        colour: (!isFlower && Math.random() < 0.13)
+          ? DRIED[(Math.random() * DRIED.length) | 0]
+          : STEM[(Math.random() * STEM.length) | 0],
         fade: 0.5 + (1 - lift) * 0.5,
         nudge: 0, nudgeV: 0,
         grow: 0,
@@ -406,8 +454,54 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
           }
           return out;
         })(),
+        dried: !isFlower && Math.random() < 0.13,
         pod: (!isFlower && Math.random() < 0.18) ? rnd(3.5, 7) : 0,
         bloom: isFlower ? makeBloom(x, lift, drifts) : null
+      };
+    }
+
+    // A statement poppy: a long green stem with a lazy S in it, two or three
+    // big leaves, and a head several times the size of anything else here.
+    function makeTall(pick, i, crossing) {
+      var x = pick.x, head = pick.h, R = pick.r;
+      var bendA = rnd(-58, 58);
+      var pal = POPPY[(Math.random() * POPPY.length) | 0];
+      var b = {
+        kind: 'poppy', r: R, pal: pal,
+        lobes: (rnd(4, 6.99)) | 0,
+        wob: rnd(0.1, 0.15),                  // poppy petals crumple
+        spin: rnd(-Math.PI, Math.PI), seed: rnd(0, 100),
+        depth: 0, grain: Math.round(R * 3),
+        // At this size the usual wash is a glow rather than a flower: the
+        // colour has to be stronger, the lobes deeper and the halo smaller,
+        // or a 120px bloom reads as a light leak.
+        strong: true, lobeDepth: 0.62, haloScale: 1.1, haloAlpha: 0.34,
+        ring: pal.ring, boss: true, sprite: null
+      };
+      b.washes = makeWashes(b);
+      b.pools = makePools(b);
+      b.stamens = makeStamens(b);
+      return {
+        // Only the one crossing the headline is painted in front of the
+        // text. The rest go behind it, where the scrim under the type keeps
+        // the body copy legible over them; in front, they washed over the
+        // right-hand end of every line of it.
+        x: x, h: head, w: rnd(5.5, 8.5), tallOne: true, front: !!crossing,
+        bendA: bendA, bendB: -bendA * rnd(0.5, 1.2),
+        phase: Math.random() * Math.PI * 2,
+        rate: rnd(0.16, 0.3), amp: rnd(14, 26),
+        colour: GREEN[(Math.random() * GREEN.length) | 0],
+        fade: 1, nudge: 0, nudgeV: 0,
+        grow: 0, delay: 0.5 + i * 0.3,        // they come up last, and are the reveal
+        leaves: (function () {
+          var out = [], c = (rnd(2, 3.99)) | 0;
+          for (var li = 0; li < c; li++) {
+            out.push({ at: rnd(0.22, 0.72), side: li % 2 ? 1 : -1,
+                       len: rnd(34, 62), w: rnd(9, 17) });
+          }
+          return out;
+        })(),
+        pod: 0, bloom: b
       };
     }
 
@@ -445,6 +539,35 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     }
     for (var g = 0; g < grassCount; g++) {
       stems.push(make(false, rnd(-30, W + 30)));   // grass may clump, it reads as grass
+    }
+
+    // ---- the tall ones ----------------------------------------------------
+    // Two to four poppies at three or four times the size of the rest, in the
+    // outer quarters of the width where the body copy does not reach, tall
+    // enough that the heads cross the headline. The scale contrast is what
+    // the reference is really made of; the little ones become the meadow
+    // behind them rather than the subject.
+    var tallN = W < 560 ? 2 : (W < 1000 ? 3 : 4);
+    // Exactly one is allowed up level with the headline, and only at the very
+    // edge of the width, so what it crosses is the first or last letter.
+    // Letting several up there left "AI-powered" unreadable.
+    var crosser = (Math.random() * tallN) | 0;
+    for (var q = 0; q < tallN; q++) {
+      var left = (q % 2) === 0, isX = q === crosser;
+      // Try a few placements and take the first whose centre clears the
+      // words. The one crossing the headline is excused that box, since it
+      // is painted in front and crops a letter deliberately, but not the
+      // body copy.
+      var pick = null;
+      for (var a = 0; a < 30 && !pick; a++) {
+        var tx = isX ? (left ? rnd(0.02, 0.1) : rnd(0.9, 0.98)) * W
+                     : (left ? rnd(0.05, 0.36) : rnd(0.64, 0.95)) * W;
+        var th = (isX ? rnd(0.64, 0.74) : rnd(0.48, 0.70)) * H;
+        var tr = Math.min(W * 0.13, rnd(84, 122));
+        if (clears(tx, H - th, tr * 0.62, boxes, isX ? 'h1' : null))
+          pick = { x: tx, h: th, r: tr };
+      }
+      if (pick) stems.push(makeTall(pick, q, isX));
     }
 
     stems.sort(function (a, b) { return b.h - a.h; });   // tall behind, short in front
@@ -563,23 +686,47 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     return { x: s.x + sway, y: H - s.h * s.grow, sway: sway };
   }
 
-  function drawStem(s, t) {
+  // Where a point sits on a stem's own curve: a quadratic for the little
+  // ones, a cubic with two opposed controls for the tall ones, which is what
+  // puts the lazy S in them.
+  function stemPoint(s, u, tip, grown) {
+    var mt = 1 - u;
+    if (s.tallOne) {
+      var c1x = s.x + s.bendA * s.grow, c1y = H - grown * 0.34;
+      var c2x = s.x + s.bendB * s.grow + tip.sway * 0.5, c2y = H - grown * 0.72;
+      return {
+        x: mt*mt*mt*s.x + 3*mt*mt*u*c1x + 3*mt*u*u*c2x + u*u*u*tip.x,
+        y: mt*mt*mt*(H+2) + 3*mt*mt*u*c1y + 3*mt*u*u*c2y + u*u*u*tip.y,
+        c1x: c1x, c1y: c1y, c2x: c2x, c2y: c2y
+      };
+    }
+    var cx = s.x + tip.sway * 0.35, cy = H - grown * 0.55;
+    return { x: mt*mt*s.x + 2*mt*u*cx + u*u*tip.x,
+             y: mt*mt*(H+2) + 2*mt*u*cy + u*u*tip.y, cx: cx, cy: cy };
+  }
+
+  function drawStem(c, s, t) {
     var tip = tipOf(s, t);
     var grown = s.h * s.grow;
     if (grown < 2) return;
-    var cx = s.x + tip.sway * 0.35, cy = H - grown * 0.55;
-    mx.globalAlpha = s.fade;
-    mx.fillStyle = s.colour;
+    c.globalAlpha = s.fade;
+    c.fillStyle = s.colour;
 
     // A blade, not a hairline: filled and tapering to a point, so it does not
     // end in a stub the way a stroked line does.
     var w = s.w * 1.9;
-    mx.beginPath();
-    mx.moveTo(s.x - w / 2, H + 2);
-    mx.quadraticCurveTo(cx - w * 0.22, cy, tip.x, tip.y);
-    mx.quadraticCurveTo(cx + w * 0.22, cy, s.x + w / 2, H + 2);
-    mx.closePath();
-    mx.fill();
+    var g0 = stemPoint(s, 0.5, tip, grown);
+    c.beginPath();
+    c.moveTo(s.x - w / 2, H + 2);
+    if (s.tallOne) {
+      c.bezierCurveTo(g0.c1x - w * 0.3, g0.c1y, g0.c2x - w * 0.3, g0.c2y, tip.x, tip.y);
+      c.bezierCurveTo(g0.c2x + w * 0.3, g0.c2y, g0.c1x + w * 0.3, g0.c1y, s.x + w / 2, H + 2);
+    } else {
+      c.quadraticCurveTo(g0.cx - w * 0.22, g0.cy, tip.x, tip.y);
+      c.quadraticCurveTo(g0.cx + w * 0.22, g0.cy, s.x + w / 2, H + 2);
+    }
+    c.closePath();
+    c.fill();
 
     // Leaves up the blade, alternating sides, smaller toward the tip. This is
     // most of what makes it read as grass rather than as a line.
@@ -587,30 +734,43 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
       var lf = s.leaves[i];
       if (s.grow < lf.at) continue;                 // a leaf appears as it is reached
       var u = lf.at;                                // 0 at the base, 1 at the tip
-      var mt = 1 - u;
-      // the point on the blade's own curve
-      var bx = mt * mt * s.x + 2 * mt * u * cx + u * u * tip.x;
-      var by = mt * mt * (H + 2) + 2 * mt * u * cy + u * u * tip.y;
+      var pt = stemPoint(s, u, tip, grown);
       var len = lf.len * (1 - u * 0.45) * s.grow;
-      mx.save();
-      mx.translate(bx, by);
-      mx.rotate(lf.side * (0.75 + u * 0.5) + tip.sway * 0.004);
-      mx.beginPath();
+      c.save();
+      c.translate(pt.x, pt.y);
+      c.rotate(lf.side * (0.75 + u * 0.5) + tip.sway * 0.004);
+      c.beginPath();
       // a pointed leaf: out along the spine and back
-      mx.moveTo(0, 0);
-      mx.quadraticCurveTo(len * 0.5, -lf.w, len, 0);
-      mx.quadraticCurveTo(len * 0.5,  lf.w, 0, 0);
-      mx.fill();
-      mx.restore();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(len * 0.5, -lf.w, len, 0);
+      c.quadraticCurveTo(len * 0.5,  lf.w, 0, 0);
+      c.fill();
+      c.restore();
+    }
+
+    // A dried blade carries a spike of seed along its top third, which is
+    // most of the texture between the flowers in a late-summer meadow.
+    if (s.dried && s.grow > 0.5) {
+      var n = 9;
+      for (var k = 0; k < n; k++) {
+        var uu = 0.62 + 0.36 * (k / (n - 1));
+        if (s.grow < uu) continue;
+        var sp = stemPoint(s, uu, tip, grown);
+        var side = k % 2 ? 1 : -1;
+        c.beginPath();
+        c.ellipse(sp.x + side * s.w * 1.5, sp.y, s.w * 1.5, s.w * 0.95,
+                  side * 0.5, 0, Math.PI * 2);
+        c.fill();
+      }
     }
 
     // A few carry a seed head, which stops every blade ending the same way.
     if (s.pod && s.grow > 0.85) {
-      mx.beginPath();
-      mx.ellipse(tip.x, tip.y + s.pod, s.pod * 0.5, s.pod, tip.sway * 0.01, 0, Math.PI * 2);
-      mx.fill();
+      c.beginPath();
+      c.ellipse(tip.x, tip.y + s.pod, s.pod * 0.5, s.pod, tip.sway * 0.01, 0, Math.PI * 2);
+      c.fill();
     }
-    mx.globalAlpha = 1;
+    c.globalAlpha = 1;
   }
 
   // ---------- watercolour blooms -------------------------------------------
@@ -664,7 +824,7 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
         dx: rnd(-0.17, 0.17), dy: rnd(-0.17, 0.17),
         scale: 1 - i * rnd(0.08, 0.2),
         colour: P.w[Math.min(P.w.length - 1, i)],
-        alpha: [0.62, 0.54, 0.46, 0.4][i],
+        alpha: (b.strong ? [0.78, 0.66, 0.56, 0.48] : [0.62, 0.54, 0.46, 0.4])[i],
         spin: rnd(-0.5, 0.5), seed: rnd(0, 100),
         // the layer at the back is the blurriest, which is what gives the
         // bloom an edge that is wet rather than cut
@@ -688,7 +848,8 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   // The ring of stamens at the centre, the one hard detail in a soft flower.
   function makeStamens(b) {
     if (b.kind === 'cluster') return [];
-    var out = [], n = (rnd(8, 14)) | 0, spread = rnd(0.1, 0.15);
+    var out = [], n = b.boss ? ((rnd(22, 34)) | 0) : ((rnd(8, 14)) | 0);
+    var spread = b.boss ? rnd(0.13, 0.19) : rnd(0.1, 0.15);
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2 + rnd(-0.12, 0.12);
       out.push({ x: Math.cos(a) * spread * rnd(0.8, 1.25),
@@ -700,13 +861,14 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 
   // A closed, ragged outline: the lobes, a slow wander and a fine tremor.
   // Without the tremor it reads as vector art rather than as a wet edge.
-  function deckle(g, cx, cy, R, lobes, spin, wob, seed) {
+  function deckle(g, cx, cy, R, lobes, spin, wob, seed, depth) {
     var N = 168;
+    var floor = depth ? 1 - depth : 0.52;
     g.beginPath();
     for (var i = 0; i <= N; i++) {
       var th = i / N * Math.PI * 2;
       var k = Math.abs(Math.cos(lobes * (th - spin) / 2));
-      var base = 0.52 + 0.48 * Math.pow(k, 0.55);
+      var base = floor + (1 - floor) * Math.pow(k, depth ? 0.72 : 0.55);
       var n = 0.55 * Math.sin(th * 3 + seed)
             + 0.28 * Math.sin(th * 7.3 + seed * 2.1)
             + 0.17 * Math.sin(th * 17.7 + seed * 3.7);
@@ -717,14 +879,14 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     g.closePath();
   }
 
-  function washBlob(g, cx, cy, R, colour, alpha, lobes, spin, wob, seed) {
+  function washBlob(g, cx, cy, R, colour, alpha, lobes, spin, wob, seed, depth) {
     var grd = g.createRadialGradient(cx, cy, R * 0.04, cx, cy, R);
     grd.addColorStop(0,    hexA(colour, alpha * 0.58));
     grd.addColorStop(0.42, hexA(colour, alpha * 0.9));
     grd.addColorStop(0.84, hexA(colour, alpha));        // the rim the water leaves
     grd.addColorStop(1,    hexA(colour, alpha * 0.38));
     g.fillStyle = grd;
-    deckle(g, cx, cy, R, lobes, spin, wob, seed);
+    deckle(g, cx, cy, R, lobes, spin, wob, seed, depth);
     g.fill();
   }
 
@@ -751,7 +913,7 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
       // the first lays the colour down, the rest stain what is already there
       g.globalCompositeOperation = i === 0 ? 'source-over' : 'multiply';
       washBlob(g, m + w.dx * R, m + w.dy * R, R * w.scale, w.colour, w.alpha,
-               b.lobes, b.spin + w.spin, b.wob, w.seed);
+               b.lobes, b.spin + w.spin, b.wob, w.seed, b.lobeDepth);
     }
     // Pools: where the pigment ran together and dried darker. Two or three
     // of these are most of what separates paint from an airbrush.
@@ -780,8 +942,8 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     // where no paint has landed, so it rims the bloom instead of muddying it.
     g.globalCompositeOperation = 'destination-over';
     blur(R * 0.1);
-    washBlob(g, m, m, R * (b.kind === 'cluster' ? 0.98 : 1.26), P.halo,
-             0.52, b.lobes, b.spin + 0.6, b.wob * 1.6, b.seed + 11);
+    washBlob(g, m, m, R * (b.haloScale || (b.kind === 'cluster' ? 0.98 : 1.26)), P.halo,
+             b.haloAlpha || 0.52, b.lobes, b.spin + 0.6, b.wob * 1.6, b.seed + 11, b.lobeDepth);
     blur(0);
 
     // The heart, lifted back out so the paper shows through it.
@@ -793,6 +955,19 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
       hole.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = hole;
       g.fillRect(0, 0, size, size);
+    }
+
+    // A poppy has a dark ring round its boss, and that ring is most of what
+    // says poppy rather than flower.
+    if (b.ring) {
+      g.globalCompositeOperation = 'multiply';
+      blur(R * 0.03);
+      g.strokeStyle = hexA(b.ring, 0.42);
+      g.lineWidth = R * 0.11;
+      g.beginPath();
+      g.arc(m, m, R * 0.215, 0, Math.PI * 2);
+      g.stroke();
+      blur(0);
     }
 
     g.globalCompositeOperation = 'source-over';
@@ -808,21 +983,21 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     b.spriteSize = size;
   }
 
-  function drawBloom(s, t) {
+  function drawBloom(c, s, t) {
     var b = s.bloom;
     if (!b.sprite) paintBloom(b);
     var tip = tipOf(s, t);
     // Overshoot a little on the way open, so it springs rather than inflates.
     var g = s.grow < 1 ? 1.08 * Math.sin(s.grow * Math.PI * 0.5) - 0.08 * s.grow : 1;
     if (g <= 0.01) return;
-    mx.save();
-    mx.translate(tip.x, tip.y);
-    mx.rotate(tip.sway * 0.012 + s.nudge * 0.013);   // the bloom tips with the stem
-    mx.scale(g, g);
-    mx.globalAlpha = s.fade;
-    mx.drawImage(b.sprite, -b.spriteSize / 2, -b.spriteSize / 2, b.spriteSize, b.spriteSize);
-    mx.globalAlpha = 1;
-    mx.restore();
+    c.save();
+    c.translate(tip.x, tip.y);
+    c.rotate(tip.sway * 0.012 + s.nudge * 0.013);   // the bloom tips with the stem
+    c.scale(g, g);
+    c.globalAlpha = s.fade;
+    c.drawImage(b.sprite, -b.spriteSize / 2, -b.spriteSize / 2, b.spriteSize, b.spriteSize);
+    c.globalAlpha = 1;
+    c.restore();
   }
 
   function drawFlyer(f) {
@@ -1052,10 +1227,16 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     drawRipples(now);
     // Every stem first, then every bloom, so no line can cross a flower.
     var i;
-    for (i = 0; i < stems.length; i++) drawStem(stems[i], t);
-    for (i = 0; i < stems.length; i++) if (stems[i].bloom) drawBloom(stems[i], t);
+    for (i = 0; i < stems.length; i++) if (!stems[i].front) drawStem(mx, stems[i], t);
+    for (i = 0; i < stems.length; i++) if (!stems[i].front && stems[i].bloom) drawBloom(mx, stems[i], t);
+
     bx.setTransform(DPR, 0, 0, DPR, 0, 0);
     bx.clearRect(0, 0, W, H);
+    // One tall poppy goes on the canvas above the text, so its head passes in
+    // front of the headline the way the reference's does. It sits at the very
+    // edge of the width, so what it crosses is the first or last letter.
+    for (i = 0; i < stems.length; i++) if (stems[i].front) drawStem(bx, stems[i], t);
+    for (i = 0; i < stems.length; i++) if (stems[i].front && stems[i].bloom) drawBloom(bx, stems[i], t);
     for (i = 0; i < flyers.length; i++) {
       if (running) stepFlyer(flyers[i], dt, t);
       drawFlyer(flyers[i]);
