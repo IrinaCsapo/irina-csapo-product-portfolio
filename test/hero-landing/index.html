@@ -176,8 +176,6 @@ h1 .grad-word:hover{animation-duration:.5s}
   gap:clamp(14px,2.2vw,38px);margin-top:clamp(18px,2.6vw,36px);pointer-events:none}
 .slot{position:relative;flex:1;min-width:0;display:flex;
   align-items:flex-end;justify-content:center}
-.caption{position:absolute;bottom:0;font-size:12px;letter-spacing:.07em;
-  text-transform:uppercase;font-weight:700;color:var(--grey-2);white-space:nowrap}
 /* Three of these on a phone would be three illegible smudges. */
 @media (max-width:760px){ .trio .slot:nth-child(n+2){display:none} }
 
@@ -231,9 +229,9 @@ h1 .grad-word:hover{animation-duration:.5s}
   </div>
 
   <div class="trio" aria-hidden="true">
-    <div class="slot"><p class="caption"></p></div>
-    <div class="slot"><p class="caption"></p></div>
-    <div class="slot"><p class="caption"></p></div>
+    <div class="slot"></div>
+    <div class="slot"></div>
+    <div class="slot"></div>
   </div>
 
   <button class="motion" id="motion" type="button" aria-pressed="false">
@@ -278,7 +276,6 @@ h1 .grad-word:hover{animation-duration:.5s}
   var hero   = document.getElementById('hero');
   var fieldC = document.getElementById('field'), fx = fieldC.getContext('2d');
   var stageC = document.getElementById('stage'), sx = stageC.getContext('2d');
-  var caption = document.getElementById('caption');
   var W = 0, H = 0, DPR = 1, TAU = Math.PI * 2;
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -293,6 +290,10 @@ h1 .grad-word:hover{animation-duration:.5s}
   // texture at rest is still exactly the field's.
   var SUB = 8;
   var INK = '0,6,69', SLATE = '59,70,97', PINK = '255,0,145', BLUE = '75,107,245';
+  // A layout's dots are indexed into this, 0 being the grey the structure is
+  // drawn in. Every colour here is one the site already uses.
+  var VIOLET = '107,61,242', SKY = '123,140,255', ROSE = '255,77,174';
+  var ACCENTS = [SLATE, PINK, BLUE, VIOLET, SKY, ROSE];
   var stages = [];
   var parts = [], mouse = { x: -9999, y: -9999, on: false, speed: 0 };
   var ripples = [], RIPPLE_LIFE = 1.45, RIPPLE_SPEED = 620, BAND = 32;
@@ -379,7 +380,7 @@ h1 .grad-word:hover{animation-duration:.5s}
   var LAYOUTS = [
     ['A card', function (o) {
       box(o, 26, 2, 48, 56, 3);
-      block(o, 30, 6, 40, 19);
+      block(o, 30, 6, 40, 19, 2);
       bar(o, 30, 29, 28, 1.8);
       bar(o, 30, 35, 38, 1.2);
       bar(o, 30, 39, 32, 1.2);
@@ -389,7 +390,7 @@ h1 .grad-word:hover{animation-duration:.5s}
       for (var i = 0; i < 4; i++) {
         var y = 4 + i * 13.5;
         box(o, 15, y, 70, 11, 2);
-        block(o, 18, y + 3, 6, 5);
+        block(o, 18, y + 3, 6, 5, 4);
         bar(o, 27, y + 3.2, 30, 1.5);
         bar(o, 27, y + 7, 19, 1.1);
         if (i === 1) box(o, 73, y + 3.5, 9, 4, 2, 1);
@@ -399,22 +400,64 @@ h1 .grad-word:hover{animation-duration:.5s}
       bar(o, 24, 7, 13, 1.2);
       box(o, 24, 10.5, 52, 10, 2);
       bar(o, 24, 25, 17, 1.2);
-      box(o, 24, 28.5, 52, 10, 2);
+      box(o, 24, 28.5, 52, 10, 2, 3);
       box(o, 24, 44, 52, 11, 5.5, 1);
     }],
     ['The numbers', function (o) {
       seg(o, 17, 5, 17, 51);
       seg(o, 17, 51, 85, 51);
-      var hs = [19, 31, 13, 41, 25, 35];
+      var hs = [19, 31, 13, 41, 25, 35], ac = [0, 4, 0, 2, 0, 3];
       for (var i = 0; i < hs.length; i++)
-        block(o, 23 + i * 10.5, 51 - hs[i], 7.5, hs[i], i === 3 ? 2 : 0);
+        block(o, 23 + i * 10.5, 51 - hs[i], 7.5, hs[i], ac[i]);
     }],
     ['A system', function (o) {
+      var ac = [0, 3, 1, 2, 0, 4];
       for (var r = 0; r < 2; r++) for (var c = 0; c < 3; c++) {
-        var x = 19 + c * 22.5, y = 8 + r * 25;
-        box(o, x, y, 19, 19, 3, (r === 0 && c === 2) ? 1 : 0);
+        var x = 19 + c * 22.5, y = 8 + r * 25, a = ac[r * 3 + c];
+        box(o, x, y, 19, 19, 3, a);
         bar(o, x + 3.5, y + 13, 12, 1.2);
       }
+    }],
+    // A phone. The units are square — the stage is always 100 by 60 and
+    // always 5:3 on screen — so 30 by 58 really is a tall, narrow handset.
+    ['A phone', function (o) {
+      box(o, 35, 1, 30, 58, 6);
+      bar(o, 45, 4.5, 10, 1);
+      block(o, 39, 9, 22, 13, 2);
+      bar(o, 39, 25, 16, 1.4);
+      bar(o, 39, 29, 21, 1.1);
+      bar(o, 39, 33, 13, 1.1);
+      box(o, 39, 38, 15, 6, 3, 1);
+      seg(o, 36, 48, 64, 48);
+      for (var i = 0; i < 3; i++) block(o, 41 + i * 8.5, 51.5, 4, 3.5, i === 1 ? 3 : 0);
+    }],
+    ['A web app', function (o) {
+      box(o, 8, 5, 84, 50, 3);
+      seg(o, 8, 13.5, 92, 13.5);
+      for (var i = 0; i < 3; i++) block(o, 11.5 + i * 4.2, 8, 2, 2, i === 0 ? 1 : 0);
+      seg(o, 30, 13.5, 30, 55);
+      for (var j = 0; j < 4; j++) bar(o, 12, 19 + j * 7, 13, 1.2, j === 1 ? 2 : 0);
+      block(o, 34, 18, 54, 14, 4);
+      bar(o, 34, 35, 30, 1.4);
+      bar(o, 34, 39, 44, 1.1);
+      bar(o, 34, 43, 38, 1.1);
+      box(o, 34, 47, 17, 5.5, 2.75, 1);
+    }],
+    // Two variants, one of them winning: the right-hand panel is drawn in the
+    // accent and its bar is the taller of the pair.
+    ['A B test', function (o) {
+      box(o, 9, 5, 37, 50, 3);
+      box(o, 54, 5, 37, 50, 3, 1);
+      block(o, 14, 10, 27, 9, 0);
+      bar(o, 14, 22, 18, 1.2);
+      bar(o, 14, 26, 23, 1.1);
+      seg(o, 14, 48, 41, 48);
+      block(o, 20, 38, 9, 10, 0);
+      block(o, 59, 10, 27, 9, 3);
+      bar(o, 59, 22, 18, 1.2);
+      bar(o, 59, 26, 23, 1.1);
+      seg(o, 59, 48, 86, 48);
+      block(o, 65, 31, 9, 17, 1);
     }]
   ];
 
@@ -504,7 +547,6 @@ h1 .grad-word:hover{animation-duration:.5s}
       pts = thinned;
     }
     assign(st, pts);
-    if (st.cap) st.cap.textContent = def[0];
   }
 
   // ---------- the cycle ----------------------------------------------------
@@ -684,9 +726,8 @@ h1 .grad-word:hover{animation-duration:.5s}
       // A dot in a layout takes the site's own grey rather than the midnight
       // ink; the resting lattice keeps the ink, and at that alpha the swap
       // happens while the dot is still invisible.
-      sx.fillStyle = 'rgb(' + (p.accent === 1 ? PINK : p.accent === 2 ? BLUE
-                               : p.on ? SLATE : INK) + ')';
-      var r = 1 + 1.45 * u * (1 - lost * 0.6);
+      sx.fillStyle = 'rgb(' + (p.on ? ACCENTS[p.accent] : INK) + ')';
+      var r = 1 + 1.2 * u * (1 - lost * 0.6);
       sx.beginPath();
       sx.arc(x, y, r, 0, TAU);
       sx.fill();
@@ -734,7 +775,7 @@ h1 .grad-word:hover{animation-duration:.5s}
     for (i = 0; i < slots.length; i++) {
       var sb = slots[i].getBoundingClientRect();
       if (sb.width < 40 || sb.height < 40) continue;
-      var avail = Math.max(90, sb.height - 28);         // leave the caption its line
+      var avail = Math.max(90, sb.height);
       var sw = sb.width, sh = sw * 0.6;
       if (sh > avail) { sh = avail; sw = sh / 0.6; }
       var old = stages[keep.length];
@@ -742,7 +783,6 @@ h1 .grad-word:hover{animation-duration:.5s}
         x: sb.left - hb.left + (sb.width - sw) / 2,
         y: sb.top - hb.top + (avail - sh) / 2,
         w: sw, h: sh, mine: [],
-        cap: slots[i].querySelector('.caption'),
         idx: old ? old.idx : keep.length % LAYOUTS.length,
         phase: 'gather', clock: 0
       });
