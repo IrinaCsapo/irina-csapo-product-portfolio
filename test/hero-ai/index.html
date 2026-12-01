@@ -229,59 +229,41 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   // ripples are drawn over it on the live canvas instead, which keeps a grid
   // of ten thousand cells off the per-frame budget.
 
-  var CELL_W = 8.4, CELL_H = 14, COLS = 0, ROWS = 0;
-  var RAMP = ".,:;ox*O0@";
-
-  function FONT(weight) { return weight + ' ' + CELL_H + 'px "JetBrains Mono", ui-monospace, monospace'; }
-
-  function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
-  function noise(x, y) {
-    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    return (hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u) * (1 - v) +
-           (hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u) * v;
-  }
+  // A plain dot grid rather than a field of varying characters: square cells,
+  // one small mark each, even weight. It reads as paper texture instead of
+  // competing with the flowers.
+  var CELL = 16, COLS = 0, ROWS = 0;
+  var DOT = 2;                     // px, the size of each mark
 
   function paintField() {
-    var m = document.createElement('canvas').getContext('2d');
-    m.font = FONT(500);
-    CELL_W = m.measureText('M').width || 8.4;
-    COLS = Math.ceil(W / CELL_W) + 1;
-    ROWS = Math.ceil(H / CELL_H) + 1;
-
+    COLS = Math.ceil(W / CELL) + 1;
+    ROWS = Math.ceil(H / CELL) + 1;
     af.setTransform(DPR, 0, 0, DPR, 0, 0);
     af.clearRect(0, 0, W, H);
-    af.font = FONT(500);
-    af.textBaseline = 'top';
+    af.fillStyle = 'rgba(0,0,0,.062)';   // neutral grey, not a blue tint
+    var off = (CELL - DOT) / 2;
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
-        var n = noise(c * 0.045, r * 0.07);
-        var d = Math.max(0, (n - 0.3) / 0.7);
-        var ch = RAMP[Math.min(RAMP.length - 1, Math.floor(d * RAMP.length))];
-        // Light grey, but it has to survive sitting on top of the colour wash,
-        // so it is a good deal stronger than it first was.
-        af.fillStyle = 'rgba(0,6,69,' + (0.055 + d * 0.13).toFixed(3) + ')';
-        af.fillText(ch, c * CELL_W, r * CELL_H);
+        af.fillRect(c * CELL + off, r * CELL + off, DOT, DOT);
       }
     }
   }
 
+  // Clicking lights the same dots along a travelling ring.
   function drawRipples(now) {
     if (!ripples.length) return;
-    mx.font = FONT(700);
-    mx.textBaseline = 'top';
-    var ASPECT = CELL_H / CELL_W;
+    var off = (CELL - DOT) / 2;
     for (var i = ripples.length - 1; i >= 0; i--) {
       var p = ripples[i];
       var age = (now - p.t0) / 2100;
       if (age >= 1) { ripples.splice(i, 1); continue; }
       var radius = age * Math.max(COLS, ROWS) * 0.95;
-      var fade = 1 - age, band = 3.4;
+      var fade = 1 - age, band = 2.6;
       var r0 = Math.max(0, Math.floor(p.r - radius - band));
       var r1 = Math.min(ROWS - 1, Math.ceil(p.r + radius + band));
       for (var r = r0; r <= r1; r++) {
-        var dyc = (r - p.r) * ASPECT;
-        var inner = radius * radius - dyc * dyc;
+        var dy = r - p.r;
+        var inner = radius * radius - dy * dy;
         if (inner < 0) continue;
         var half = Math.sqrt(inner);
         for (var side = 0; side < 2; side++) {
@@ -289,14 +271,16 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
           var cs = Math.max(0, Math.floor(centre - band));
           var ce = Math.min(COLS - 1, Math.ceil(centre + band));
           for (var c = cs; c <= ce; c++) {
-            var dxc = c - p.c;
-            var off = Math.abs(Math.sqrt(dxc * dxc + dyc * dyc) - radius);
-            if (off > band) continue;
-            var s = (1 - off / band) * fade;
-            if (s <= 0.05) continue;
-            var ch = RAMP[Math.min(RAMP.length - 1, 2 + Math.floor(s * (RAMP.length - 3)))];
-            mx.fillStyle = 'rgba(255,0,145,' + (s * 0.5).toFixed(3) + ')';
-            mx.fillText(ch, c * CELL_W, r * CELL_H);
+            var dx = c - p.c;
+            var d = Math.abs(Math.sqrt(dx * dx + dy * dy) - radius);
+            if (d > band) continue;
+            var str = (1 - d / band) * fade;
+            if (str <= 0.05) continue;
+            // the dot swells a little as the ring passes through it
+            var sz = DOT + str * 2.2;
+            var o = (CELL - sz) / 2;
+            mx.fillStyle = 'rgba(255,0,145,' + (str * 0.75).toFixed(3) + ')';
+            mx.fillRect(c * CELL + o, r * CELL + o, sz, sz);
           }
         }
       }
@@ -529,7 +513,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   hero.addEventListener('pointerdown', function (e) {
     if (e.target.closest('a, button')) return;
     var r = hero.getBoundingClientRect();
-    ripples.push({ c: (e.clientX - r.left) / CELL_W, r: (e.clientY - r.top) / CELL_H,
+    ripples.push({ c: (e.clientX - r.left) / CELL, r: (e.clientY - r.top) / CELL,
                    t0: performance.now() });
     if (ripples.length > 6) ripples.shift();
   });
