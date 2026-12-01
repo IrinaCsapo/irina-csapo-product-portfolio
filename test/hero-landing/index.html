@@ -155,13 +155,18 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 .motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
 .motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
-/* The slot is an empty box that only exists to be measured. It takes
-   whatever height the words leave, and the stage fits itself inside that at
-   the right ratio, so nothing has to be worked out in advance. */
-.slot{position:relative;z-index:3;flex:1;min-height:150px;width:100%;
-  display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
-.caption{position:absolute;bottom:0;font-size:13px;letter-spacing:.06em;
-  text-transform:uppercase;font-weight:700;color:var(--grey-2)}
+/* Three slots, side by side. They are empty boxes that exist only to be
+   measured: they take whatever height the words leave and each stage fits
+   itself inside its own at the right ratio, so nothing has to be worked out
+   in advance. */
+.trio{position:relative;z-index:3;flex:1;min-height:150px;display:flex;
+  gap:clamp(14px,2.2vw,38px);margin-top:clamp(18px,2.6vw,36px);pointer-events:none}
+.slot{position:relative;flex:1;min-width:0;display:flex;
+  align-items:flex-end;justify-content:center}
+.caption{position:absolute;bottom:0;font-size:12px;letter-spacing:.07em;
+  text-transform:uppercase;font-weight:700;color:var(--grey-2);white-space:nowrap}
+/* Three of these on a phone would be three illegible smudges. */
+@media (max-width:760px){ .trio .slot:nth-child(n+2){display:none} }
 
 .note{max-width:1290px;margin:0 auto;padding:26px 3% 70px;color:var(--grey-2);font-size:14px}
 .note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--grey-1)}
@@ -208,11 +213,15 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     <p class="eyebrow">Product Designer | <span>Webflow Developer</span></p>
     <h1>I design thoughtful and delightful <span class="grad-word grad-blue">end-to-end</span>
       web and mobile product experiences.</h1>
-    <p class="lede">Fintech, fem-tech, healthcare, fitness and IoT — from the first research
+    <p class="lede">Fintech, fem-tech, healthcare, fitness and IoT. From the first research
       session to the thing people actually use.</p>
   </div>
 
-  <div class="slot" id="slot" aria-hidden="true"><p class="caption" id="caption">A card</p></div>
+  <div class="trio" aria-hidden="true">
+    <div class="slot"><p class="caption"></p></div>
+    <div class="slot"><p class="caption"></p></div>
+    <div class="slot"><p class="caption"></p></div>
+  </div>
 
   <button class="motion" id="motion" type="button" aria-pressed="false">
     <span id="motionIcon" aria-hidden="true">&#10073;&#10073;</span>
@@ -263,8 +272,15 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   var running = !reduced.matches;
 
   var CELL = 16, DOT = 2;
+  // Inside a stage the grid is twice as fine as the field's. The layouts want
+  // a dot every 8px or so and the field only has one every 16, so a block
+  // fill asked for four times the dots that existed under it and three in
+  // four of them were simply dropped — which is what the holes were. The
+  // in-between ones sit at zero alpha until a layout needs them, so the
+  // texture at rest is still exactly the field's.
+  var SUB = 8;
   var INK = '0,6,69', PINK = '255,0,145', BLUE = '75,107,245';
-  var stage = { x: 0, y: 0, w: 0, h: 0 };
+  var stages = [];
   var parts = [], mouse = { x: -9999, y: -9999, on: false, speed: 0 };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -273,9 +289,13 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   // Painted once. It skips the cells the stage owns, because those are drawn
   // every frame by the particles instead and would otherwise be doubled.
 
-  function inStage(x, y) {
-    return x > stage.x - CELL && x < stage.x + stage.w + CELL &&
-           y > stage.y - CELL && y < stage.y + stage.h + CELL;
+  function stageAt(x, y) {
+    for (var i = 0; i < stages.length; i++) {
+      var st = stages[i];
+      if (x > st.x - CELL && x < st.x + st.w + CELL &&
+          y > st.y - CELL && y < st.y + st.h + CELL) return i;
+    }
+    return -1;
   }
 
   function paintField() {
@@ -284,7 +304,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     fx.fillStyle = 'rgba(' + INK + ',.095)';
     for (var y = CELL / 2; y < H; y += CELL) {
       for (var x = CELL / 2; x < W; x += CELL) {
-        if (inStage(x, y)) continue;
+        if (stageAt(x, y) >= 0) continue;
         fx.fillRect(x - DOT / 2, y - DOT / 2, DOT, DOT);
       }
     }
@@ -295,6 +315,12 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   // sampled at an even spacing, blocks filled on their own little grid. The
   // dots are the points; nothing is ever stroked.
 
+  // Two spacings, both set per stage and both in that stage's units. An
+  // outline wants to read as a line, so it is sampled tighter than the grid:
+  // the dots either side of it are close enough that the search still finds
+  // one for each. A fill only wants to read as tone, and at the same spacing
+  // it would ask for four times what the grid holds.
+  var STEP = 2, STEPF = 2;
   function walk(pts, step, out, accent, closed) {
     var n = closed === false ? pts.length - 1 : pts.length, acc = 0;
     for (var i = 0; i < n; i++) {
@@ -322,18 +348,18 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     arc(x + w - r, y + h - r, 0, Math.PI / 2);
     arc(x + r, y + h - r, Math.PI / 2, Math.PI);
     arc(x + r, y + r, Math.PI, Math.PI * 1.5);
-    walk(pts, 1.2, out, accent, true);
+    walk(pts, STEP, out, accent, true);
   }
 
   function block(out, x, y, w, h, accent) {
-    var sp = 2.2;
+    var sp = STEPF;
     for (var py = y + sp / 2; py < y + h; py += sp)
       for (var px = x + sp / 2; px < x + w; px += sp) out.push([px, py, accent || 0]);
   }
 
   function bar(out, x, y, w, h, accent) { block(out, x, y, w, h, accent); }
   function seg(out, x1, y1, x2, y2, accent) {
-    walk([[x1, y1], [x2, y2]], 1.2, out, accent, false);
+    walk([[x1, y1], [x2, y2]], STEP, out, accent, false);
   }
 
   var LAYOUTS = [
@@ -379,99 +405,136 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   ];
 
   // ---------- the particles ------------------------------------------------
+  // Three stages side by side, each running its own cycle. A particle belongs
+  // to whichever stage it sits in, and knows nothing about the others.
 
   function buildParts() {
     parts = [];
-    for (var y = CELL / 2; y < H; y += CELL)
-      for (var x = CELL / 2; x < W; x += CELL)
-        if (inStage(x, y))
-          parts.push({ hx: x, hy: y, tx: x, ty: y, t: 0,
-                       ox: 0, oy: 0, vx: 0, vy: 0,
-                       accent: 0, on: false, delay: 0 });
+    for (var i = 0; i < stages.length; i++) stages[i].mine = [];
+    for (var y = CELL / 2; y < H; y += SUB) {
+      for (var x = CELL / 2; x < W; x += SUB) {
+        var si = stageAt(x, y);
+        if (si < 0) continue;
+        var onLattice = ((x - CELL / 2) % CELL === 0) && ((y - CELL / 2) % CELL === 0);
+        var pt = { hx: x, hy: y, tx: x, ty: y, t: 0,
+                   ox: 0, oy: 0, vx: 0, vy: 0, field: onLattice,
+                   accent: 0, on: false, delay: 0, st: si };
+        parts.push(pt);
+        stages[si].mine.push(pt);
+      }
+    }
   }
 
-  // Targets go to the nearest particle that is still free, found through a
-  // bucket grid. Pairing them in any fixed order instead sends dots sailing
-  // across the stage, and the whole point is that they snap into place from
-  // where they already are.
-  function assign(targets) {
-    var bs = CELL * 2;
-    var cols = Math.max(1, Math.ceil(W / bs)), rows = Math.max(1, Math.ceil(H / bs));
+  // Targets go to the nearest particle of that stage that is still free,
+  // found through a bucket grid. Pairing them in any fixed order instead
+  // sends dots sailing across the panel, and the whole point is that they
+  // snap into place from where they already are.
+  function assign(st, targets) {
+    var bs = CELL, mine = st.mine;
+    var cols = Math.max(1, Math.ceil(st.w / bs) + 2);
+    var rows = Math.max(1, Math.ceil(st.h / bs) + 2);
+    var ox = st.x - bs, oy = st.y - bs;
     var buckets = [], i;
     for (i = 0; i < cols * rows; i++) buckets.push([]);
-    for (i = 0; i < parts.length; i++) {
-      parts[i].on = false;
-      var p = parts[i];
-      p.tx = p.hx; p.ty = p.hy; p.accent = 0;
-      var bi = Math.min(rows - 1, (p.hy / bs) | 0) * cols + Math.min(cols - 1, (p.hx / bs) | 0);
-      buckets[bi].push(i);
+    for (i = 0; i < mine.length; i++) {
+      var q = mine[i];
+      q.on = false; q.tx = q.hx; q.ty = q.hy; q.accent = 0;
+      var bxi = Math.min(cols - 1, Math.max(0, ((q.hx - ox) / bs) | 0));
+      var byi = Math.min(rows - 1, Math.max(0, ((q.hy - oy) / bs) | 0));
+      buckets[byi * cols + bxi].push(q);
     }
+    st.dropped = 0;
     for (var k = 0; k < targets.length; k++) {
       var t = targets[k];
-      var cx = Math.min(cols - 1, Math.max(0, (t[0] / bs) | 0));
-      var cy = Math.min(rows - 1, Math.max(0, (t[1] / bs) | 0));
-      var best = -1, bestD = Infinity;
-      for (var ring = 0; ring < 6 && best < 0; ring++) {
+      var cx = Math.min(cols - 1, Math.max(0, ((t[0] - ox) / bs) | 0));
+      var cy = Math.min(rows - 1, Math.max(0, ((t[1] - oy) / bs) | 0));
+      var best = null, bestD = Infinity;
+      for (var ring = 0; ring < 8 && !best; ring++) {
         for (var by = cy - ring; by <= cy + ring; by++) {
           if (by < 0 || by >= rows) continue;
-          for (var bxi = cx - ring; bxi <= cx + ring; bxi++) {
-            if (bxi < 0 || bxi >= cols) continue;
-            if (ring && Math.abs(by - cy) !== ring && Math.abs(bxi - cx) !== ring) continue;
-            var list = buckets[by * cols + bxi];
+          for (var bx2 = cx - ring; bx2 <= cx + ring; bx2++) {
+            if (bx2 < 0 || bx2 >= cols) continue;
+            if (ring && Math.abs(by - cy) !== ring && Math.abs(bx2 - cx) !== ring) continue;
+            var list = buckets[by * cols + bx2];
             for (var j = 0; j < list.length; j++) {
-              var q = parts[list[j]];
-              if (q.on) continue;
-              var d = (q.hx - t[0]) * (q.hx - t[0]) + (q.hy - t[1]) * (q.hy - t[1]);
-              if (d < bestD) { bestD = d; best = list[j]; }
+              var w = list[j];
+              if (w.on) continue;
+              var d = (w.hx - t[0]) * (w.hx - t[0]) + (w.hy - t[1]) * (w.hy - t[1]);
+              if (d < bestD) { bestD = d; best = w; }
             }
           }
         }
       }
-      if (best < 0) continue;
-      var w = parts[best];
-      w.on = true; w.tx = t[0]; w.ty = t[1]; w.accent = t[2];
-      w.delay = 0.5 * ((t[0] - stage.x) / Math.max(1, stage.w)) + rnd(0, 0.12);
+      if (!best) { st.dropped++; continue; }
+      best.on = true; best.tx = t[0]; best.ty = t[1]; best.accent = t[2];
+      best.delay = 0.45 * ((t[0] - st.x) / Math.max(1, st.w)) + rnd(0, 0.1);
     }
   }
 
-  var layoutIndex = 0;
-
-  function setLayout(i) {
-    var def = LAYOUTS[i], raw = [];
+  function setLayout(st) {
+    var def = LAYOUTS[st.idx], raw = [];
+    // One target per sub-grid cell, in this stage's own units, so the layout
+    // never asks for more dots than the patch of grid under it can supply.
+    var unit = st.w / 100;
+    STEP  = 5.2 / unit;                 // outlines
+    STEPF = 8.4 / unit;                 // fills
     def[1](raw);
-    var sxU = stage.w / 100, syU = stage.h / 60;
-    var pts = [];
+    var ux = st.w / 100, uy = st.h / 60, pts = [];
     for (var k = 0; k < raw.length; k++)
-      pts.push([stage.x + raw[k][0] * sxU, stage.y + raw[k][1] * syU, raw[k][2]]);
+      pts.push([st.x + raw[k][0] * ux, st.y + raw[k][1] * uy, raw[k][2]]);
     // More points than particles would simply go unbuilt, and the ones left
     // out would all be from the same corner, so thin them evenly instead.
-    if (pts.length > parts.length) {
-      var keep = parts.length / pts.length, thinned = [], acc = 0;
+    if (pts.length > st.mine.length) {
+      var keep = st.mine.length / pts.length, thinned = [], acc = 0;
       for (var m = 0; m < pts.length; m++) { acc += keep; if (acc >= 1) { acc -= 1; thinned.push(pts[m]); } }
       pts = thinned;
     }
-    assign(pts);
-    caption.textContent = def[0];
+    assign(st, pts);
+    if (st.cap) st.cap.textContent = def[0];
   }
 
   // ---------- the cycle ----------------------------------------------------
 
-  var phase = 'gather', clock = 0;
-  // Held for most of the cycle: the thing you are meant to push about has to
-  // be standing there when you reach for it.
-  var SPAN = { gather: 2.1, hold: 5.2, release: 1.4 };
+  var SEQ = [['gather', 2.1], ['hold', 5.2], ['release', 1.4]];
+  var CYCLE = 8.7;
+
+  // Each panel starts a third of a cycle behind the last, so they change one
+  // at a time rather than all together.
+  function setCycle(st, offset) {
+    var t = offset % CYCLE;
+    for (var i = 0; i < SEQ.length; i++) {
+      if (t < SEQ[i][1]) { st.phase = SEQ[i][0]; st.clock = t; return; }
+      t -= SEQ[i][1];
+    }
+    st.phase = 'gather'; st.clock = 0;
+  }
+
+  function spanOf(st) {
+    for (var i = 0; i < SEQ.length; i++) if (SEQ[i][0] === st.phase) return SEQ[i][1];
+    return 1;
+  }
+
+  // The next layout none of the others is showing, so the trio never doubles
+  // up on itself.
+  function nextIdx(st) {
+    for (var n = 1; n <= LAYOUTS.length; n++) {
+      var cand = (st.idx + n) % LAYOUTS.length, taken = false;
+      for (var i = 0; i < stages.length; i++)
+        if (stages[i] !== st && stages[i].idx === cand) taken = true;
+      if (!taken) return cand;
+    }
+    return st.idx;
+  }
 
   function step(dt) {
-    clock += dt;
-    if (clock >= SPAN[phase]) {
-      clock = 0;
-      if (phase === 'gather') phase = 'hold';
-      else if (phase === 'hold') phase = 'release';
-      else {
-        phase = 'gather';
-        layoutIndex = (layoutIndex + 1) % LAYOUTS.length;
-        setLayout(layoutIndex);
-      }
+    for (var i = 0; i < stages.length; i++) {
+      var st = stages[i];
+      st.clock += dt;
+      if (st.clock < spanOf(st)) continue;
+      st.clock = 0;
+      if (st.phase === 'gather') st.phase = 'hold';
+      else if (st.phase === 'hold') st.phase = 'release';
+      else { st.phase = 'gather'; st.idx = nextIdx(st); setLayout(st); }
     }
   }
 
@@ -488,18 +551,18 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     sx.clearRect(0, 0, W, H);
 
     for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
+      var p = parts[i], st = stages[p.st];
 
       if (running) {
         // Only the dots this layout actually uses. Without the first test
-        // every dot in the stage thickened on cue, target or no target, and
+        // every dot in the panel thickened on cue, target or no target, and
         // the whole patch pulsed dark around the thing being built.
         var want = 0;
         if (!p.on) want = 0;
-        else if (phase === 'gather') want = clock > p.delay ? 1 : 0;
-        else if (phase === 'hold') want = 1;
-        else want = clock > (0.5 - p.delay) ? 0 : 1;
-        var k = Math.min(1, dt * (phase === 'release' ? 3.4 : 5.2));
+        else if (st.phase === 'gather') want = st.clock > p.delay ? 1 : 0;
+        else if (st.phase === 'hold') want = 1;
+        else want = st.clock > (0.5 - p.delay) ? 0 : 1;
+        var k = Math.min(1, dt * (st.phase === 'release' ? 3.4 : 5.2));
         p.t += (want - p.t) * k;
       }
 
@@ -510,8 +573,8 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
       // The pointer destabilises what it passes over: each dot is shoved away
       // from it and sideways by a little of its own, then pulled back to
       // where it belongs by a spring that is loose enough to settle rather
-      // than snap. Only the dots that are part of the layout: the field
-      // around it holds still, or the whole page would wobble.
+      // than snap. Only the dots that are part of a layout: the field around
+      // them holds still, or the whole page would wobble.
       if (p.on) {
         if (mouse.on) {
           var mdx = bx + p.ox - mouse.x, mdy = by + p.oy - mouse.y;
@@ -524,11 +587,10 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
             p.vy += Math.sin(ang) * shove;
           }
         }
-        // A loose spring, not a stiff one. At 58 and heavy damping the dots
-        // barely left their places however hard they were pushed: the peak
-        // displacement an impulse can reach is its velocity over the square
-        // root of the stiffness, so softening it is what lets them scatter
-        // and then wobble back rather than twitch.
+        // A loose spring, not a stiff one. The furthest an impulse can throw
+        // a mass on a spring is its velocity over the square root of the
+        // stiffness, so at 58 the dots barely left their places however hard
+        // they were pushed.
         p.vx += -p.ox * 26 * dt;
         p.vy += -p.oy * 26 * dt;
         var damp = Math.pow(0.1, dt);
@@ -538,12 +600,12 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 
       var x = bx + p.ox, y = by + p.oy;
 
-      // At rest this is the field's own dot, at the field's own weight; the
-      // same mark simply thickens and takes colour as it finds its place.
       // A dot that has been knocked out of place loses a little of itself
       // until it finds it again.
       var lost = Math.min(0.42, Math.hypot(p.ox, p.oy) / 90);
-      sx.globalAlpha = (0.095 + 0.64 * u) * (1 - lost);
+      var rest = p.field ? 0.095 : 0;
+      sx.globalAlpha = (rest * (1 - u) + 0.735 * u) * (1 - lost);
+      if (sx.globalAlpha < 0.004) continue;
       sx.fillStyle = 'rgb(' + (p.accent === 1 ? PINK : p.accent === 2 ? BLUE : INK) + ')';
       var r = 1 + 1.45 * u * (1 - lost * 0.6);
       sx.beginPath();
@@ -577,22 +639,36 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
       cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
     });
-    // The stage simply takes the slot's place, measured from the laid-out
-    // page. The layouts are drawn in a 100 by 60 box, so whatever the slot
-    // gives is trimmed back to that ratio: otherwise every rounded corner
-    // comes out as an ellipse.
+
+    // Each stage takes its slot's place, measured off the laid-out page. A
+    // slot the media query has hidden has no box, so it simply drops out.
     var hb = hero.getBoundingClientRect();
-    var sb = document.getElementById('slot').getBoundingClientRect();
-    var avail = Math.max(120, sb.height - 34);          // leave the caption its line
-    var sw = Math.min(sb.width, 760), sh = sw * 0.6;
-    if (sh > avail) { sh = avail; sw = sh / 0.6; }
-    stage.w = sw; stage.h = sh;
-    stage.x = sb.left - hb.left + (sb.width - sw) / 2;
-    stage.y = sb.top - hb.top + (avail - sh) / 2;
+    var slots = document.querySelectorAll('.trio .slot');
+    var keep = [], i;
+    for (i = 0; i < slots.length; i++) {
+      var sb = slots[i].getBoundingClientRect();
+      if (sb.width < 40 || sb.height < 40) continue;
+      var avail = Math.max(90, sb.height - 28);         // leave the caption its line
+      var sw = sb.width, sh = sw * 0.6;
+      if (sh > avail) { sh = avail; sw = sh / 0.6; }
+      var old = stages[keep.length];
+      keep.push({
+        x: sb.left - hb.left + (sb.width - sw) / 2,
+        y: sb.top - hb.top + (avail - sh) / 2,
+        w: sw, h: sh, mine: [],
+        cap: slots[i].querySelector('.caption'),
+        idx: old ? old.idx : keep.length % LAYOUTS.length,
+        phase: 'gather', clock: 0
+      });
+    }
+    stages = keep;
+    for (i = 0; i < stages.length; i++) setCycle(stages[i], i * (CYCLE / 3));
+
     paintField();
     buildParts();
-    setLayout(layoutIndex);
-    if (reduced.matches) for (var i = 0; i < parts.length; i++) parts[i].t = 1;
+    for (i = 0; i < stages.length; i++) setLayout(stages[i]);
+    if (reduced.matches)
+      for (i = 0; i < parts.length; i++) parts[i].t = 1;
   }
 
   var btn = document.getElementById('motion');
@@ -611,9 +687,9 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
 
   window.landing = {
-    get parts() { return parts; }, get stage() { return stage; },
-    get phase() { return phase; }, get layout() { return LAYOUTS[layoutIndex][0]; },
-    rebuild: resize, jump: function (i) { layoutIndex = i % LAYOUTS.length; setLayout(layoutIndex); }
+    get parts() { return parts; }, get stages() { return stages; },
+    get showing() { return stages.map(function (s2) { return LAYOUTS[s2.idx][0] + ':' + s2.phase; }); },
+    rebuild: resize
   };
 
   resize();
