@@ -125,7 +125,7 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 .hero{position:relative;overflow:hidden;min-height:min(90svh,900px);cursor:crosshair;
   display:grid;align-items:center;gap:clamp(24px,4vw,64px);
-  grid-template-columns:1.02fr 1fr;
+  grid-template-columns:1.12fr 1fr;
   padding:clamp(40px,6vw,78px) max(3%,24px) clamp(60px,7vw,92px)}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;align-content:center}
@@ -141,16 +141,17 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
    gave one word a line. */
 .hero__text{position:relative;z-index:3;text-align:left;pointer-events:none}
 @media (max-width:900px){ .hero__text{text-align:center;max-width:none;margin-inline:auto} }
-.eyebrow{font-size:15px;font-weight:700;letter-spacing:.02em;margin:0 0 20px}
+.eyebrow{font-size:16px;font-weight:700;letter-spacing:.02em;margin:0 0 18px}
 .eyebrow span{color:var(--deep-pink)}
 /* Smaller than the AI page's: this hero has a composition under it, and the
    headline is not the only thing carrying the page. */
-/* Sized to the column it sits in, not to the viewport: at 4.3vw this ran to
-   nine lines of one or two words. */
-h1{font-size:clamp(28px,3.25vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em;
+/* Sized to the column it sits in rather than to the viewport. The column is
+   about 650px, and Albert Sans at this weight runs near 0.46em a character,
+   so this lands the 81 characters on four lines. */
+h1{font-size:clamp(32px,4.4vw,58px);line-height:1.06;font-weight:800;letter-spacing:-.022em;
   margin:0;max-width:none;text-wrap:balance}
 h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
-.lede{font-size:18px;line-height:1.6;color:var(--grey-1);max-width:40ch;margin:20px 0 0}
+.lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:42ch;margin:22px 0 0}
 @media (max-width:900px){ .lede{margin-inline:auto} }
 
 .motion{position:absolute;right:3%;bottom:22px;z-index:5;
