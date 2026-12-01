@@ -84,19 +84,7 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 .hero{position:relative;overflow:hidden;min-height:min(88svh,880px);
   display:flex;flex-direction:column;cursor:crosshair}
-/* Back to front: the colour wash, the grey character field, then the meadow
-   and the butterflies. */
-.wash{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
-.wash i{position:absolute;display:block;border-radius:50%;filter:blur(90px)}
-.wash .w1{width:46vw;height:46vw;background:#fff3b0;left:-8vw;top:-14vw;opacity:.75}
-.wash .w2{width:52vw;height:52vw;background:#e4ddff;left:24vw;top:-10vw;opacity:.8}
-.wash .w3{width:50vw;height:50vw;background:#ffc7e8;right:-10vw;top:-12vw;opacity:.85}
-.wash .w4{width:38vw;height:38vw;background:#ff8ccd;right:-12vw;top:18vw;opacity:.55}
-.wash .w5{width:40vw;height:40vw;background:#d9e2ff;left:8vw;top:12vw;opacity:.5}
-/* It fades out before the meadow, so the stems keep a clean white footing. */
-.wash::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;
-  background:linear-gradient(180deg,rgba(255,255,255,0),#fff 76%)}
-
+/* Back to front: the dot field, then the meadow and the butterflies. */
 #ascii,#meadow{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ascii{z-index:1}
 #meadow{z-index:2}
@@ -156,9 +144,6 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
 </header>
 
 <section class="hero" id="hero">
-  <div class="wash" aria-hidden="true">
-    <i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><i class="w5"></i>
-  </div>
   <canvas id="ascii" aria-hidden="true"></canvas>
   <canvas id="meadow" aria-hidden="true"></canvas>
 
@@ -292,9 +277,9 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   function build() {
     stems = [];
     var band = H * 0.46;
-    var count = Math.round(W / 9);
+    var count = Math.round(W / 16);
     for (var i = 0; i < count; i++) {
-      var isFlower = Math.random() < 0.2;
+      var isFlower = Math.random() < 0.34;
       var h = isFlower ? rnd(0.26, 0.88) * band : rnd(0.16, 1) * band;
       var lift = h / band;
       stems.push({
