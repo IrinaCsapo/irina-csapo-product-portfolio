@@ -69,9 +69,44 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .nav__cta:hover{background:var(--midnight-blue);color:#fff}
 .nav__cta:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
-.nav__burger{display:none;align-items:center;justify-content:center;
-  width:44px;height:44px;border:0;background:transparent;color:var(--midnight-blue);cursor:pointer}
-.nav__burger svg{width:24px;height:24px}
+.nav__burger{display:none;position:relative;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;background:transparent;color:var(--midnight-blue);cursor:pointer;
+  transition:scale .18s cubic-bezier(.34,1.5,.64,1)}
+/* ---------- the burger ---------------------------------------------------
+   Three bars rather than one icon, so each can move on its own. At rest the
+   middle one is short: an asymmetry reads as drawn rather than as a default.
+   Hovering runs a stagger through them and lights the middle one pink.
+   Opening folds the outer two into an X that overshoots a little and settles,
+   one arm pink and one ink, while the middle one leaves on its own. */
+.nav__burger .bar{position:absolute;left:50%;height:2px;border-radius:2px;
+  background:currentColor;translate:-50% 0;
+  transition:width .34s cubic-bezier(.2,.9,.25,1),
+             translate .44s cubic-bezier(.34,1.5,.64,1),
+             rotate .44s cubic-bezier(.34,1.5,.64,1),
+             opacity .18s linear, background-color .25s}
+.nav__burger .bar:nth-child(1){top:14px;width:22px}
+.nav__burger .bar:nth-child(2){top:21px;width:14px;transition-delay:.04s}
+.nav__burger .bar:nth-child(3){top:28px;width:22px;transition-delay:.08s}
+
+/* Scoped to the closed state. Unscoped, these outrank the open rules — the
+   pointer is still over the button right after a click — and the X came out
+   with one arm 16px and the other 19px. */
+.nav__burger:not([aria-expanded="true"]):hover .bar:nth-child(1){width:16px}
+.nav__burger:not([aria-expanded="true"]):hover .bar:nth-child(2){width:22px;
+  background:var(--deep-pink)}
+.nav__burger:not([aria-expanded="true"]):hover .bar:nth-child(3){width:19px}
+
+.nav__burger[aria-expanded="true"] .bar{width:22px;transition-delay:0s}
+.nav__burger[aria-expanded="true"] .bar:nth-child(1){translate:-50% 7px;rotate:45deg;
+  background:var(--deep-pink)}
+.nav__burger[aria-expanded="true"] .bar:nth-child(2){opacity:0;width:0}
+.nav__burger[aria-expanded="true"] .bar:nth-child(3){translate:-50% -7px;rotate:-45deg}
+
+.nav__burger:active{scale:.9}
+
+@media (prefers-reduced-motion:reduce){
+  .nav__burger,.nav__burger .bar{transition-duration:.01ms;transition-delay:0s}
+}
 .nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
 
 @media (max-width:960px){
@@ -177,8 +212,9 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 
     <button class="nav__burger" id="burger" type="button" aria-expanded="false"
             aria-controls="navLinks" aria-label="Open menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <span class="bar" aria-hidden="true"></span>
+      <span class="bar" aria-hidden="true"></span>
+      <span class="bar" aria-hidden="true"></span>
     </button>
   </div>
 </header>
