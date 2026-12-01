@@ -123,13 +123,9 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 /* ---------- the hero ---------------------------------------------------- */
 
-.hero{position:relative;overflow:hidden;min-height:min(90svh,900px);cursor:crosshair;
-  display:grid;align-items:center;gap:clamp(24px,4vw,64px);
-  grid-template-columns:1.12fr 1fr;
-  padding:clamp(40px,6vw,78px) max(3%,24px) clamp(60px,7vw,92px)}
-@media (max-width:900px){
-  .hero{grid-template-columns:1fr;align-content:center}
-}
+.hero{position:relative;overflow:hidden;min-height:min(94svh,960px);cursor:crosshair;
+  display:flex;flex-direction:column;
+  padding:clamp(36px,5vw,68px) max(3%,20px) clamp(52px,6vw,78px)}
 /* The field is the page's texture; the stage is the part of that texture
    that gets up and arranges itself. They never overlap: the field skips the
    stage's own cells, so no dot is painted twice. */
@@ -137,22 +133,19 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 #field{z-index:1}
 #stage{z-index:2}
 
-/* No measure here: the grid column is the measure. A 16ch cap on top of it
-   gave one word a line. */
-.hero__text{position:relative;z-index:3;text-align:left;pointer-events:none}
-@media (max-width:900px){ .hero__text{text-align:center;max-width:none;margin-inline:auto} }
+.hero__text{position:relative;z-index:3;text-align:center;pointer-events:none}
 .eyebrow{font-size:16px;font-weight:700;letter-spacing:.02em;margin:0 0 18px}
 .eyebrow span{color:var(--deep-pink)}
 /* Smaller than the AI page's: this hero has a composition under it, and the
    headline is not the only thing carrying the page. */
-/* Sized to the column it sits in rather than to the viewport. The column is
-   about 650px, and Albert Sans at this weight runs near 0.46em a character,
-   so this lands the 81 characters on four lines. */
-h1{font-size:clamp(32px,4.4vw,58px);line-height:1.06;font-weight:800;letter-spacing:-.022em;
-  margin:0;max-width:none;text-wrap:balance}
+/* The AI page's headline, at the AI page's weight. It runs the full width
+   now rather than half of it, so it can be this size and still sit on three
+   lines: Albert Sans at 900 runs near 0.46em a character, and 81 characters
+   across 1200px wants about 88px. */
+h1{font-size:clamp(32px,6.5vw,88px);line-height:.96;font-weight:900;letter-spacing:-.03em;
+  margin:0 auto;max-width:none;text-wrap:balance}
 h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
-.lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:42ch;margin:22px 0 0}
-@media (max-width:900px){ .lede{margin-inline:auto} }
+.lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:22px auto 0}
 
 .motion{position:absolute;right:3%;bottom:22px;z-index:5;
   display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
@@ -162,12 +155,12 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 .motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
 .motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
-/* The slot is an empty box that only exists to be measured: the stage takes
-   its place from the laid-out page rather than from arithmetic about the
-   text, so it follows whatever the headline wraps to. */
-.slot{position:relative;z-index:3;aspect-ratio:100/62;width:100%;
+/* The slot is an empty box that only exists to be measured. It takes
+   whatever height the words leave, and the stage fits itself inside that at
+   the right ratio, so nothing has to be worked out in advance. */
+.slot{position:relative;z-index:3;flex:1;min-height:150px;width:100%;
   display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
-.caption{position:absolute;bottom:-30px;font-size:13px;letter-spacing:.06em;
+.caption{position:absolute;bottom:0;font-size:13px;letter-spacing:.06em;
   text-transform:uppercase;font-weight:700;color:var(--grey-2)}
 
 .note{max-width:1290px;margin:0 auto;padding:26px 3% 70px;color:var(--grey-2);font-size:14px}
@@ -272,7 +265,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   var CELL = 16, DOT = 2;
   var INK = '0,6,69', PINK = '255,0,145', BLUE = '75,107,245';
   var stage = { x: 0, y: 0, w: 0, h: 0 };
-  var parts = [], mouse = { x: -9999, y: -9999, on: false };
+  var parts = [], mouse = { x: -9999, y: -9999, on: false, speed: 0 };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -392,7 +385,8 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     for (var y = CELL / 2; y < H; y += CELL)
       for (var x = CELL / 2; x < W; x += CELL)
         if (inStage(x, y))
-          parts.push({ hx: x, hy: y, tx: x, ty: y, t: 0, boost: 0,
+          parts.push({ hx: x, hy: y, tx: x, ty: y, t: 0,
+                       ox: 0, oy: 0, vx: 0, vy: 0,
                        accent: 0, on: false, delay: 0 });
   }
 
@@ -463,7 +457,9 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   // ---------- the cycle ----------------------------------------------------
 
   var phase = 'gather', clock = 0;
-  var SPAN = { gather: 2.1, hold: 2.9, release: 1.5 };
+  // Held for most of the cycle: the thing you are meant to push about has to
+  // be standing there when you reach for it.
+  var SPAN = { gather: 2.1, hold: 5.2, release: 1.4 };
 
   function step(dt) {
     clock += dt;
@@ -486,6 +482,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
     last = now;
     if (running) step(dt);
+    mouse.speed *= Math.pow(0.05, dt);
 
     sx.setTransform(DPR, 0, 0, DPR, 0, 0);
     sx.clearRect(0, 0, W, H);
@@ -506,24 +503,49 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
         p.t += (want - p.t) * k;
       }
 
-      // The pointer builds whatever is under it, whatever the cycle is doing,
-      // and lets go slowly rather than dropping it.
-      if (mouse.on && p.on) {
-        var dx = p.hx - mouse.x, dy = p.hy - mouse.y;
-        var d = Math.hypot(dx, dy);
-        if (d < 150) p.boost = Math.max(p.boost, 1 - d / 150);
-      }
-      p.boost *= Math.pow(0.12, dt);
-
-      var u = Math.max(p.t, p.boost);
+      var u = p.t;
       var e = ease(Math.max(0, Math.min(1, u)));
-      var x = p.hx + (p.tx - p.hx) * e, y = p.hy + (p.ty - p.hy) * e;
+      var bx = p.hx + (p.tx - p.hx) * e, by = p.hy + (p.ty - p.hy) * e;
+
+      // The pointer destabilises what it passes over: each dot is shoved away
+      // from it and sideways by a little of its own, then pulled back to
+      // where it belongs by a spring that is loose enough to settle rather
+      // than snap. Only the dots that are part of the layout: the field
+      // around it holds still, or the whole page would wobble.
+      if (p.on) {
+        if (mouse.on) {
+          var mdx = bx + p.ox - mouse.x, mdy = by + p.oy - mouse.y;
+          var md = Math.hypot(mdx, mdy);
+          if (md < REACH) {
+            var f = 1 - md / REACH;
+            var shove = f * f * (4200 + mouse.speed * 2.2) * dt;
+            var ang = Math.atan2(mdy, mdx) + rnd(-0.9, 0.9);
+            p.vx += Math.cos(ang) * shove;
+            p.vy += Math.sin(ang) * shove;
+          }
+        }
+        // A loose spring, not a stiff one. At 58 and heavy damping the dots
+        // barely left their places however hard they were pushed: the peak
+        // displacement an impulse can reach is its velocity over the square
+        // root of the stiffness, so softening it is what lets them scatter
+        // and then wobble back rather than twitch.
+        p.vx += -p.ox * 26 * dt;
+        p.vy += -p.oy * 26 * dt;
+        var damp = Math.pow(0.1, dt);
+        p.vx *= damp; p.vy *= damp;
+        p.ox += p.vx * dt; p.oy += p.vy * dt;
+      }
+
+      var x = bx + p.ox, y = by + p.oy;
 
       // At rest this is the field's own dot, at the field's own weight; the
       // same mark simply thickens and takes colour as it finds its place.
-      sx.globalAlpha = 0.095 + 0.64 * u;
+      // A dot that has been knocked out of place loses a little of itself
+      // until it finds it again.
+      var lost = Math.min(0.42, Math.hypot(p.ox, p.oy) / 90);
+      sx.globalAlpha = (0.095 + 0.64 * u) * (1 - lost);
       sx.fillStyle = 'rgb(' + (p.accent === 1 ? PINK : p.accent === 2 ? BLUE : INK) + ')';
-      var r = 1 + 1.45 * u;
+      var r = 1 + 1.45 * u * (1 - lost * 0.6);
       sx.beginPath();
       sx.arc(x, y, r, 0, TAU);
       sx.fill();
@@ -534,9 +556,17 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 
   // ---------- input, size, pause -------------------------------------------
 
+  var REACH = 172, lastMove = 0;
   hero.addEventListener('pointermove', function (e) {
     var r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true;
+    var nx = e.clientX - r.left, ny = e.clientY - r.top;
+    var now = performance.now(), gap = Math.max(8, now - lastMove);
+    lastMove = now;
+    if (mouse.on) {
+      var sp = Math.hypot(nx - mouse.x, ny - mouse.y) / gap * 1000;
+      mouse.speed = Math.max(mouse.speed * 0.5, Math.min(2400, sp));
+    }
+    mouse.x = nx; mouse.y = ny; mouse.on = true;
   });
   hero.addEventListener('pointerleave', function () { mouse.on = false; });
 
@@ -553,11 +583,12 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     // comes out as an ellipse.
     var hb = hero.getBoundingClientRect();
     var sb = document.getElementById('slot').getBoundingClientRect();
-    var sw = sb.width, sh = sw * 0.6;
-    if (sh > sb.height) { sh = sb.height; sw = sh / 0.6; }
+    var avail = Math.max(120, sb.height - 34);          // leave the caption its line
+    var sw = Math.min(sb.width, 760), sh = sw * 0.6;
+    if (sh > avail) { sh = avail; sw = sh / 0.6; }
     stage.w = sw; stage.h = sh;
     stage.x = sb.left - hb.left + (sb.width - sw) / 2;
-    stage.y = sb.top - hb.top + (sb.height - sh) / 2;
+    stage.y = sb.top - hb.top + (avail - sh) / 2;
     paintField();
     buildParts();
     setLayout(layoutIndex);
