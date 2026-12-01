@@ -138,11 +138,11 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .eyebrow span{color:var(--deep-pink)}
 /* Smaller than the AI page's: this hero has a composition under it, and the
    headline is not the only thing carrying the page. */
-/* The AI page's headline, at the AI page's weight. It runs the full width
-   now rather than half of it, so it can be this size and still sit on three
-   lines: Albert Sans at 900 runs near 0.46em a character, and 81 characters
-   across 1200px wants about 88px. */
-h1{font-size:clamp(32px,6.5vw,88px);line-height:.96;font-weight:900;letter-spacing:-.03em;
+/* The AI page's headline, at the AI page's weight. Albert Sans at 900 runs
+   near 0.46em a character, so 54 characters across 1200px sits on two lines
+   at about 96px — the line is shorter than it was and the type is bigger,
+   which is where the impact comes from. */
+h1{font-size:clamp(32px,7.5vw,100px);line-height:.96;font-weight:900;letter-spacing:-.03em;
   margin:0 auto;max-width:none;text-wrap:balance}
 h1 .grad-word{white-space:nowrap;animation-duration:1.8s;
   /* The text block ignores the pointer so it never gets in the canvas's way,
@@ -215,8 +215,8 @@ h1 .grad-word:hover{animation-duration:.5s}
 
   <div class="hero__text">
     <p class="eyebrow">Product Designer | <span>Webflow Developer</span></p>
-    <h1>I design thoughtful and delightful <span class="grad-word grad-blue">end-to-end</span>
-      web and mobile product experiences.</h1>
+    <h1>I design and build <span class="grad-word grad-blue">end-to-end</span>
+      web and mobile products.</h1>
     <p class="lede">Fintech, fem-tech, healthcare, fitness and IoT. From the first research
       session to the thing people actually use.</p>
   </div>
