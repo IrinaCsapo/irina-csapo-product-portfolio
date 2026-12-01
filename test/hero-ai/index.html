@@ -121,10 +121,11 @@ h1 .keep{white-space:nowrap}
 /* The phrase may break there, but the hyphenated word itself never should,
    or the sparkle is left stranded at the end of a line on its own. */
 h1 .grad-word{white-space:nowrap}
-/* The gradient word and sparkle come from gradient-words.css. Only the two
-   sizes are tuned here: at 93px the shared .5em sparkle would collide with
-   the "p" of products, so it is pulled in and down a touch. */
-h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
+/* The gradient word and sparkle come from gradient-words.css. Two things
+   are tuned here: at 93px the shared .5em sparkle is too big, and it sits at
+   the front of the word rather than behind it, where it opened the line
+   instead of trailing off it. */
+h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:28px auto 0}
 
 .motion{position:absolute;right:3%;bottom:22px;z-index:5;
@@ -243,7 +244,7 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
   var BLOOM = ['#ff0091', '#ff4dae', '#4b6bf5', '#7b8cff', '#ffd9ef'];
 
   var stems = [], flyers = [], ripples = [], perches = [], wind = 0;
-  var mouse = { x: -9999, y: -9999, on: false };
+  var mouse = { x: -9999, y: -9999, on: false, speed: 0 };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -316,12 +317,15 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
   // flower by flower. The width is cut into drifts, each drift takes a pair,
   // and a flower usually wears its own drift's: enough to read as a drift,
   // with enough strays that it is not a stripe.
+  // Hearts are saturated, never ink: three of these used to end at #000645,
+  // and since the heart is also the densest part of the screen, every flower
+  // came out with a black hole in the middle of it.
   var PAIRS = [
     { tip: '#ffd9ef', heart: '#ff0091' },   // pale pink into hot pink
-    { tip: '#ff4dae', heart: '#9c0057' },   // pink into a deep rose
-    { tip: '#ff0091', heart: '#000645' },   // hot pink into ink
+    { tip: '#ff4dae', heart: '#d1006e' },   // pink into a deep rose
+    { tip: '#ff0091', heart: '#a8005c' },   // hot pink into a deeper rose
     { tip: '#7b8cff', heart: '#4b6bf5' },   // pale blue into blue
-    { tip: '#4b6bf5', heart: '#000645' },   // blue into ink
+    { tip: '#4b6bf5', heart: '#2a36c4' },   // blue into a deeper blue
     { tip: '#c9b6ff', heart: '#6b3df2' }    // violet, which bridges the two
   ];
 
@@ -438,32 +442,69 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
     if (flyers.length) { flyers[0].preferPerch = true; flyers[0].wait = 1.4; }
   }
 
-  // Where a butterfly can stand on the headline: the cap line of each line of
-  // type, measured from the laid-out text rather than guessed, so it survives
-  // a reflow or a different font size.
+  // Where a butterfly can stand on the headline. Three points per line put
+  // them in the gaps between letters as often as on them, so instead each
+  // perch is the crown of one round letter: the letter's own centre, at its
+  // own height. A butterfly then straddles a curve rather than hovering over
+  // a space.
+  //
+  // Round-topped letters, split by where their top actually is. The straight
+  // and pointed ones (i l t f v w x z k) are left out: there is nothing to
+  // sit on.
+  var ROUND_X = 'acegmnopqrsu';      // tops out at the x-height
+  var ROUND_TALL = 'bdh';            // tops out at the ascender
+  var ROUND_CAP = 'OCGSQ';           // round capitals
+
   function measurePerches() {
     perches = [];
     var h1 = document.querySelector('.hero__text h1');
     if (!h1 || !document.createRange) return;
     var hr = hero.getBoundingClientRect();
-    var rng = document.createRange();
-    rng.selectNodeContents(h1);
-    var rects = rng.getClientRects(), lines = {};
-    for (var i = 0; i < rects.length; i++) {
-      var r = rects[i];
-      if (r.width < 24 || r.height < 12) continue;
-      var key = Math.round(r.top / 8);
-      var L = lines[key];
-      if (!L) lines[key] = { top: r.top, h: r.height, l: r.left, r: r.right };
-      else { L.l = Math.min(L.l, r.left); L.r = Math.max(L.r, r.right); }
+    var cs = getComputedStyle(h1);
+
+    // The font's own metrics, measured rather than assumed: the x-height, the
+    // ascender and the cap height all differ per typeface and per weight.
+    var probe = document.createElement('canvas').getContext('2d');
+    probe.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var mx1 = probe.measureText('x'), md = probe.measureText('d'), mo = probe.measureText('O');
+    var xHeight = mx1.actualBoundingBoxAscent;
+    var ascender = md.actualBoundingBoxAscent;
+    var capHeight = mo.actualBoundingBoxAscent;
+    var fAsc = mx1.fontBoundingBoxAscent, fDesc = mx1.fontBoundingBoxDescent;
+    if (!xHeight || !fAsc) return;                 // no metrics, no perches
+
+    var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT, null, false);
+    var rng = document.createRange(), node, found = [];
+    while ((node = walker.nextNode())) {
+      var txt = node.nodeValue;
+      for (var i = 0; i < txt.length; i++) {
+        var ch = txt.charAt(i);
+        var rise = ROUND_X.indexOf(ch) >= 0 ? xHeight
+                 : ROUND_TALL.indexOf(ch) >= 0 ? ascender
+                 : ROUND_CAP.indexOf(ch) >= 0 ? capHeight : 0;
+        if (!rise) continue;
+        rng.setStart(node, i); rng.setEnd(node, i + 1);
+        var r = rng.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        // The rect a range gives is the line box, not the glyph, so the
+        // baseline has to be placed inside it before the crown can be.
+        var baseline = r.top + (r.height - (fAsc + fDesc)) / 2 + fAsc;
+        found.push({ x: r.left + r.width / 2 - hr.left, y: baseline - rise - hr.top });
+      }
     }
-    Object.keys(lines).forEach(function (k) {
-      var L = lines[k], w = L.r - L.l;
-      if (w < 80) return;
-      [0.2, 0.46, 0.74].forEach(function (p) {
-        perches.push({ x: L.l - hr.left + w * p, y: L.top - hr.top + L.h * 0.16 });
-      });
-    });
+
+    // Thin them out, or a row of neighbouring letters gives a row of perches
+    // a few pixels apart and they all read as the same spot.
+    var gap = parseFloat(cs.fontSize) * 0.55;
+    found.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    for (var j = 0; j < found.length; j++) {
+      var ok = true;
+      for (var k = 0; k < perches.length; k++) {
+        if (Math.abs(perches[k].x - found[j].x) < gap &&
+            Math.abs(perches[k].y - found[j].y) < gap) { ok = false; break; }
+      }
+      if (ok) perches.push(found[j]);
+    }
   }
 
   // Where a stem's tip is, with the wind and with any push from the pointer.
@@ -685,7 +726,7 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
     if (g <= 0.01) return;
     mx.save();
     mx.translate(tip.x, tip.y);
-    mx.rotate(tip.sway * 0.012 + s.nudge * 0.006);
+    mx.rotate(tip.sway * 0.012 + s.nudge * 0.013);   // the bloom tips with the stem
     mx.scale(g, g);
     mx.globalAlpha = s.fade;
     mx.drawImage(b.sprite, -b.spriteSize / 2, -b.spriteSize / 2, b.spriteSize, b.spriteSize);
@@ -694,8 +735,11 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
   }
 
   function drawFlyer(f) {
+    // Resting used to fold the wings almost shut, which left a sliver sitting
+    // on the letter rather than a butterfly. They sit open now, and breathe
+    // slowly rather than holding still.
     var open = f.state === 'rest'
-      ? 0.2 + 0.06 * Math.sin(f.flap * 0.5)
+      ? 0.84 + 0.14 * Math.sin(f.flap * 0.5)
       : 0.35 + 0.65 * Math.abs(Math.cos(f.flap));
     var s = f.size, ang = Math.atan2(f.vy, f.vx) * 0.25;
     bx.save();
@@ -820,22 +864,28 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
     }
   }
 
-  // The pointer pushes nearby flowers and they spring back: a soft sway
-  // rather than a snap.
+  // The pointer parts the meadow. Flowers and grass both lean away from it,
+  // harder the faster it is moving, and the spring is left loose enough that
+  // they sway back through the upright rather than stopping dead on it.
   function applyHover(dt) {
+    mouse.speed *= Math.pow(0.05, dt);                  // the swipe dies away
+    var drag = 0.9 + Math.min(1.8, mouse.speed / 1100); // 0.9 still, 2.7 flying
     for (var i = 0; i < stems.length; i++) {
       var s = stems[i];
       var push = 0;
-      if (mouse.on && s.bloom) {
+      if (mouse.on) {
         var dx = (s.x + s.nudge) - mouse.x;
         var dy = (H - s.h) - mouse.y;
-        var reach = s.bloom.r * 3.2 + 40;
+        var reach = s.bloom ? s.bloom.r * 4.2 + 150 : 110;
         var d = Math.hypot(dx, dy);
-        if (d < reach) push = (dx / (d || 1)) * (1 - d / reach) * 26;
+        if (d < reach) {
+          var strength = (s.bloom ? 64 : 40) * drag;
+          push = (dx / (d || 1)) * (1 - d / reach) * strength;
+          push = Math.max(-130, Math.min(130, push));
+        }
       }
-      // critically damped-ish spring toward the push
-      s.nudgeV += (push - s.nudge) * 14 * dt;
-      s.nudgeV *= Math.pow(0.0016, dt);
+      s.nudgeV += (push - s.nudge) * 16 * dt;
+      s.nudgeV *= Math.pow(0.035, dt);                  // looser than before, so it sways
       s.nudge += s.nudgeV * dt;
     }
   }
@@ -878,9 +928,19 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
 
   // ---------- input, size, pause -------------------------------------------
 
+  var lastMove = 0;
   hero.addEventListener('pointermove', function (e) {
     var r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true;
+    var nx = e.clientX - r.left, ny = e.clientY - r.top;
+    var now = performance.now(), gap = Math.max(8, now - lastMove);
+    lastMove = now;
+    if (mouse.on) {
+      // how fast the pointer is travelling, in px per second, which is what
+      // decides whether the meadow leans or is swept
+      var sp = Math.hypot(nx - mouse.x, ny - mouse.y) / gap * 1000;
+      mouse.speed = Math.max(mouse.speed * 0.5, Math.min(2600, sp));
+    }
+    mouse.x = nx; mouse.y = ny; mouse.on = true;
   });
   hero.addEventListener('pointerleave', function () { mouse.on = false; });
 
