@@ -163,7 +163,11 @@ h1 .grad-word{white-space:nowrap;
   /* The shared stylesheet runs the gradient at 4.5s, and since the animation
      alternates that is a nine-second round trip. Sandboxes only: the live
      pages keep the slower one. */
-  animation-duration:1.8s}
+  animation-duration:1.8s;
+  /* The text block ignores the pointer so it never gets in the canvas's way,
+     so the one thing that wants a hover has to opt back in. */
+  pointer-events:auto}
+h1 .grad-word:hover{animation-duration:.5s}
 /* The sparkle opens the word rather than trailing off the end of it. */
 h1 .ai-sparkle{right:auto;left:-.32em;top:-.14em}
 .lede{font-size:20px;line-height:1.55;color:var(--grey-1);max-width:60ch;margin:22px auto 0}

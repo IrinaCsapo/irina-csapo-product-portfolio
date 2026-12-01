@@ -144,7 +144,11 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
    across 1200px wants about 88px. */
 h1{font-size:clamp(32px,6.5vw,88px);line-height:.96;font-weight:900;letter-spacing:-.03em;
   margin:0 auto;max-width:none;text-wrap:balance}
-h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
+h1 .grad-word{white-space:nowrap;animation-duration:1.8s;
+  /* The text block ignores the pointer so it never gets in the canvas's way,
+     so the one thing that wants a hover has to opt back in. */
+  pointer-events:auto}
+h1 .grad-word:hover{animation-duration:.5s}
 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:22px auto 0}
 
 .motion{position:absolute;right:3%;bottom:22px;z-index:5;
@@ -282,6 +286,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   var INK = '0,6,69', PINK = '255,0,145', BLUE = '75,107,245';
   var stages = [];
   var parts = [], mouse = { x: -9999, y: -9999, on: false, speed: 0 };
+  var ripples = [], RIPPLE_LIFE = 1.45, RIPPLE_SPEED = 620, BAND = 32;
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -540,6 +545,65 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 
   function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
 
+  // A ring that runs out from the click, swelling each dot of the field as it
+  // passes. Only the cells in the ring's own annulus are visited: walking the
+  // whole grid would be ten thousand cells a frame for a line.
+  function drawRipples(now, dt) {
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var rp = ripples[i];
+      var age = (now - rp.t0) / 1000;
+      if (age > RIPPLE_LIFE) { ripples.splice(i, 1); continue; }
+      var rad = age * RIPPLE_SPEED, fade = 1 - age / RIPPLE_LIFE;
+      var outer = rad + BAND, inner = Math.max(0, rad - BAND);
+      var first = CELL / 2 + Math.max(0, Math.ceil((rp.y - outer - CELL / 2) / CELL)) * CELL;
+      for (var y = first; y < Math.min(H, rp.y + outer); y += CELL) {
+        var dy = y - rp.y;
+        var o2 = outer * outer - dy * dy;
+        if (o2 <= 0) continue;
+        var ox = Math.sqrt(o2);
+        var i2 = inner * inner - dy * dy;
+        var ix = i2 > 0 ? Math.sqrt(i2) : -1;
+        if (ix < 0) rippleSpan(y, rp, rp.x - ox, rp.x + ox, rad, fade);
+        else { rippleSpan(y, rp, rp.x - ox, rp.x - ix, rad, fade);
+               rippleSpan(y, rp, rp.x + ix, rp.x + ox, rad, fade); }
+      }
+    }
+    // and the ring gives the layouts a shove as it goes through them
+    if (ripples.length) {
+      for (var k = 0; k < parts.length; k++) {
+        var p2 = parts[k];
+        if (!p2.on) continue;
+        for (var j = 0; j < ripples.length; j++) {
+          var r2 = ripples[j];
+          var a2 = (now - r2.t0) / 1000;
+          var rd = a2 * RIPPLE_SPEED;
+          var ddx = p2.tx - r2.x, ddy = p2.ty - r2.y;
+          var dist = Math.hypot(ddx, ddy);
+          var off = Math.abs(dist - rd);
+          if (off > BAND) continue;
+          var str = (1 - off / BAND) * (1 - a2 / RIPPLE_LIFE) * 900 * dt;
+          p2.vx += (ddx / (dist || 1)) * str;
+          p2.vy += (ddy / (dist || 1)) * str;
+        }
+      }
+    }
+  }
+
+  function rippleSpan(y, rp, xa, xb, rad, fade) {
+    var first = CELL / 2 + Math.max(0, Math.ceil((xa - CELL / 2) / CELL)) * CELL;
+    for (var x = first; x <= xb && x < W; x += CELL) {
+      if (stageAt(x, y) >= 0) continue;            // the panels have their own dots
+      var d = Math.abs(Math.hypot(x - rp.x, y - rp.y) - rad);
+      if (d > BAND) continue;
+      var str = (1 - d / BAND) * fade;
+      if (str <= 0.05) continue;
+      var sz = DOT + str * 2.4;
+      var o = (DOT - sz) / 2;
+      sx.fillStyle = 'rgba(' + PINK + ',' + (str * 0.72).toFixed(3) + ')';
+      sx.fillRect(x - DOT / 2 + o, y - DOT / 2 + o, sz, sz);
+    }
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
@@ -549,6 +613,8 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 
     sx.setTransform(DPR, 0, 0, DPR, 0, 0);
     sx.clearRect(0, 0, W, H);
+    sx.globalAlpha = 1;
+    drawRipples(now, dt);
 
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i], st = stages[p.st];
@@ -581,7 +647,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
           var md = Math.hypot(mdx, mdy);
           if (md < REACH) {
             var f = 1 - md / REACH;
-            var shove = f * f * (4200 + mouse.speed * 2.2) * dt;
+            var shove = f * f * (2100 + mouse.speed * 1.0) * dt;
             var ang = Math.atan2(mdy, mdx) + rnd(-0.9, 0.9);
             p.vx += Math.cos(ang) * shove;
             p.vy += Math.sin(ang) * shove;
@@ -591,8 +657,8 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
         // a mass on a spring is its velocity over the square root of the
         // stiffness, so at 58 the dots barely left their places however hard
         // they were pushed.
-        p.vx += -p.ox * 26 * dt;
-        p.vy += -p.oy * 26 * dt;
+        p.vx += -p.ox * 34 * dt;
+        p.vy += -p.oy * 34 * dt;
         var damp = Math.pow(0.1, dt);
         p.vx *= damp; p.vy *= damp;
         p.ox += p.vx * dt; p.oy += p.vy * dt;
@@ -618,7 +684,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
 
   // ---------- input, size, pause -------------------------------------------
 
-  var REACH = 172, lastMove = 0;
+  var REACH = 150, lastMove = 0;
   hero.addEventListener('pointermove', function (e) {
     var r = hero.getBoundingClientRect();
     var nx = e.clientX - r.left, ny = e.clientY - r.top;
@@ -631,6 +697,13 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
     mouse.x = nx; mouse.y = ny; mouse.on = true;
   });
   hero.addEventListener('pointerleave', function () { mouse.on = false; });
+
+  hero.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('a, button')) return;
+    var r = hero.getBoundingClientRect();
+    ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t0: performance.now() });
+    if (ripples.length > 5) ripples.shift();
+  });
 
   function resize() {
     W = hero.clientWidth; H = hero.clientHeight;
@@ -689,6 +762,7 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s}
   window.landing = {
     get parts() { return parts; }, get stages() { return stages; },
     get showing() { return stages.map(function (s2) { return LAYOUTS[s2.idx][0] + ':' + s2.phase; }); },
+    get ripples() { return ripples; },
     rebuild: resize
   };
 

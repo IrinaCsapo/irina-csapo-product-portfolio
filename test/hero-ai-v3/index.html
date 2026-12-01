@@ -159,7 +159,11 @@ h1 .grad-word{white-space:nowrap;
   /* The shared stylesheet runs the gradient at 4.5s, and since the animation
      alternates that is a nine-second round trip. Sandboxes only: the live
      pages keep the slower one. */
-  animation-duration:1.8s}
+  animation-duration:1.8s;
+  /* The text block ignores the pointer so it never gets in the canvas's way,
+     so the one thing that wants a hover has to opt back in. */
+  pointer-events:auto}
+h1 .grad-word:hover{animation-duration:.5s}
 /* The gradient word and sparkle come from gradient-words.css. Two things
    are tuned here: at 93px the shared .5em sparkle is too big, and it sits at
    the front of the word rather than behind it, where it opened the line
