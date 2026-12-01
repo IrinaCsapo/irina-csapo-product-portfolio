@@ -51,6 +51,7 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
   padding:6px 0;transition:color .2s}
 .nav__links a:hover{color:var(--deep-pink)}
 .nav__links a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:4px;border-radius:2px}
+.nav__links .only-small{display:none}
 .nav__links a[aria-current="page"]{
   text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
   text-decoration-color:var(--deep-pink)}
@@ -70,18 +71,16 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .nav__burger svg{width:24px;height:24px}
 .nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
 
-@media (max-width:420px){
-  .nav__cta{padding:8px 12px;font-size:13px}
-}
 @media (max-width:960px){
   .nav__links{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;
     gap:0;background:#fff;border-bottom:1px solid var(--grey-4);padding:0;z-index:2}
   .nav__links[hidden]{display:none}
   .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px}
   .nav__links a:last-child{border-bottom:0}
-  .nav__cta{padding:9px 15px;font-size:14px;gap:7px}
-  .nav__cta svg{width:14px;height:14px}
+  .nav__cta{display:none}
   .nav__burger{display:inline-flex}
+  /* Contact lives in the pill on a desktop, so the menu carries it here. */
+  .nav__links .only-small{display:block}
 }
 
 /* ---------- the hero ---------------------------------------------------- */
@@ -105,8 +104,14 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
    offers, so the container was part of why this ran to three lines. It fills
    the width now, and the size is set in vw so the text and the space it has
    scale together and it stays on two lines across widths. */
-h1{font-size:clamp(40px,9.2vw,132px);line-height:.94;font-weight:900;letter-spacing:-.032em;
+h1{font-size:clamp(34px,7.3vw,104px);line-height:.94;font-weight:900;letter-spacing:-.032em;
   margin:0 auto;max-width:none;text-wrap:balance}
+/* The hyphen in AI-powered is a break opportunity, so the phrase has to be
+   held together explicitly or it splits across the two lines. */
+h1 .keep{white-space:nowrap}
+/* Below this it cannot fit on one line, and nowrap would push it off the
+   edge rather than wrap, so it is allowed to break again. */
+@media (max-width:540px){ h1 .keep{white-space:normal} }
 h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--main));
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:28px auto 0}
@@ -136,6 +141,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
       <a href="../../ai-projects/" aria-current="page">AI Projects</a>
       <a href="../../about/">About</a>
       <a href="../../assets/docs/6a8f880410adf144d77e3d93_v4---Senior-Product-Designer---Irina-Csapo---CV---August-2026.pdf" target="_blank" rel="noopener">CV</a>
+      <a href="../../contact/" class="only-small">Contact</a>
     </nav>
 
     <a class="nav__cta" href="../../contact/">
@@ -160,7 +166,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
 
   <div class="hero__text">
     <p class="eyebrow">Product Designer | <span>AI Builder</span></p>
-    <h1>I design and build <em>AI-powered</em> products.</h1>
+    <h1>I design and build <span class="keep"><em>AI-powered</em> products.</span></h1>
     <p class="lede">I prototype fast, iterate in the open, and sweat the details until the
       magic holds up in the real world.</p>
   </div>
@@ -288,13 +294,20 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   function build() {
     stems = [];
     var band = H * 0.46;
-    var count = Math.round(W / 10);
-    for (var i = 0; i < count; i++) {
-      var isFlower = Math.random() < 0.2;
+    var total = Math.round(W / 10);
+    var flowerCount = Math.round(total * 0.2);
+    var grassCount = total - flowerCount;
+
+    // Purely random x clumped the flowers: several would pile up in one place
+    // and leave stretches bare. Each flower gets its own band of the width and
+    // a jittered position inside it, which spreads them without lining them up.
+    var span = (W + 60) / flowerCount;
+
+    function make(isFlower, x) {
       var h = isFlower ? rnd(0.26, 0.88) * band : rnd(0.16, 1) * band;
       var lift = h / band;
-      stems.push({
-        x: rnd(-30, W + 30),
+      return {
+        x: x,
         h: h,
         w: (isFlower ? rnd(1.6, 2.8) : rnd(0.9, 1.9)) * (1 - lift * 0.3),
         phase: Math.random() * Math.PI * 2,
@@ -322,8 +335,17 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
           spin: rnd(-0.5, 0.5),
           sprite: null
         } : null
-      });
+      };
     }
+
+    for (var f = 0; f < flowerCount; f++) {
+      // inset from the band edges, so two neighbours cannot end up touching
+      stems.push(make(true, -30 + span * (f + rnd(0.22, 0.78))));
+    }
+    for (var g = 0; g < grassCount; g++) {
+      stems.push(make(false, rnd(-30, W + 30)));   // grass may clump, it reads as grass
+    }
+
     stems.sort(function (a, b) { return b.h - a.h; });   // tall behind, short in front
 
     flyers = [];

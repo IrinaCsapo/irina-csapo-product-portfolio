@@ -51,6 +51,7 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
   padding:6px 0;transition:color .2s}
 .nav__links a:hover{color:var(--deep-pink)}
 .nav__links a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:4px;border-radius:2px}
+.nav__links .only-small{display:none}
 .nav__links a[aria-current="page"]{
   text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
   text-decoration-color:var(--deep-pink)}
@@ -70,18 +71,16 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .nav__burger svg{width:24px;height:24px}
 .nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
 
-@media (max-width:420px){
-  .nav__cta{padding:8px 12px;font-size:13px}
-}
 @media (max-width:960px){
   .nav__links{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;
     gap:0;background:#fff;border-bottom:1px solid var(--grey-4);padding:0;z-index:2}
   .nav__links[hidden]{display:none}
   .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px}
   .nav__links a:last-child{border-bottom:0}
-  .nav__cta{padding:9px 15px;font-size:14px;gap:7px}
-  .nav__cta svg{width:14px;height:14px}
+  .nav__cta{display:none}
   .nav__burger{display:inline-flex}
+  /* Contact lives in the pill on a desktop, so the menu carries it here. */
+  .nav__links .only-small{display:block}
 }
 
 /* ---------- the hero ---------------------------------------------------- */
@@ -149,6 +148,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
       <a href="../../ai-projects/" aria-current="page">AI Projects</a>
       <a href="../../about/">About</a>
       <a href="../../assets/docs/6a8f880410adf144d77e3d93_v4---Senior-Product-Designer---Irina-Csapo---CV---August-2026.pdf" target="_blank" rel="noopener">CV</a>
+      <a href="../../contact/" class="only-small">Contact</a>
     </nav>
 
     <a class="nav__cta" href="../../contact/">
