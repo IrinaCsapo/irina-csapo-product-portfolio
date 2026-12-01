@@ -120,7 +120,11 @@ h1 .keep{white-space:nowrap}
 @media (max-width:540px){ h1 .keep{white-space:normal} }
 /* The phrase may break there, but the hyphenated word itself never should,
    or the sparkle is left stranded at the end of a line on its own. */
-h1 .grad-word{white-space:nowrap}
+h1 .grad-word{white-space:nowrap;
+  /* The shared stylesheet runs the gradient at 4.5s, and since the animation
+     alternates that is a nine-second round trip. Sandboxes only: the live
+     pages keep the slower one. */
+  animation-duration:1.8s}
 /* The gradient word and sparkle come from gradient-words.css. Two things
    are tuned here: at 93px the shared .5em sparkle is too big, and it sits at
    the front of the word rather than behind it, where it opened the line

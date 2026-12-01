@@ -124,7 +124,11 @@ h1{font-size:clamp(38px,6.6vw,70px);line-height:1.12;font-weight:700;letter-spac
   margin:0 auto;max-width:17ch;text-wrap:balance}
 /* The hyphen is a break opportunity, so without this the browser is free to
    split "AI-" from "powered" across two lines, and does. */
-h1 .grad-word{white-space:nowrap}
+h1 .grad-word{white-space:nowrap;
+  /* The shared stylesheet runs the gradient at 4.5s, and since the animation
+     alternates that is a nine-second round trip. Sandboxes only: the live
+     pages keep the slower one. */
+  animation-duration:1.8s}
 /* The sparkle opens the word rather than trailing off the end of it. */
 h1 .ai-sparkle{right:auto;left:-.32em;top:-.14em}
 .lede{font-size:20px;line-height:1.55;color:var(--grey-1);max-width:60ch;margin:22px auto 0}
