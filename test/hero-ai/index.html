@@ -140,17 +140,15 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .hero__text{position:relative;z-index:3;text-align:center;
   padding:clamp(44px,7vw,92px) 3% 0;pointer-events:none}
 .eyebrow{font-size:15px;font-weight:700;letter-spacing:.02em;margin:0 0 22px}
-.eyebrow .ai{color:var(--deep-pink)}
-/* Two links, one to each page. The text block ignores the pointer so it
-   never gets in the canvas's way, so these have to opt back in. The rule is
-   drawn on hover rather than always, so the line still reads as a standfirst
-   and not as navigation. */
-.eyebrow a{color:inherit;text-decoration:none;pointer-events:auto;padding:4px 2px;
-  border-bottom:1.5px solid transparent;transition:border-color .2s,opacity .2s}
-.eyebrow a:hover{border-bottom-color:currentColor}
-/* Marked by the rule alone. Dimming it as well took the pink to roughly
-   2.6:1 against white, and at 3.71:1 it has none to spare. */
-.eyebrow a[aria-current="page"]{border-bottom-color:currentColor}
+.eyebrow a{color:var(--midnight-blue);text-decoration:none;pointer-events:auto;padding:4px 2px;
+  transition:color .2s}
+/* The page you are on is pink, the other is the ink: colour carries the
+   state now, so there is no rule under either and the line reads as a
+   standfirst rather than as a second navigation. Note that #ff0091 is
+   3.71:1 on white, so below 18.66px bold it is under the 4.5:1 normal
+   text wants; #e00080 would clear it at 4.69:1. */
+.eyebrow a[aria-current="page"]{color:var(--deep-pink)}
+.eyebrow a:hover{color:var(--deep-pink)}
 .eyebrow a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px;border-radius:2px}
 /* The measure was 17ch, about 935px against the 1203px the hero actually
    offers, so the container was part of why this ran to three lines. It fills
