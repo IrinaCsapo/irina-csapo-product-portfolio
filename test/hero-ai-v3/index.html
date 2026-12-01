@@ -271,6 +271,9 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   // The tall ones carry a real stem, green and thick enough to be seen, and
   // a few blades are dried rather than growing.
   var GREEN = ['#8cbf63', '#79ad52', '#9ccb74', '#6f9e4a'];
+  // The middle tier's stems sit between the meadow's lavender and the
+  // poppies' green, so the eye has somewhere to stand between the two.
+  var SAGE  = ['#b9ccb0', '#a8c3a2', '#c6d4bf', '#9dbb98'];
   var DRIED = ['#cbab83', '#bd9a70', '#d8bf9c'];
   var BLOOM = ['#ff0091', '#ff4dae', '#4b6bf5', '#7b8cff', '#ffd9ef'];
 
@@ -462,6 +465,77 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 
     // A statement poppy: a long green stem with a lazy S in it, two or three
     // big leaves, and a head several times the size of anything else here.
+    // A capsule is a ribbed green pod with a flat crowned disc on top; a bud
+    // is an ovoid that nods off the stem, half of them already showing the
+    // colour they are about to open into.
+    function makeBud(pick, i) {
+      var capsule = Math.random() < 0.55;
+      var green = GREEN[(Math.random() * GREEN.length) | 0];
+      var r = rnd(7, 13);
+      return {
+        x: pick.x, h: pick.h, w: rnd(2.2, 3.6),
+        phase: Math.random() * Math.PI * 2,
+        rate: rnd(0.22, 0.42), amp: rnd(9, 20),
+        colour: green, fade: 0.92, nudge: 0, nudgeV: 0,
+        grow: 0, delay: rnd(0.15, 0.8),
+        leaves: (function () {
+          var out = [], c = (rnd(1, 2.99)) | 0;
+          for (var li = 0; li < c; li++) {
+            out.push({ at: rnd(0.24, 0.66), side: li % 2 ? 1 : -1,
+                       len: rnd(12, 24), w: rnd(3.5, 6.5) });
+          }
+          return out;
+        })(),
+        pod: 0, bloom: null,
+        cap: capsule ? { r: r * 1.15, ribs: (rnd(6, 10)) | 0,
+                         disc: '#cfe0bd', line: '#5f8a3f' } : null,
+        bud: capsule ? null : {
+          r: r, tilt: rnd(0.5, 1.25) * (Math.random() < 0.5 ? -1 : 1),
+          colour: Math.random() < 0.5 ? green
+                : POPPY[(Math.random() * POPPY.length) | 0].w[1],
+          seam: '#ffffff'
+        }
+      };
+    }
+
+    function makeMid(pick, i) {
+      var warm = Math.random() < 0.34;
+      var pal = warm ? POPPY[(Math.random() * POPPY.length) | 0]
+                     : WASH[(Math.random() * WASH.length) | 0];
+      var R = pick.r;
+      var kind = Math.random() < 0.55 ? 'rosette' : (Math.random() < 0.6 ? 'poppy' : 'cloud');
+      var b = {
+        kind: kind, r: R, pal: pal,
+        lobes: kind === 'poppy' ? ((rnd(4, 5.99)) | 0)
+             : kind === 'cloud' ? ((rnd(2, 3.99)) | 0) : ((rnd(5, 7.99)) | 0),
+        wob: kind === 'cloud' ? rnd(0.13, 0.18) : rnd(0.07, 0.12),
+        spin: rnd(-Math.PI, Math.PI), seed: rnd(0, 100),
+        depth: 0.3, grain: Math.round(R * 2.4),
+        strong: true, lobeDepth: 0.55, haloScale: 1.16, haloAlpha: 0.42,
+        sprite: null
+      };
+      b.washes = makeWashes(b);
+      b.pools = makePools(b);
+      b.stamens = makeStamens(b);
+      return {
+        x: pick.x, h: pick.h, w: rnd(3, 4.6),
+        phase: Math.random() * Math.PI * 2,
+        rate: rnd(0.2, 0.38), amp: rnd(10, 20),
+        colour: SAGE[(Math.random() * SAGE.length) | 0],
+        fade: 0.9, nudge: 0, nudgeV: 0,
+        grow: 0, delay: 0.3 + i * 0.16,
+        leaves: (function () {
+          var out = [], c = (rnd(2, 3.99)) | 0;
+          for (var li = 0; li < c; li++) {
+            out.push({ at: rnd(0.2, 0.78), side: li % 2 ? 1 : -1,
+                       len: rnd(18, 34), w: rnd(5, 9) });
+          }
+          return out;
+        })(),
+        pod: 0, bloom: b
+      };
+    }
+
     function makeTall(pick, i, crossing) {
       var x = pick.x, head = pick.h, R = pick.r;
       var bendA = rnd(-58, 58);
@@ -551,6 +625,37 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     // Exactly one is allowed up level with the headline, and only at the very
     // edge of the width, so what it crosses is the first or last letter.
     // Letting several up there left "AI-powered" unreadable.
+    // ---- the middle tier --------------------------------------------------
+    // The jump from a 40px bloom to a 110px one was too abrupt to read as
+    // depth; it read as two unrelated drawings. These sit between, on sage
+    // stems, and a third of them borrow the poppies' warm palette so the
+    // temperature changes by degrees rather than all at once.
+    var midN = W < 560 ? 2 : (W < 1000 ? 3 : (4 + ((Math.random() * 2) | 0)));
+    for (var mq = 0; mq < midN; mq++) {
+      var mpick = null;
+      for (var ma = 0; ma < 24 && !mpick; ma++) {
+        var mx2 = rnd(0.03, 0.97) * W;
+        var mh = rnd(0.34, 0.5) * H;
+        var mr = Math.min(W * 0.095, rnd(58, 88));
+        if (clears(mx2, H - mh, mr * 0.5, boxes, 'h1')) mpick = { x: mx2, h: mh, r: mr };
+      }
+      if (mpick) stems.push(makeMid(mpick, mq));
+    }
+
+    // ---- buds and seed capsules -------------------------------------------
+    // Bare green stems carrying either a nodding bud or a poppy's seed
+    // capsule, which is the thing the reference has most of between its
+    // flowers and the thing a meadow of open blooms is always missing.
+    var budN = W < 560 ? 3 : (W < 1000 ? 5 : (7 + ((Math.random() * 3) | 0)));
+    for (var bq = 0; bq < budN; bq++) {
+      var bpick = null;
+      for (var ba = 0; ba < 18 && !bpick; ba++) {
+        var bx2 = rnd(0.02, 0.98) * W, bh = rnd(0.26, 0.56) * H;
+        if (clears(bx2, H - bh, 26, boxes, 'h1')) bpick = { x: bx2, h: bh };
+      }
+      if (bpick) stems.push(makeBud(bpick, bq));
+    }
+
     var crosser = (Math.random() * tallN) | 0;
     for (var q = 0; q < tallN; q++) {
       var left = (q % 2) === 0, isX = q === crosser;
@@ -762,6 +867,67 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
                   side * 0.5, 0, Math.PI * 2);
         c.fill();
       }
+    }
+
+    // A poppy's seed capsule: the pod, its ribs, and the crowned disc that
+    // sits flat on top of it.
+    if (s.cap && s.grow > 0.55) {
+      var cp = s.cap, cy2 = tip.y + cp.r * 0.78;
+      c.save();
+      c.translate(tip.x, cy2);
+      c.rotate(tip.sway * 0.004);
+      c.beginPath();
+      c.ellipse(0, 0, cp.r * 0.78, cp.r, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = cp.line;
+      c.globalAlpha = s.fade * 0.32;
+      c.lineWidth = Math.max(0.7, cp.r * 0.09);
+      for (var rb = 0; rb < cp.ribs; rb++) {
+        var rx = (-1 + 2 * (rb + 0.5) / cp.ribs) * cp.r * 0.62;
+        c.beginPath();
+        c.moveTo(rx, -cp.r * 0.72);
+        c.quadraticCurveTo(rx * 1.22, 0, rx, cp.r * 0.72);
+        c.stroke();
+      }
+      c.globalAlpha = s.fade;
+      c.fillStyle = cp.disc;
+      c.beginPath();
+      c.ellipse(0, -cp.r * 0.92, cp.r * 0.72, cp.r * 0.26, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = cp.line;
+      c.globalAlpha = s.fade * 0.55;
+      c.lineWidth = Math.max(0.7, cp.r * 0.1);
+      for (var sp2 = 0; sp2 < cp.ribs; sp2++) {
+        var sx = (-1 + 2 * (sp2 + 0.5) / cp.ribs) * cp.r * 0.6;
+        c.beginPath();
+        c.moveTo(0, -cp.r * 0.92);
+        c.lineTo(sx, -cp.r * 0.92 + (Math.abs(sx) < cp.r * 0.2 ? -cp.r * 0.2 : cp.r * 0.16));
+        c.stroke();
+      }
+      c.globalAlpha = s.fade;
+      c.fillStyle = s.colour;
+      c.restore();
+    }
+
+    // A bud, nodding off the end of its stem.
+    if (s.bud && s.grow > 0.55) {
+      var bd = s.bud;
+      c.save();
+      c.translate(tip.x, tip.y + bd.r * 0.5);
+      c.rotate(bd.tilt + tip.sway * 0.006);
+      c.fillStyle = bd.colour;
+      c.beginPath();
+      c.ellipse(0, 0, bd.r * 0.6, bd.r, 0, 0, Math.PI * 2);
+      c.fill();
+      // the seam where the two sepals meet, which is what makes it a bud
+      c.globalAlpha = s.fade * 0.4;
+      c.fillStyle = bd.seam;
+      c.beginPath();
+      c.ellipse(-bd.r * 0.17, 0, bd.r * 0.12, bd.r * 0.82, 0, 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = s.fade;
+      c.fillStyle = s.colour;
+      c.restore();
     }
 
     // A few carry a seed head, which stops every blade ending the same way.
