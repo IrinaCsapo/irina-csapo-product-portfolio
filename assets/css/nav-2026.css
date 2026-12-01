@@ -1,0 +1,95 @@
+/* The site nav, 2026.
+
+   Lifted out of the hero sandboxes so every page carries the same one. The
+   colour tokens (--midnight-blue, --deep-pink, --grey-4, --haze) already live
+   on :root in the Webflow stylesheet, so nothing is redefined here.
+
+   Everything is scoped under .nav26 because the Webflow stylesheet has 84 of
+   its own .nav rules and 12 .bar rules, and a bare .nav here would collide
+   with them. */
+
+.nav26{position:sticky;top:0;z-index:50;background:#fff;padding:22px 3% 0;
+  font-family:"Albert Sans",system-ui,sans-serif}
+.nav26 *{box-sizing:border-box}
+.nav26 .nav__inner{width:100%;max-width:1290px;margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding-bottom:20px;border-bottom:1px solid var(--grey-4);position:relative}
+
+.nav26 .nav__logo{display:block;flex:0 0 auto;line-height:0}
+.nav26 .nav__logo img{height:22px;width:auto;display:block}
+
+.nav26 .nav__links{display:flex;align-items:center;gap:30px}
+/* Sentence case, not caps. Lowercase reads smaller at the same size, so this
+   sits a little larger than an uppercase version would. */
+.nav26 .nav__links a{
+  font-size:16px;font-weight:600;letter-spacing:.005em;line-height:1.2;
+  color:var(--midnight-blue);text-decoration:none;white-space:nowrap;
+  padding:6px 0;transition:color .2s}
+.nav26 .nav__links a:hover{color:var(--deep-pink)}
+.nav26 .nav__links a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:4px;border-radius:2px}
+.nav26 .nav__links .only-small{display:none}
+.nav26 .nav__links a[aria-current="page"]{
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
+  text-decoration-color:var(--deep-pink)}
+
+.nav26 .nav__cta{
+  display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;
+  min-height:44px;padding:11px 22px;border:1.5px solid var(--midnight-blue);border-radius:999px;
+  font-size:15px;font-weight:600;letter-spacing:.005em;line-height:1.2;
+  color:var(--midnight-blue);text-decoration:none;background:transparent;
+  transition:background .2s,color .2s}
+.nav26 .nav__cta svg{width:16px;height:16px;flex:0 0 auto}
+.nav26 .nav__cta:hover{background:var(--midnight-blue);color:#fff}
+.nav26 .nav__cta:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
+
+.nav26 .nav__burger{display:none;position:relative;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;background:transparent;color:var(--midnight-blue);cursor:pointer;
+  padding:0;transition:scale .18s cubic-bezier(.34,1.5,.64,1)}
+/* Three bars rather than one icon, so each can move on its own. At rest the
+   middle one is short: an asymmetry reads as drawn rather than as a default.
+   Hovering runs a stagger through them and lights the middle one pink.
+   Opening folds the outer two into an X that overshoots a little and settles,
+   one arm pink and one ink, while the middle one leaves on its own. */
+.nav26 .nav__burger .bar{position:absolute;left:50%;height:2px;width:22px;border-radius:2px;
+  background:currentColor;translate:-50% 0;
+  transition:width .34s cubic-bezier(.2,.9,.25,1),
+             translate .44s cubic-bezier(.34,1.5,.64,1),
+             rotate .44s cubic-bezier(.34,1.5,.64,1),
+             opacity .18s linear, background-color .25s}
+.nav26 .nav__burger .bar:nth-child(1){top:14px}
+.nav26 .nav__burger .bar:nth-child(2){top:21px;width:14px;transition-delay:.04s}
+.nav26 .nav__burger .bar:nth-child(3){top:28px;transition-delay:.08s}
+
+/* Scoped to the closed state. Unscoped, these outrank the open rules — the
+   pointer is still over the button right after a click — and the X came out
+   with one arm 16px and the other 19px. */
+.nav26 .nav__burger:not([aria-expanded="true"]):hover .bar:nth-child(1){width:16px}
+.nav26 .nav__burger:not([aria-expanded="true"]):hover .bar:nth-child(2){width:22px;
+  background:var(--deep-pink)}
+.nav26 .nav__burger:not([aria-expanded="true"]):hover .bar:nth-child(3){width:19px}
+
+.nav26 .nav__burger[aria-expanded="true"] .bar{width:22px;transition-delay:0s}
+.nav26 .nav__burger[aria-expanded="true"] .bar:nth-child(1){translate:-50% 7px;rotate:45deg;
+  background:var(--deep-pink)}
+.nav26 .nav__burger[aria-expanded="true"] .bar:nth-child(2){opacity:0;width:0}
+.nav26 .nav__burger[aria-expanded="true"] .bar:nth-child(3){translate:-50% -7px;rotate:-45deg}
+
+.nav26 .nav__burger:active{scale:.9}
+.nav26 .nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  .nav26 .nav__burger,.nav26 .nav__burger .bar{transition-duration:.01ms;transition-delay:0s}
+}
+
+@media (max-width:960px){
+  .nav26 .nav__links{position:absolute;left:0;right:0;top:100%;flex-direction:column;
+    align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--grey-4);
+    padding:0;z-index:2}
+  .nav26 .nav__links[hidden]{display:none}
+  .nav26 .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px}
+  .nav26 .nav__links a:last-child{border-bottom:0}
+  .nav26 .nav__cta{display:none}
+  .nav26 .nav__burger{display:inline-flex}
+  /* Contact lives in the pill on a desktop, so the menu carries it here. */
+  .nav26 .nav__links .only-small{display:block}
+}

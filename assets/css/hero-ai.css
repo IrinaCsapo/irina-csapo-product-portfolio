@@ -1,0 +1,96 @@
+/* The AI Projects hero, 2026.
+
+   Built in the sandbox at /test/hero-ai-v3/, which stays as the place to try
+   changes. Everything is scoped under .heroAi: the Webflow stylesheet carries
+   726 rules of its own on .hero, and the colour tokens it puts on :root
+   (--midnight-blue, --deep-pink, --grey-1, --grey-4) are reused here rather
+   than redefined.
+
+   The headline is Albert Sans at 900. The self-hosted variable font covers
+   100 to 900 on the wght axis, but its @font-face only declared 300 to 700,
+   which clamped anything heavier back to bold; the declaration is now the
+   font's true range. */
+
+.heroAi{position:relative;overflow:hidden;min-height:min(88svh,880px);
+  display:flex;flex-direction:column;cursor:crosshair;background:#fff;
+  font-family:"Albert Sans",system-ui,sans-serif;color:var(--midnight-blue)}
+.heroAi *{box-sizing:border-box}
+/* Webflow's stylesheet sets h1 to Roboto Slab, and an explicit rule on the
+   element beats a family inherited from an ancestor, so the headline came out
+   in the system fallback rather than Albert Sans. Named here, not inherited. */
+.heroAi h1,.heroAi h2,.heroAi p,.heroAi a,.heroAi span,.heroAi button{
+  font-family:"Albert Sans",system-ui,sans-serif}
+
+
+/* Back to front: the dot field, the meadow, the headline, the butterflies.
+   The butterflies have a canvas of their own above the text so they can pass
+   over the headline and land on it, rather than disappearing behind it. */
+.heroAi canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroAi #heroAiAscii{z-index:1}
+.heroAi #heroAiMeadow{z-index:2}
+.heroAi #heroAiFlyers{z-index:4;pointer-events:none}
+
+.heroAi .heroAi__text::before{content:"";position:absolute;inset:-5% -2% -14% -2%;z-index:-1;
+  background:radial-gradient(64% 60% at 50% 46%,
+    rgba(255,255,255,.95), rgba(255,255,255,.82) 54%, rgba(255,255,255,0) 82%);
+  pointer-events:none}
+.heroAi .heroAi__text{position:relative;z-index:3;text-align:center;
+  padding:clamp(44px,7vw,92px) 3% 0;pointer-events:none}
+
+.heroAi .eyebrow{font-size:15px;font-weight:700;letter-spacing:.02em;line-height:1.4;
+  margin:0 0 22px;color:var(--midnight-blue)}
+/* The page you are on is pink, the other is the ink: colour carries the state,
+   so there is no rule under either and the line reads as a standfirst rather
+   than as a second navigation. #ff0091 is 3.71:1 on white, so below 18.66px
+   bold it is under the 4.5:1 normal text wants; #e00080 would clear it at
+   4.69:1. */
+.heroAi .eyebrow a{color:var(--midnight-blue);text-decoration:none;pointer-events:auto;
+  padding:4px 2px;transition:color .2s}
+.heroAi .eyebrow a[aria-current="page"]{color:var(--deep-pink)}
+.heroAi .eyebrow a:hover{color:var(--deep-pink)}
+.heroAi .eyebrow a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px;
+  border-radius:2px}
+
+/* The size is set in vw so the text and the space it has scale together and
+   it stays on two lines across widths. */
+.heroAi h1{font-size:clamp(34px,7.3vw,104px);line-height:.94;font-weight:900;
+  letter-spacing:-.032em;margin:0 auto;max-width:none;text-wrap:balance;
+  color:var(--midnight-blue);text-transform:none}
+/* The hyphen in AI-powered is a break opportunity, so the phrase has to be
+   held together explicitly or it splits across the two lines. */
+.heroAi h1 .keep{white-space:nowrap}
+/* Below this it cannot fit on one line, and nowrap would push it off the edge
+   rather than wrap, so it is allowed to break again. */
+@media (max-width:540px){ .heroAi h1 .keep{white-space:normal} }
+/* The phrase may break there, but the hyphenated word itself never should, or
+   the sparkle is left stranded at the end of a line on its own. */
+.heroAi h1 .grad-word{white-space:nowrap;
+  /* The shared stylesheet runs the gradient at 4.5s, and since the animation
+     alternates that is a nine-second round trip. This hero runs it faster. */
+  animation-duration:1.8s;
+  /* The text block ignores the pointer so it never gets in the canvas's way,
+     so the one thing that wants a hover has to opt back in. */
+  pointer-events:auto}
+.heroAi h1 .grad-word:hover{animation-duration:.5s}
+/* The gradient word and sparkle come from gradient-words.css. Two things are
+   tuned here: at this size the shared .5em sparkle is too big, and it sits at
+   the front of the word rather than behind it. */
+.heroAi h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
+
+/* The headline's scrim has faded to nothing by the time it reaches the body
+   copy, and a tall poppy behind that copy took it to 3.87:1. It gets a plate
+   of its own. */
+.heroAi .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;
+  margin:28px auto 0;position:relative;font-weight:400}
+.heroAi .lede::before{content:"";position:absolute;inset:-26% -7%;z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(58% 74% at 50% 50%,
+    rgba(255,255,255,.97), rgba(255,255,255,.88) 56%, rgba(255,255,255,0) 86%)}
+
+.heroAi .motion{position:absolute;right:3%;bottom:22px;z-index:5;
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
+  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
+  backdrop-filter:blur(6px);
+  font-family:inherit;font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
+.heroAi .motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
+.heroAi .motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}

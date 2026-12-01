@@ -1,0 +1,80 @@
+/* The landing hero, 2026.
+
+   Built in the sandbox at /test/hero-landing/, which stays as the place to
+   try changes. Everything is scoped under .hero26: the Webflow stylesheet
+   carries 726 rules of its own on .hero, and the colour tokens it puts on
+   :root (--midnight-blue, --deep-pink, --grey-1, --grey-4) are reused here
+   rather than redefined.
+
+   The headline is Albert Sans at 900. The self-hosted variable font covers
+   100 to 900 on the wght axis, but its @font-face only declared 300 to 700,
+   which clamped anything heavier back to bold; the declaration is now the
+   font's true range. */
+
+.hero26{position:relative;overflow:hidden;min-height:min(94svh,960px);cursor:crosshair;
+  display:flex;flex-direction:column;background:#fff;
+  font-family:"Albert Sans",system-ui,sans-serif;color:var(--midnight-blue);
+  padding:clamp(36px,5vw,68px) max(3%,20px) clamp(52px,6vw,78px)}
+.hero26 *{box-sizing:border-box}
+/* Webflow's stylesheet sets h1 to Roboto Slab, and an explicit rule on the
+   element beats a family inherited from an ancestor, so the headline came out
+   in the system fallback rather than Albert Sans. Named here, not inherited. */
+.hero26 h1,.hero26 h2,.hero26 p,.hero26 a,.hero26 span,.hero26 button{
+  font-family:"Albert Sans",system-ui,sans-serif}
+
+
+/* The field is the page's texture; the stage is the part of that texture that
+   gets up and arranges itself. They never overlap: the field skips the
+   stage's own cells, so no dot is painted twice. */
+.hero26 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero26 #hero26Field{z-index:1}
+.hero26 #hero26Stage{z-index:2}
+
+.hero26 .hero26__text{position:relative;z-index:3;text-align:center;pointer-events:none}
+
+.hero26 .eyebrow{font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.4;
+  margin:0 0 18px;color:var(--midnight-blue)}
+/* The page you are on is pink, the other is the ink: colour carries the state,
+   so there is no rule under either and the line reads as a standfirst rather
+   than as a second navigation. #ff0091 is 3.71:1 on white, so below 18.66px
+   bold it is under the 4.5:1 normal text wants; #e00080 would clear it at
+   4.69:1. */
+.hero26 .eyebrow a{color:var(--midnight-blue);text-decoration:none;pointer-events:auto;
+  padding:4px 2px;transition:color .2s}
+.hero26 .eyebrow a[aria-current="page"]{color:var(--deep-pink)}
+.hero26 .eyebrow a:hover{color:var(--deep-pink)}
+.hero26 .eyebrow a:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px;
+  border-radius:2px}
+
+/* Albert Sans at 900 runs near 0.46em a character, so 54 characters across
+   1200px sits on two lines at about 96px. */
+.hero26 h1{font-size:clamp(32px,7.5vw,100px);line-height:.96;font-weight:900;
+  letter-spacing:-.03em;margin:0 auto;max-width:none;text-wrap:balance;
+  color:var(--midnight-blue);text-transform:none}
+.hero26 h1 .grad-word{white-space:nowrap;animation-duration:1.8s;
+  /* The text block ignores the pointer so it never gets in the canvas's way,
+     so the one thing that wants a hover has to opt back in. */
+  pointer-events:auto}
+.hero26 h1 .grad-word:hover{animation-duration:.5s}
+
+.hero26 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;
+  margin:22px auto 0;font-weight:400}
+
+.hero26 .motion{position:absolute;right:3%;bottom:22px;z-index:5;
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
+  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
+  backdrop-filter:blur(6px);
+  font-family:inherit;font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
+.hero26 .motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
+.hero26 .motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
+
+/* Three slots, side by side. They are empty boxes that exist only to be
+   measured: they take whatever height the words leave and each stage fits
+   itself inside its own at the right ratio, so nothing has to be worked out
+   in advance. */
+.hero26 .trio{position:relative;z-index:3;flex:1;min-height:150px;display:flex;
+  gap:clamp(14px,2.2vw,38px);margin-top:clamp(18px,2.6vw,36px);pointer-events:none}
+.hero26 .trio .slot{position:relative;flex:1;min-width:0;display:flex;
+  align-items:flex-end;justify-content:center}
+/* Three of these on a phone would be three illegible smudges. */
+@media (max-width:760px){ .hero26 .trio .slot:nth-child(n+2){display:none} }
