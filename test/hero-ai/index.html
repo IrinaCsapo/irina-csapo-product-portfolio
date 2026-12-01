@@ -312,8 +312,39 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
 
   // ---------- the meadow ---------------------------------------------------
 
+  // A meadow repeats a colour across a neighbourhood rather than shuffling it
+  // flower by flower. The width is cut into drifts, each drift takes a pair,
+  // and a flower usually wears its own drift's: enough to read as a drift,
+  // with enough strays that it is not a stripe.
+  var PAIRS = [
+    { tip: '#ffd9ef', heart: '#ff0091' },   // pale pink into hot pink
+    { tip: '#ff4dae', heart: '#9c0057' },   // pink into a deep rose
+    { tip: '#ff0091', heart: '#000645' },   // hot pink into ink
+    { tip: '#7b8cff', heart: '#4b6bf5' },   // pale blue into blue
+    { tip: '#4b6bf5', heart: '#000645' },   // blue into ink
+    { tip: '#c9b6ff', heart: '#6b3df2' }    // violet, which bridges the two
+  ];
+
+  function makeDrifts() {
+    var n = Math.max(2, Math.round(W / 420)), out = [], prev = -1;
+    for (var i = 0; i < n; i++) {
+      var k;
+      do { k = (Math.random() * PAIRS.length) | 0; } while (k === prev && PAIRS.length > 1);
+      out.push(k); prev = k;
+    }
+    return out;
+  }
+
+  function pairFor(drifts, x) {
+    var i = Math.floor((x + 30) / (W + 60) * drifts.length);
+    i = Math.max(0, Math.min(drifts.length - 1, i));
+    if (Math.random() < 0.78) return PAIRS[drifts[i]];
+    return PAIRS[(Math.random() * PAIRS.length) | 0];
+  }
+
   function build() {
     stems = [];
+    var drifts = makeDrifts();
     var band = H * 0.46;
     var total = Math.round(W / 10);
     var flowerCount = Math.round(total * 0.2);
@@ -348,15 +379,33 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
           return out;
         })(),
         pod: (!isFlower && Math.random() < 0.18) ? rnd(3.5, 7) : 0,
-        bloom: isFlower ? {
-          r: rnd(26, 58) * (1 - lift * 0.3),
-          petals: (rnd(5, 9)) | 0,
-          colour: BLOOM[(Math.random() * BLOOM.length) | 0],
-          heart: Math.random() < 0.5 ? '#000645' : '#ff0091',
-          spin: rnd(-0.5, 0.5),
-          sprite: null
-        } : null
+        bloom: isFlower ? makeBloom(x, lift, drifts) : null
       };
+    }
+
+    function makeBloom(x, lift, drifts) {
+      var kind = pickKind();
+      var pair = pairFor(drifts, x);
+      var b = {
+        kind: kind,
+        r: rnd(26, 58) * (1 - lift * 0.3),
+        petals: kind === 'poppy' ? ((rnd(4, 5.99)) | 0)
+              : kind === 'daisy' ? ((rnd(9, 13.99)) | 0)
+              : ((rnd(5, 9.99)) | 0),
+        disc: kind === 'poppy' ? rnd(0.15, 0.2)
+            : kind === 'daisy' ? rnd(0.27, 0.34)
+            : rnd(0.24, 0.29),
+        tip: pair.tip,
+        heart: pair.heart,
+        spin: rnd(-Math.PI, Math.PI),
+        // Depth is carried by the screen as well as by size and alpha: the
+        // flowers at the back are screened finer, the ones in front coarser,
+        // which is how halftone reads as distance rather than as decoration.
+        step: 2.3 + (1 - lift) * 1.5,
+        sprite: null
+      };
+      if (kind === 'umbel' || kind === 'spike') b.florets = makeFlorets(kind);
+      return b;
     }
 
     for (var f = 0; f < flowerCount; f++) {
@@ -473,40 +522,151 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:-.3em;top:-.1em}
     mx.globalAlpha = 1;
   }
 
-  // How dense the ink is at a point in the flower's own space, x and y in
-  // units of its radius. This is what the halftone screen samples.
-  function bloomShade(dx, dy, b) {
+  // ---------- the species --------------------------------------------------
+  // One flower shape made every bloom a different size of the same daisy, so
+  // there are four now. Each function says how dense the ink is at a point in
+  // the flower's own space (x and y in units of its radius) and how far
+  // through the petal-to-heart colour that point sits. Returning null means
+  // no ink at all.
+
+  var KINDS = [['rosette', 0.30], ['daisy', 0.22], ['poppy', 0.20],
+               ['umbel', 0.15], ['spike', 0.13]];
+  function pickKind() {
+    var r = Math.random(), acc = 0;
+    for (var i = 0; i < KINDS.length; i++) { acc += KINDS[i][1]; if (r < acc) return KINDS[i][0]; }
+    return 'rosette';
+  }
+
+  // The three petalled species share one piece of geometry and differ only in
+  // how wide the petals are and how far they reach. The ink fades out toward
+  // the petal edge rather than stopping at it, so the halftone dots shrink to
+  // nothing and the tips come out round: cutting the shape off at the edge
+  // instead is what makes a flower read as a spiky asterisk.
+  function petalShade(dx, dy, b, base, span, sharp, bias) {
     var r = Math.hypot(dx, dy);
-    if (r > 1) return 0;
+    if (r > 1) return null;
     var th = Math.atan2(dy, dx) - b.spin;
-    var k = Math.abs(Math.cos(b.petals * th / 2));      // 1 on a petal's spine
-    var R = 0.42 + 0.58 * Math.pow(k, 0.6);
-    if (r > R) return 0;
-    var radial = r / R;
-    var v = 0.30 + 0.48 * Math.pow(k, 0.9) + 0.48 * (1 - radial);
-    if (r < 0.27) v = 1;                                // the dark heart
-    return Math.min(1, v);
+    var k = Math.abs(Math.cos(b.petals * th / 2));     // 1 on a petal's spine
+    var R = base + span * Math.pow(k, sharp);
+    if (r > R) return null;
+    if (r < b.disc) return { v: 1, tone: 1 };
+    var u = r / R;                                      // 0 at the heart, 1 at a tip
+    return { v: Math.min(1, 0.30 + bias * Math.pow(k, 0.9) + 0.48 * (1 - u)),
+             tone: Math.pow(1 - u, 0.9) };
+  }
+
+  // Soft and round, five to nine petals: the flower the meadow started with.
+  function shadeRosette(dx, dy, b) { return petalShade(dx, dy, b, 0.42, 0.58, 0.60, 0.48); }
+  // Narrower rays round a wide disc.
+  function shadeDaisy(dx, dy, b)   { return petalShade(dx, dy, b, 0.34, 0.66, 1.50, 0.40); }
+  // Four or five broad petals that overlap, with a dark throat.
+  function shadePoppy(dx, dy, b)   { return petalShade(dx, dy, b, 0.50, 0.50, 0.60, 0.36); }
+
+  // The two species that are not a rosette at all: a flat-topped umbel, like
+  // cow parsley, and a spire, like veronica. Both are a handful of small
+  // florets rather than a shape, which is what keeps them from reading as a
+  // fan or a cone: each floret has to stay its own little cluster of dots, so
+  // they are spaced wider than they are across.
+  function makeFlorets(kind) {
+    var out = [], i;
+    if (kind === 'spike') {
+      var n = (rnd(7, 11)) | 0;
+      for (i = 0; i < n; i++) {
+        var u = n > 1 ? i / (n - 1) : 0;              // 0 at the top, 1 at the base
+        var w = 0.12 + 0.34 * Math.pow(u, 0.8);
+        out.push({ x: (i % 2 ? 1 : -1) * w * 0.72 + rnd(-0.04, 0.04),
+                   y: -0.92 + 1.2 * u + rnd(-0.03, 0.03),
+                   r: 0.11 + 0.17 * u });             // opening from the bottom up
+      }
+      return out;
+    }
+    var m = (rnd(7, 10)) | 0;
+    for (i = 0; i < m; i++) {
+      var t = -1 + 2 * (i + rnd(0.25, 0.75)) / m;
+      out.push({ x: t * 0.84, y: -0.72 + 0.46 * t * t + rnd(-0.07, 0.07),
+                 r: rnd(0.14, 0.2) });
+    }
+    return out;
+  }
+
+  // dist from a point to a segment, for the stalks
+  function segDist(px, py, ax, ay, bx2, by2) {
+    var vx = bx2 - ax, vy = by2 - ay, L2 = vx * vx + vy * vy;
+    var t = L2 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2)) : 0;
+    return Math.hypot(px - (ax + vx * t), py - (ay + vy * t));
+  }
+
+  function shadeCluster(dx, dy, b, axis) {
+    var best = 0, tone = 0;
+    for (var i = 0; i < b.florets.length; i++) {
+      var f = b.florets[i];
+      var d = Math.hypot(dx - f.x, dy - f.y);
+      if (d < f.r) {
+        var e = 1 - d / f.r;
+        var vv = 0.32 + 0.68 * e;
+        if (vv > best) { best = vv; tone = e * 0.9; }
+      }
+      // each floret on the umbel rides its own stalk up from the stem
+      if (!axis && best < 0.26 && segDist(dx, dy, 0, 0.34, f.x, f.y) < 0.018) {
+        best = 0.26; tone = Math.max(tone, 0.1);
+      }
+    }
+    // the spire has one axis instead
+    if (axis && best < 0.26 && segDist(dx, dy, 0, 0.5, 0, -0.86) < 0.018) {
+      best = 0.26; tone = Math.max(tone, 0.1);
+    }
+    return best > 0.05 ? { v: best, tone: tone } : null;
+  }
+
+  function shadeUmbel(dx, dy, b) { return shadeCluster(dx, dy, b, false); }
+  function shadeSpike(dx, dy, b) { return shadeCluster(dx, dy, b, true); }
+
+  function bloomShade(dx, dy, b) {
+    if (b.kind === 'daisy') return shadeDaisy(dx, dy, b);
+    if (b.kind === 'poppy') return shadePoppy(dx, dy, b);
+    if (b.kind === 'umbel') return shadeUmbel(dx, dy, b);
+    if (b.kind === 'spike') return shadeSpike(dx, dy, b);
+    return shadeRosette(dx, dy, b);
+  }
+
+  // ---------- the halftone screen ------------------------------------------
+
+  // Petal colour running into heart colour, in nine steps so the sprite loop
+  // sets a fill style it already has rather than building a string per dot.
+  function ramp(from, to) {
+    function rgb(h) { var n = parseInt(h.slice(1), 16);
+      return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    var a = rgb(from), b = rgb(to), out = [];
+    for (var i = 0; i <= 8; i++) {
+      var t = i / 8;
+      out.push('rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' +
+                        Math.round(a[1] + (b[1] - a[1]) * t) + ',' +
+                        Math.round(a[2] + (b[2] - a[2]) * t) + ')');
+    }
+    return out;
   }
 
   // Each flower is screened once into its own little canvas and then stamped
   // every frame. Drawing the dots live would be ten thousand arcs a frame.
-  var DOT_STEP = 3.2;                                   // the screen's frequency, in px
+  var DOT_STEP = 3.2;                                   // the default frequency, in px
   function makeSprite(b) {
-    var R = b.r, pad = DOT_STEP, size = Math.ceil((R + pad) * 2);
+    var step = b.step || DOT_STEP;
+    var R = b.r, pad = step, size = Math.ceil((R + pad) * 2);
     var cv = document.createElement('canvas');
     cv.width = cv.height = Math.ceil(size * DPR);
     var g = cv.getContext('2d');
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     var mid = size / 2;
-    for (var y = -R - pad; y <= R + pad; y += DOT_STEP) {
-      for (var x = -R - pad; x <= R + pad; x += DOT_STEP) {
-        var v = bloomShade(x / R, y / R, b);
-        if (v <= 0.04) continue;
+    var ink = b.ramp || (b.ramp = ramp(b.tip, b.heart));
+    for (var y = -R - pad; y <= R + pad; y += step) {
+      for (var x = -R - pad; x <= R + pad; x += step) {
+        var sh = bloomShade(x / R, y / R, b);
+        if (!sh || sh.v <= 0.04) continue;
         // Dot size carries the tone, which is what makes it read as halftone
         // rather than as a flat shape with a texture over it.
-        var rad = DOT_STEP * 0.52 * Math.pow(v, 0.72);
+        var rad = step * 0.52 * Math.pow(Math.min(1, sh.v), 0.72);
         if (rad < 0.25) continue;
-        g.fillStyle = (Math.hypot(x, y) < R * 0.27) ? b.heart : b.colour;
+        g.fillStyle = ink[Math.max(0, Math.min(8, (sh.tone * 8 + 0.5) | 0))];
         g.beginPath();
         g.arc(mid + x, mid + y, rad, 0, Math.PI * 2);
         g.fill();
