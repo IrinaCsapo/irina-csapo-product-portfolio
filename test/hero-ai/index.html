@@ -7,14 +7,12 @@
 <title>Hero test — AI Projects</title>
 
 <!-- A sandbox, not a page of the site. Nothing links here and it is noindexed.
-     The AI Projects page's own type and colour are kept exactly: Albert Sans,
-     white ground, #000645 ink, #ff0091 accent, 70px headline. No new typeface.
-     New here: the nav's treatment, and a meadow that sways along the bottom
-     with butterflies that drift, land, rest and take off. -->
+     The AI Projects page's own type and colour are kept: Albert Sans, white
+     ground, #000645 ink, #ff0091 accent, 70px headline. No new typeface. -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
 
 <style>
 :root{
@@ -45,8 +43,10 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .nav__logo img{height:22px;width:auto;display:block}
 
 .nav__links{display:flex;align-items:center;gap:30px}
+/* Sentence case, not caps. Lowercase reads smaller at the same size, so this
+   sits a little larger than the uppercase version did. */
 .nav__links a{
-  font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  font-size:16px;font-weight:600;letter-spacing:.005em;
   color:var(--midnight-blue);text-decoration:none;white-space:nowrap;
   padding:6px 0;transition:color .2s}
 .nav__links a:hover{color:var(--deep-pink)}
@@ -57,11 +57,11 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 .nav__cta{
   display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;
-  min-height:44px;padding:11px 20px;border:1.5px solid var(--midnight-blue);border-radius:999px;
-  font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  min-height:44px;padding:11px 22px;border:1.5px solid var(--midnight-blue);border-radius:999px;
+  font-size:15px;font-weight:600;letter-spacing:.005em;
   color:var(--midnight-blue);text-decoration:none;background:transparent;
   transition:background .2s,color .2s}
-.nav__cta svg{width:15px;height:15px;flex:0 0 auto}
+.nav__cta svg{width:16px;height:16px;flex:0 0 auto}
 .nav__cta:hover{background:var(--midnight-blue);color:#fff}
 .nav__cta:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
@@ -70,11 +70,11 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .nav__burger svg{width:24px;height:24px}
 .nav__burger:focus-visible{outline:2px solid var(--deep-pink);outline-offset:2px}
 
-@media (max-width:920px){
+@media (max-width:960px){
   .nav__links{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;
     gap:0;background:#fff;border-bottom:1px solid var(--grey-4);padding:0;z-index:2}
   .nav__links[hidden]{display:none}
-  .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:15px}
+  .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px}
   .nav__links a:last-child{border-bottom:0}
   .nav__cta{display:none}
   .nav__burger{display:inline-flex}
@@ -82,13 +82,27 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 /* ---------- the hero ---------------------------------------------------- */
 
-.hero{position:relative;overflow:hidden;min-height:min(86svh,860px);
-  display:flex;flex-direction:column}
-#meadow{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero{position:relative;overflow:hidden;min-height:min(88svh,880px);
+  display:flex;flex-direction:column;cursor:crosshair}
+/* Back to front: the colour wash, the grey character field, then the meadow
+   and the butterflies. */
+.wash{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.wash i{position:absolute;display:block;border-radius:50%;filter:blur(90px)}
+.wash .w1{width:46vw;height:46vw;background:#fff3b0;left:-8vw;top:-14vw;opacity:.75}
+.wash .w2{width:52vw;height:52vw;background:#e4ddff;left:24vw;top:-10vw;opacity:.8}
+.wash .w3{width:50vw;height:50vw;background:#ffc7e8;right:-10vw;top:-12vw;opacity:.85}
+.wash .w4{width:38vw;height:38vw;background:#ff8ccd;right:-12vw;top:18vw;opacity:.55}
+.wash .w5{width:40vw;height:40vw;background:#d9e2ff;left:8vw;top:12vw;opacity:.5}
+/* It fades out before the meadow, so the stems keep a clean white footing. */
+.wash::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;
+  background:linear-gradient(180deg,rgba(255,255,255,0),#fff 76%)}
 
-.hero__text{position:relative;z-index:1;text-align:center;
+#ascii,#meadow{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ascii{z-index:1}
+#meadow{z-index:2}
+
+.hero__text{position:relative;z-index:3;text-align:center;
   padding:clamp(44px,7vw,92px) 3% 0;pointer-events:none}
-.hero__text a,.hero__text button{pointer-events:auto}
 .eyebrow{font-size:22px;font-weight:700;margin:0 0 18px}
 .eyebrow span{color:var(--deep-pink)}
 h1{font-size:clamp(38px,6.6vw,70px);line-height:1.12;font-weight:700;letter-spacing:-.01em;
@@ -97,13 +111,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{font-size:20px;line-height:1.55;color:var(--grey-1);max-width:60ch;margin:22px auto 0}
 
-/* The motion runs well past five seconds, so it has to be stoppable. */
-.motion{position:absolute;right:3%;bottom:22px;z-index:2;
-  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;
-  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.82);
+.motion{position:absolute;right:3%;bottom:22px;z-index:4;
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
+  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
   backdrop-filter:blur(6px);
-  font-family:var(--f);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--grey-1);cursor:pointer}
+  font-family:var(--f);font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
 .motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
 .motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
@@ -143,7 +155,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   </div>
 </header>
 
-<section class="hero">
+<section class="hero" id="hero">
+  <div class="wash" aria-hidden="true">
+    <i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><i class="w5"></i>
+  </div>
+  <canvas id="ascii" aria-hidden="true"></canvas>
   <canvas id="meadow" aria-hidden="true"></canvas>
 
   <div class="hero__text">
@@ -160,7 +176,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
 </section>
 
 <p class="note">Sandbox at <code>/test/hero-ai/</code>. Nothing links here and it is noindexed.
-  Albert Sans, #000645 and #ff0091 throughout, as on the live page.</p>
+  Hover a flower, click anywhere for a ripple.</p>
 
 <script>
 (function () {
@@ -169,7 +185,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   // ---------- nav ---------------------------------------------------------
   var burger = document.getElementById('burger');
   var links  = document.getElementById('navLinks');
-  var navMq = window.matchMedia('(max-width: 920px)');
+  var navMq = window.matchMedia('(max-width: 960px)');
   function setOpen(open) {
     links.hidden = !open;
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -189,218 +205,293 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   navMq.addEventListener('change', syncNav);
   syncNav();
 
-  // ---------- the meadow ---------------------------------------------------
+  // ---------- setup --------------------------------------------------------
 
-  var cv = document.getElementById('meadow');
-  var ctx = cv.getContext('2d');
-  var hero = document.querySelector('.hero');
+  var hero = document.getElementById('hero');
+  var af = document.getElementById('ascii').getContext('2d');
+  var mc = document.getElementById('meadow');
+  var mx = mc.getContext('2d');
   var W = 0, H = 0, DPR = 1;
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var running = !reduced.matches;
 
-  // Her palette, nothing else. The stems are the quiet end of it so the
-  // headline keeps the contrast it needs.
   var STEM  = ['#dfe5fb', '#d2dbf7', '#e9ddf2', '#c9d4f5'];
   var BLOOM = ['#ff0091', '#ff4dae', '#4b6bf5', '#7b8cff', '#ffd9ef'];
 
-  var stems = [], flyers = [], wind = 0;
+  var stems = [], flyers = [], ripples = [], wind = 0;
+  var mouse = { x: -9999, y: -9999, on: false };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
+  // ---------- the grey character field ------------------------------------
+  // Static: it is a texture, so it is painted once and then left alone. The
+  // ripples are drawn over it on the live canvas instead, which keeps a grid
+  // of ten thousand cells off the per-frame budget.
+
+  var CELL_W = 8.4, CELL_H = 14, COLS = 0, ROWS = 0;
+  var RAMP = ".,:;ox*O0@";
+
+  function FONT(weight) { return weight + ' ' + CELL_H + 'px "JetBrains Mono", ui-monospace, monospace'; }
+
+  function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function noise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return (hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u) * (1 - v) +
+           (hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u) * v;
+  }
+
+  function paintField() {
+    var m = document.createElement('canvas').getContext('2d');
+    m.font = FONT(500);
+    CELL_W = m.measureText('M').width || 8.4;
+    COLS = Math.ceil(W / CELL_W) + 1;
+    ROWS = Math.ceil(H / CELL_H) + 1;
+
+    af.setTransform(DPR, 0, 0, DPR, 0, 0);
+    af.clearRect(0, 0, W, H);
+    af.font = FONT(500);
+    af.textBaseline = 'top';
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var n = noise(c * 0.045, r * 0.07);
+        var d = Math.max(0, (n - 0.3) / 0.7);
+        var ch = RAMP[Math.min(RAMP.length - 1, Math.floor(d * RAMP.length))];
+        // Light grey, but it has to survive sitting on top of the colour wash,
+        // so it is a good deal stronger than it first was.
+        af.fillStyle = 'rgba(0,6,69,' + (0.055 + d * 0.13).toFixed(3) + ')';
+        af.fillText(ch, c * CELL_W, r * CELL_H);
+      }
+    }
+  }
+
+  function drawRipples(now) {
+    if (!ripples.length) return;
+    mx.font = FONT(700);
+    mx.textBaseline = 'top';
+    var ASPECT = CELL_H / CELL_W;
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var p = ripples[i];
+      var age = (now - p.t0) / 2100;
+      if (age >= 1) { ripples.splice(i, 1); continue; }
+      var radius = age * Math.max(COLS, ROWS) * 0.95;
+      var fade = 1 - age, band = 3.4;
+      var r0 = Math.max(0, Math.floor(p.r - radius - band));
+      var r1 = Math.min(ROWS - 1, Math.ceil(p.r + radius + band));
+      for (var r = r0; r <= r1; r++) {
+        var dyc = (r - p.r) * ASPECT;
+        var inner = radius * radius - dyc * dyc;
+        if (inner < 0) continue;
+        var half = Math.sqrt(inner);
+        for (var side = 0; side < 2; side++) {
+          var centre = side ? p.c + half : p.c - half;
+          var cs = Math.max(0, Math.floor(centre - band));
+          var ce = Math.min(COLS - 1, Math.ceil(centre + band));
+          for (var c = cs; c <= ce; c++) {
+            var dxc = c - p.c;
+            var off = Math.abs(Math.sqrt(dxc * dxc + dyc * dyc) - radius);
+            if (off > band) continue;
+            var s = (1 - off / band) * fade;
+            if (s <= 0.05) continue;
+            var ch = RAMP[Math.min(RAMP.length - 1, 2 + Math.floor(s * (RAMP.length - 3)))];
+            mx.fillStyle = 'rgba(255,0,145,' + (s * 0.5).toFixed(3) + ')';
+            mx.fillText(ch, c * CELL_W, r * CELL_H);
+          }
+        }
+      }
+    }
+  }
+
+  // ---------- the meadow ---------------------------------------------------
+
   function build() {
     stems = [];
-    // The meadow is a band along the bottom, not the whole hero, so the
-    // headline keeps clear air above it.
-    var band = H * 0.44;          // low enough that the lede keeps clear air
-    // Dense: thin stems are cheap to draw and sparse ones read as weeds.
-    var count = Math.round(W / 8);
+    var band = H * 0.46;
+    var count = Math.round(W / 9);
     for (var i = 0; i < count; i++) {
-      var isFlower = Math.random() < 0.24;
-      var h = isFlower ? rnd(0.26, 0.86) * band : rnd(0.16, 1) * band;
-      var lift = h / band;         // 0 at the ground, 1 at the top of the band
+      var isFlower = Math.random() < 0.26;
+      var h = isFlower ? rnd(0.26, 0.88) * band : rnd(0.16, 1) * band;
+      var lift = h / band;
       stems.push({
         x: rnd(-30, W + 30),
         h: h,
-        // Taller things read as further away: thinner, paler, and they carry
-        // smaller heads, which keeps the top edge of the meadow soft.
-        w: (isFlower ? rnd(1.6, 2.8) : rnd(0.9, 1.9)) * (1 - lift * 0.35),
+        w: (isFlower ? rnd(1.6, 2.8) : rnd(0.9, 1.9)) * (1 - lift * 0.3),
         phase: Math.random() * Math.PI * 2,
         rate: rnd(0.25, 0.55),
         amp: rnd(6, 16) * lift,
         colour: STEM[(Math.random() * STEM.length) | 0],
-        fade: 0.45 + (1 - lift) * 0.55,
+        fade: 0.5 + (1 - lift) * 0.5,
+        nudge: 0, nudgeV: 0,
         bloom: isFlower ? {
-          r: rnd(9, 26) * (1 - lift * 0.45),
+          r: rnd(17, 42) * (1 - lift * 0.3),
           petals: (rnd(5, 9)) | 0,
           colour: BLOOM[(Math.random() * BLOOM.length) | 0],
-          heart: Math.random() < 0.5 ? '#000645' : '#ff0091'
+          heart: Math.random() < 0.5 ? '#000645' : '#ff0091',
+          spin: rnd(-0.5, 0.5)
         } : null
       });
     }
-    stems.sort(function (a, b) { return a.h - b.h; });   // short ones in front
+    stems.sort(function (a, b) { return b.h - a.h; });   // tall behind, short in front
 
     flyers = [];
-    var n = W < 560 ? 2 : (W < 1000 ? 3 : 5);
+    var n = W < 560 ? 3 : (W < 1000 ? 5 : 7);
     for (var j = 0; j < n; j++) {
       flyers.push({
-        x: rnd(0, W), y: rnd(H * 0.56, H * 0.84),
-        vx: rnd(-0.5, 0.5) || 0.3, vy: rnd(-0.18, 0.18),
-        size: rnd(9, 15),
+        x: rnd(0, W), y: rnd(H * 0.1, H * 0.85),
+        vx: rnd(-0.5, 0.5) || 0.3, vy: rnd(-0.2, 0.2),
+        size: rnd(17, 27),
         flap: Math.random() * Math.PI * 2,
-        flapRate: rnd(0.22, 0.34),
+        flapRate: rnd(0.2, 0.3),
         colour: Math.random() < 0.55 ? '#ff0091' : '#4b6bf5',
-        state: 'drift',
-        wait: rnd(2, 7),
-        target: null,
-        rest: 0,
-        chase: 0
+        state: 'drift', wait: rnd(2, 9), target: null, rest: 0, chase: 0
       });
     }
   }
 
-  // The tip of a stem, which is where a butterfly has to land and then stay
-  // while the stem keeps moving under it.
+  // Where a stem's tip is, with the wind and with any push from the pointer.
   function tipOf(s, t) {
-    var sway = Math.sin(t * s.rate + s.phase) * s.amp * (0.6 + wind * 0.8);
+    var sway = Math.sin(t * s.rate + s.phase) * s.amp * (0.6 + wind * 0.8) + s.nudge;
     return { x: s.x + sway, y: H - s.h, sway: sway };
   }
 
   function drawStem(s, t) {
     var tip = tipOf(s, t);
-    ctx.beginPath();
-    ctx.moveTo(s.x, H + 2);
-    ctx.quadraticCurveTo(s.x + tip.sway * 0.35, H - s.h * 0.55, tip.x, tip.y);
-    ctx.globalAlpha = s.fade;
-    ctx.strokeStyle = s.colour;
-    ctx.lineWidth = s.w;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // A couple of leaves, so a stem is not just a line.
+    mx.globalAlpha = s.fade;
+    mx.beginPath();
+    mx.moveTo(s.x, H + 2);
+    mx.quadraticCurveTo(s.x + tip.sway * 0.35, H - s.h * 0.55, tip.x, tip.y);
+    mx.strokeStyle = s.colour;
+    mx.lineWidth = s.w;
+    mx.lineCap = 'round';
+    mx.stroke();
     if (s.h > H * 0.3) {
       var ly = H - s.h * 0.45, lx = s.x + tip.sway * 0.22;
-      ctx.beginPath();
-      ctx.ellipse(lx - 7, ly, 8, 2.6, -0.5, 0, Math.PI * 2);
-      ctx.fillStyle = s.colour; ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(lx + 7, ly + 16, 8, 2.6, 0.5, 0, Math.PI * 2);
-      ctx.fill();
+      mx.beginPath(); mx.ellipse(lx - 7, ly, 8, 2.6, -0.5, 0, Math.PI * 2);
+      mx.fillStyle = s.colour; mx.fill();
+      mx.beginPath(); mx.ellipse(lx + 7, ly + 16, 8, 2.6, 0.5, 0, Math.PI * 2); mx.fill();
     }
-
-    if (s.bloom) drawBloom(tip.x, tip.y, s.bloom, tip.sway, s.fade);
+    mx.globalAlpha = 1;
   }
 
-  function drawBloom(x, y, b, sway, fade) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(sway * 0.012);
+  function drawBloom(s, t) {
+    var tip = tipOf(s, t), b = s.bloom;
+    mx.save();
+    mx.translate(tip.x, tip.y);
+    mx.rotate(tip.sway * 0.012 + s.nudge * 0.006);
     for (var i = 0; i < b.petals; i++) {
-      var a = (i / b.petals) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.ellipse(Math.cos(a) * b.r * 0.62, Math.sin(a) * b.r * 0.62,
-                  b.r * 0.58, b.r * 0.34, a, 0, Math.PI * 2);
-      ctx.fillStyle = b.colour;
-      ctx.globalAlpha = 0.92 * fade;
-      ctx.fill();
+      var a = (i / b.petals) * Math.PI * 2 + b.spin;
+      mx.beginPath();
+      mx.ellipse(Math.cos(a) * b.r * 0.6, Math.sin(a) * b.r * 0.6,
+                 b.r * 0.56, b.r * 0.32, a, 0, Math.PI * 2);
+      mx.fillStyle = b.colour;
+      mx.globalAlpha = 0.93 * s.fade;
+      mx.fill();
     }
-    ctx.globalAlpha = fade;
-    ctx.beginPath();
-    ctx.arc(0, 0, b.r * 0.3, 0, Math.PI * 2);
-    ctx.fillStyle = b.heart;
-    ctx.fill();
-    ctx.restore();
+    mx.globalAlpha = s.fade;
+    mx.beginPath(); mx.arc(0, 0, b.r * 0.27, 0, Math.PI * 2);
+    mx.fillStyle = b.heart; mx.fill();
+    mx.globalAlpha = 1;
+    mx.restore();
   }
 
   function drawFlyer(f) {
-    // Resting folds the wings almost shut; flying opens them.
     var open = f.state === 'rest'
-      ? 0.18 + 0.06 * Math.sin(f.flap * 0.5)
+      ? 0.2 + 0.06 * Math.sin(f.flap * 0.5)
       : 0.35 + 0.65 * Math.abs(Math.cos(f.flap));
     var s = f.size, ang = Math.atan2(f.vy, f.vx) * 0.25;
-
-    ctx.save();
-    ctx.translate(f.x, f.y);
-    ctx.rotate(ang);
+    mx.save();
+    mx.translate(f.x, f.y);
+    mx.rotate(ang);
     for (var side = -1; side <= 1; side += 2) {
-      ctx.save();
-      ctx.scale(side * open, 1);
-      ctx.beginPath();                                    // upper wing
-      ctx.ellipse(s * 0.52, -s * 0.30, s * 0.56, s * 0.44, -0.28, 0, Math.PI * 2);
-      ctx.fillStyle = f.colour; ctx.globalAlpha = 0.9; ctx.fill();
-      ctx.beginPath();                                    // lower wing
-      ctx.ellipse(s * 0.40, s * 0.34, s * 0.38, s * 0.30, 0.3, 0, Math.PI * 2);
-      ctx.globalAlpha = 0.72; ctx.fill();
-      ctx.restore();
+      mx.save();
+      mx.scale(side * open, 1);
+      mx.beginPath();
+      mx.ellipse(s * 0.52, -s * 0.30, s * 0.56, s * 0.44, -0.28, 0, Math.PI * 2);
+      mx.fillStyle = f.colour; mx.globalAlpha = 0.9; mx.fill();
+      mx.beginPath();
+      mx.ellipse(s * 0.40, s * 0.34, s * 0.38, s * 0.30, 0.3, 0, Math.PI * 2);
+      mx.globalAlpha = 0.72; mx.fill();
+      mx.restore();
     }
-    ctx.globalAlpha = 1;
-    ctx.beginPath();                                      // body
-    ctx.ellipse(0, 0, s * 0.09, s * 0.42, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#000645'; ctx.fill();
-    ctx.strokeStyle = '#000645'; ctx.lineWidth = Math.max(0.7, s * 0.05);
-    ctx.beginPath();                                      // antennae
-    ctx.moveTo(-s * 0.04, -s * 0.38); ctx.quadraticCurveTo(-s * 0.3, -s * 0.66, -s * 0.34, -s * 0.52);
-    ctx.moveTo( s * 0.04, -s * 0.38); ctx.quadraticCurveTo( s * 0.3, -s * 0.66,  s * 0.34, -s * 0.52);
-    ctx.stroke();
-    ctx.restore();
+    mx.globalAlpha = 1;
+    mx.beginPath(); mx.ellipse(0, 0, s * 0.085, s * 0.42, 0, 0, Math.PI * 2);
+    mx.fillStyle = '#000645'; mx.fill();
+    mx.strokeStyle = '#000645'; mx.lineWidth = Math.max(0.8, s * 0.045);
+    mx.beginPath();
+    mx.moveTo(-s * 0.04, -s * 0.38); mx.quadraticCurveTo(-s * 0.3, -s * 0.66, -s * 0.34, -s * 0.52);
+    mx.moveTo( s * 0.04, -s * 0.38); mx.quadraticCurveTo( s * 0.3, -s * 0.66,  s * 0.34, -s * 0.52);
+    mx.stroke();
+    mx.restore();
   }
 
   function pickTarget() {
-    var withBloom = stems.filter(function (s) { return s.bloom; });
-    if (!withBloom.length) return null;
-    return withBloom[(Math.random() * withBloom.length) | 0];
+    var f = stems.filter(function (s) { return s.bloom; });
+    return f.length ? f[(Math.random() * f.length) | 0] : null;
   }
 
   function stepFlyer(f, dt, t) {
     f.flap += f.flapRate * (f.state === 'rest' ? 0.25 : 1);
-
     if (f.state === 'drift') {
       f.wait -= dt;
-      f.vx += (Math.random() - 0.5) * 0.04;
-      f.vy += (Math.random() - 0.5) * 0.03 - (f.y > H * 0.88 ? 0.06 : 0) + (f.y < H * 0.52 ? 0.06 : 0);
-      f.vx = Math.max(-0.95, Math.min(0.95, f.vx));
-      f.vy = Math.max(-0.5, Math.min(0.5, f.vy));
+      f.vx += (Math.random() - 0.5) * 0.045;
+      // Kept inside the hero, but the whole of it, not just the meadow.
+      f.vy += (Math.random() - 0.5) * 0.035 - (f.y > H * 0.9 ? 0.05 : 0) + (f.y < H * 0.08 ? 0.05 : 0);
+      f.vx = Math.max(-1.05, Math.min(1.05, f.vx));
+      f.vy = Math.max(-0.6, Math.min(0.6, f.vy));
       f.x += f.vx; f.y += f.vy;
-      if (f.x < -40) f.x = W + 40; else if (f.x > W + 40) f.x = -40;
+      if (f.x < -50) f.x = W + 50; else if (f.x > W + 50) f.x = -50;
       if (f.wait <= 0) {
         var s = pickTarget();
-        if (s) { f.target = s; f.state = 'approach'; }
-        else f.wait = 4;
+        if (s) { f.target = s; f.state = 'approach'; f.chase = 0; } else f.wait = 4;
       }
     } else if (f.state === 'approach') {
       var tip = tipOf(f.target, t);
-      var gx = tip.x, gy = tip.y - f.size * 0.5;
-      var dx = gx - f.x, dy = gy - f.y;
-      var d = Math.hypot(dx, dy) || 1;
+      var gx = tip.x, gy = tip.y - f.size * 0.42;
+      var dx = gx - f.x, dy = gy - f.y, d = Math.hypot(dx, dy) || 1;
       f.chase += dt;
-      if (d < 4) {
-        f.state = 'rest'; f.rest = rnd(2.5, 6); f.chase = 0;
-      } else if (f.chase > 9) {
-        f.state = 'drift'; f.wait = rnd(3, 8); f.target = null; f.chase = 0;
-      } else {
-        // Speed falls away with the distance left. Steering with a fixed
-        // push and damping settled at about 3.9px a frame against a 3px
-        // capture radius, so they orbited the flower and never landed.
-        var sp = Math.min(3.0, 0.18 * d + 0.4);
-        f.vx = (dx / d) * sp;
-        f.vy = (dy / d) * sp;
+      if (d < 5) { f.state = 'rest'; f.rest = rnd(2.5, 6); f.chase = 0; }
+      else if (f.chase > 9) { f.state = 'drift'; f.wait = rnd(3, 8); f.target = null; }
+      else {
+        // Speed falls away with the distance left, or it orbits and never lands.
+        var sp = Math.min(3.2, 0.18 * d + 0.4);
+        f.vx = (dx / d) * sp; f.vy = (dy / d) * sp;
         f.x += f.vx; f.y += f.vy;
       }
     } else if (f.state === 'rest') {
       var tp = tipOf(f.target, t);
-      f.x = tp.x; f.y = tp.y - f.size * 0.5;   // ride the stem as it sways
+      f.x = tp.x; f.y = tp.y - f.size * 0.42;
       f.vx = 0; f.vy = 0;
       f.rest -= dt;
       if (f.rest <= 0) {
-        f.state = 'drift';
-        f.wait = rnd(4, 10);
-        f.vx = rnd(-0.6, 0.6) || 0.4;
-        f.vy = -rnd(0.2, 0.5);                  // lifts off
+        f.state = 'drift'; f.wait = rnd(4, 11);
+        f.vx = rnd(-0.6, 0.6) || 0.4; f.vy = -rnd(0.25, 0.6);
         f.target = null;
       }
     }
   }
+
+  // The pointer pushes nearby flowers and they spring back: a soft sway
+  // rather than a snap.
+  function applyHover(dt) {
+    for (var i = 0; i < stems.length; i++) {
+      var s = stems[i];
+      var push = 0;
+      if (mouse.on && s.bloom) {
+        var dx = (s.x + s.nudge) - mouse.x;
+        var dy = (H - s.h) - mouse.y;
+        var reach = s.bloom.r * 3.2 + 40;
+        var d = Math.hypot(dx, dy);
+        if (d < reach) push = (dx / (d || 1)) * (1 - d / reach) * 26;
+      }
+      // critically damped-ish spring toward the push
+      s.nudgeV += (push - s.nudge) * 14 * dt;
+      s.nudgeV *= Math.pow(0.0016, dt);
+      s.nudge += s.nudgeV * dt;
+    }
+  }
+
+  // ---------- loop ---------------------------------------------------------
 
   var last = 0, t = 0;
   function frame(now) {
@@ -411,22 +502,46 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
       t += dt;
       wind = 0.5 + 0.5 * Math.sin(t * 0.21) * Math.sin(t * 0.07 + 1.3);
     }
+    applyHover(dt);
 
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    mx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    mx.clearRect(0, 0, W, H);
 
-    for (var i = 0; i < stems.length; i++) drawStem(stems[i], t);
-    for (var j = 0; j < flyers.length; j++) {
-      if (running) stepFlyer(flyers[j], dt, t);
-      drawFlyer(flyers[j]);
+    drawRipples(now);
+    // Every stem first, then every bloom, so no line can cross a flower.
+    var i;
+    for (i = 0; i < stems.length; i++) drawStem(stems[i], t);
+    for (i = 0; i < stems.length; i++) if (stems[i].bloom) drawBloom(stems[i], t);
+    for (i = 0; i < flyers.length; i++) {
+      if (running) stepFlyer(flyers[i], dt, t);
+      drawFlyer(flyers[i]);
     }
   }
+
+  // ---------- input, size, pause -------------------------------------------
+
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true;
+  });
+  hero.addEventListener('pointerleave', function () { mouse.on = false; });
+
+  hero.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('a, button')) return;
+    var r = hero.getBoundingClientRect();
+    ripples.push({ c: (e.clientX - r.left) / CELL_W, r: (e.clientY - r.top) / CELL_H,
+                   t0: performance.now() });
+    if (ripples.length > 6) ripples.shift();
+  });
 
   function resize() {
     W = hero.clientWidth; H = hero.clientHeight;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
-    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    [document.getElementById('ascii'), mc].forEach(function (cv) {
+      cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    });
+    paintField();
     build();
   }
 
@@ -445,12 +560,9 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--deep-pink),var(--
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
 
-  // A handle for poking at it from the console while this is a sandbox.
   window.meadow = {
-    get stems() { return stems; },
-    get flyers() { return flyers; },
-    get wind() { return wind; },
-    rebuild: resize
+    get stems() { return stems; }, get flyers() { return flyers; },
+    get ripples() { return ripples; }, get mouse() { return mouse; }, rebuild: resize
   };
 
   resize();
