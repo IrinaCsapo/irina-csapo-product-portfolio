@@ -524,7 +524,7 @@ h1 .grad-word:hover{animation-duration:.5s}
       }
       if (!best) { st.dropped++; continue; }
       best.on = true; best.tx = t[0]; best.ty = t[1]; best.accent = t[2];
-      best.delay = 0.45 * ((t[0] - st.x) / Math.max(1, st.w)) + rnd(0, 0.1);
+      best.delay = 0.14 * ((t[0] - st.x) / Math.max(1, st.w)) + rnd(0, 0.04);
     }
   }
 
@@ -551,7 +551,12 @@ h1 .grad-word:hover{animation-duration:.5s}
 
   // ---------- the cycle ----------------------------------------------------
 
-  var SEQ = [['gather', 2.1], ['hold', 5.2], ['release', 1.4]];
+  // The cycle is the same length as before, but almost all of it is now hold.
+  // What read as a gap in the row was the slot sitting under half-built: the
+  // old gather ran 2.1s, the old exit 1.4s, and the stagger alone spread the
+  // dots over half a second at each end. Forming and clearing are both quick
+  // now and the panel is only briefly short of itself.
+  var SEQ = [['gather', 0.85], ['hold', 7.3], ['release', 0.55]];
   var CYCLE = 8.7;
 
   // Each panel starts a third of a cycle behind the last, so they change one
@@ -678,8 +683,8 @@ h1 .grad-word:hover{animation-duration:.5s}
         if (!p.on) want = 0;
         else if (st.phase === 'gather') want = st.clock > p.delay ? 1 : 0;
         else if (st.phase === 'hold') want = 1;
-        else want = st.clock > (0.5 - p.delay) ? 0 : 1;
-        var k = Math.min(1, dt * (st.phase === 'release' ? 3.4 : 5.2));
+        else want = st.clock > (0.14 - p.delay * 0.5) ? 0 : 1;
+        var k = Math.min(1, dt * (st.phase === 'release' ? 5 : 6.5));
         p.t += (want - p.t) * k;
       }
 
