@@ -23,17 +23,33 @@
                         it has been knocked out of place
        ripple           620 px/s, 32px band, 1.45s life, 900*dt of shove
 
-     The ink map was built rather than guessed. Measured on the source photo,
-     the studio background runs 242 to 255, her forehead is 230 and her hair
-     only 193 to 217, so a straight luminance ramp gave a washed-out face
-     that barely separated from the page. The build applies gentle CLAHE and
-     then a curve with its white point at 238 and black at 60, which puts the
-     background at zero ink, the forehead at 0.05, hair at 0.21, lips at
-     0.35 and the irises at 0.78. A first attempt at clip 2.6 with a heavy
-     unsharp blew her eyes out to blank white; 2.0 with a 0.22 unsharp keeps
-     the irises.
+     The ink map was built rather than guessed, and rebuilt for the second
+     photograph, which is not lit like the first. Measured: the background
+     runs 248 to 253 rather than a clean white, her palest hair reaches 250
+     and touches it, the forehead is 227, the darker hair 192, and the top
+     is a true black at 47. The build applies gentle CLAHE and then a curve
+     with its white point at 244, under the darkest background so the sweep
+     carries no ink at all, and its black at 40. That leaves the background
+     at zero, the forehead at 0.08, hair at 0.06 to 0.26, lips at 0.36 and
+     the top at 0.97. Clip 2.6 with a heavy unsharp blew her eyes out to
+     blank white on the first photograph; 2.0 with a 0.22 unsharp keeps the
+     irises on both.
 
-     The panel bottom right is for tuning and would not ship. -->
+     The square crop is the full width at y 77 to 1163, which puts the face
+     centre 45% down: where a round portrait wants it. The circle is cut at
+     build time by each cell's home position, not with a CSS border-radius,
+     because a CSS clip would swallow every cell the moment the pointer
+     knocked it past the rim, and the scattering is the whole point.
+
+     The motion block has three dials. Static is the share of cells holding
+     a wrong character at any moment, each on its own clock so they do not
+     all flinch together; travel turns the colour round its gradient, which
+     is written as a palindrome so there is no seam where it wraps; and the
+     rolling band is a mistuned set, six seconds to cross her, loud static
+     and a sideways tear inside it. All three are off under
+     prefers-reduced-motion, along with everything else.
+
+     The panel bottom left is for tuning and would not ship. -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,7 +93,7 @@ a{color:inherit}
 /* The canvas sits in a square box so the layout never moves when the cell
    size changes. The box is the thing that is sized; the canvas fills it. */
 .portrait{position:relative;width:100%;aspect-ratio:1/1;touch-action:pan-y;cursor:crosshair}
-.portrait.tall{aspect-ratio:760/1105}
+.portrait.tall{aspect-ratio:760/1013}
 .portrait canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* A halo behind her, the About page's own, slowed right down. It is off by
@@ -166,6 +182,16 @@ a{color:inherit}
       <option value="tall">full portrait</option>
     </select></div>
 
+  <div class="row"><label>shape</label>
+    <select id="shape">
+      <option value="circle">circle</option>
+      <option value="square">full frame</option>
+    </select></div>
+
+  <div class="row"><label>screen</label>
+    <input type="range" id="screen" min="0" max="100" step="5" value="40">
+    <span class="v" id="screenV">.40</span></div>
+
   <div class="row"><label>mark</label>
     <select id="mode">
       <option value="ascii">ascii glyphs</option>
@@ -206,8 +232,8 @@ a{color:inherit}
     <span class="v" id="aspV">1.60</span></div>
 
   <div class="row"><label>floor</label>
-    <input type="range" id="floor" min="0" max="40" step="1" value="6">
-    <span class="v" id="floorV">.06</span></div>
+    <input type="range" id="floor" min="0" max="40" step="1" value="5">
+    <span class="v" id="floorV">.05</span></div>
 
   <div class="row"><label>gamma</label>
     <input type="range" id="gam" min="40" max="220" step="5" value="100">
@@ -230,6 +256,20 @@ a{color:inherit}
   <div class="row"><label>fade</label>
     <input type="range" id="fade" min="0" max="100" step="2" value="42">
     <span class="v" id="fadeV">.42</span></div>
+
+  <h2 style="margin-top:12px">Motion</h2>
+
+  <div class="row"><label>static</label>
+    <input type="range" id="stat" min="0" max="100" step="2" value="22">
+    <span class="v" id="statV">.22</span></div>
+
+  <div class="row"><label>travel</label>
+    <input type="range" id="flow" min="0" max="100" step="2" value="30">
+    <span class="v" id="flowV">.30</span></div>
+
+  <div class="toggles">
+    <label><input type="checkbox" id="scan" checked> rolling band</label>
+  </div>
 
   <div class="toggles">
     <label><input type="checkbox" id="halo"> halo</label>
@@ -262,9 +302,11 @@ a{color:inherit}
   // ---------- the dials ---------------------------------------------------
   // Defaults for the dispersion block are hero-landing.js's own numbers.
   var D = {
-    src: 'square', mode: 'ascii', ramp: 0, col: 'duotone', sat: 1.75, bloom: true,
-    cols: 95, aspect: 1.6, floor: 0.06, gamma: 1.0,
+    src: 'square', shape: 'circle', mode: 'ascii', ramp: 0, col: 'duotone',
+    sat: 1.75, bloom: true,
+    cols: 95, aspect: 1.6, floor: 0.05, gamma: 1.0,
     reach: 150, shove: 2100, spring: 34, fade: 0.42,
+    stat: 0.22, flow: 0.3, scan: true, screen: 0.4,
     halo: false, ripple: true, drift: true
   };
   var DEFAULTS = JSON.parse(JSON.stringify(D));
@@ -281,12 +323,17 @@ a{color:inherit}
     square: { ink: '../../assets/images/about/irina-ink-square.webp',
               tint: '../../assets/images/about/irina-tint-square.webp', ratio: 1 },
     tall:   { ink: '../../assets/images/about/irina-ink-tall.webp',
-              tint: '../../assets/images/about/irina-tint-tall.webp', ratio: 760 / 1105 }
+              tint: '../../assets/images/about/irina-tint-tall.webp', ratio: 760 / 1013 }
   };
 
   var INK = [0, 6, 69], PINK = [255, 0, 145], BLUE = [75, 107, 245],
       VIOLET = [107, 61, 242], SKY = [123, 140, 255], ROSE = [255, 77, 174];
   var ACCENTS = [INK, PINK, BLUE, VIOLET, SKY, ROSE];
+  // The screen she sits on. Deliberately outside every palette: the disc has
+  // to be quiet or it competes with her, and the first pass let the disc
+  // take the gradient, which at the pale end is bright rose and turned the
+  // whole portrait into a pink haze.
+  var SCREEN = [168, 172, 206];
 
   // ---------- state -------------------------------------------------------
 
@@ -339,7 +386,13 @@ a{color:inherit}
   function sample() {
     var s = SOURCES[D.src];
     var key = D.src + ':' + cols + 'x' + rows;
-    if (sampled && sampled.key === key) return Promise.resolve();
+    // The grid the image is read into depends only on the column count, so
+    // the same key comes back at every box width: 95 columns is 95 columns
+    // whether the box is 420px or 750px. The cell positions do not, and the
+    // early return used to skip the rebuild that places them. A window
+    // resized wider drew the old, smaller portrait in the corner of the new
+    // canvas. Re-place the cells; the image itself is still good.
+    if (sampled && sampled.key === key) { build(); return Promise.resolve(); }
     pendingKey = key;
     return Promise.all([load(s.ink), load(s.tint)]).then(function (ims) {
       if (pendingKey !== key) return;            // a newer request overtook this one
@@ -367,6 +420,7 @@ a{color:inherit}
     cells = [];
     var cx = W / 2, cy = H / 2;
     var maxR = Math.hypot(cx, cy) || 1;
+    var radius = Math.min(W, H) / 2 * 0.985;
 
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
@@ -374,10 +428,36 @@ a{color:inherit}
         // The map is white page, dark ink, so density is what is missing.
         var lum = (ink[i] * 0.2126 + ink[i + 1] * 0.7152 + ink[i + 2] * 0.0722) / 255;
         var d = 1 - lum;
-        if (d <= D.floor) continue;
-        d = Math.pow(clamp((d - D.floor) / (1 - D.floor), 0, 1), D.gamma);
 
         var hx = stepX * (c + 0.5), hy = stepY * (r + 0.5);
+
+        // The circle is cut here, by where a cell belongs, so a cell shoved
+        // out past the rim keeps being drawn all the way out and back. A CSS
+        // border-radius would have swallowed it the moment it crossed the
+        // edge. The outer twelfth of the radius fades rather than stopping
+        // dead: a hard edge on a grid this coarse reads as a staircase.
+        var rim = 1, disc = false;
+        if (D.shape === 'circle') {
+          var t = Math.hypot(hx - cx, hy - cy) / radius;
+          if (t >= 1) continue;
+          if (t > 0.92) { var q = 1 - (t - 0.92) / 0.08; rim = q * q * (3 - 2 * q); }
+          disc = true;
+        }
+
+        // She was photographed against a white sweep, so cutting a disc out
+        // of the empty background cut nothing: the shape that showed was
+        // still her own outline. The disc has to be filled to be a disc. So
+        // the cells the portrait does not reach become the screen she is
+        // on, carrying only enough density for the lightest marks on the
+        // ramp, and the static makes them flicker like a dead channel.
+        var bg = false;
+        if (d <= D.floor) {
+          if (!disc || D.screen <= 0) continue;
+          bg = true;
+          d = rnd(0.07, 0.09 + 0.10 * D.screen);
+        } else {
+          d = Math.pow(clamp((d - D.floor) / (1 - D.floor), 0, 1), D.gamma);
+        }
         // The entrance throws every cell out along the line from the centre,
         // further the further out it already is, so she assembles from the
         // middle outwards instead of swarming in from nowhere.
@@ -388,12 +468,16 @@ a{color:inherit}
           hx: hx, hy: hy,
           sx: hx + Math.cos(a) * maxR * reachOut * rnd(0.7, 1.5),
           sy: hy + Math.sin(a) * maxR * reachOut * rnd(0.7, 1.5),
-          d: d,
+          d: d, bg: bg, rim: rim * (bg ? 0.22 + 0.3 * D.screen : 1),
           r: tint[i], g: tint[i + 1], b: tint[i + 2],
           accent: (Math.random() * ACCENTS.length) | 0,
           ox: 0, oy: 0, vx: 0, vy: 0,
           delay: rnd(0, 0.42),
-          ph: rnd(0, TAU)
+          ph: rnd(0, TAU),
+          // static: when this cell next re-rolls, how far it is off the
+          // ramp step it should be on, and how far its brightness dropped.
+          jt: 0, jo: 0, jf: 1,
+          t: -1
         });
       }
     }
@@ -416,7 +500,12 @@ a{color:inherit}
     // but only 56 on a 335px phone, where her face stopped reading. Asking
     // for a column count instead holds the portrait steady at any size, and
     // the cell falls out of it.
-    cols = Math.max(8, Math.round(D.cols));
+    // ...but there is a floor under the cell, because a character cannot be
+    // drawn smaller than about five pixels and survive. 95 columns in a
+    // 335px box on a phone put every glyph at 3.5px, and the portrait came
+    // out as a faint smudge. The dial is a ceiling; the box has the last
+    // word.
+    cols = Math.max(8, Math.min(Math.round(D.cols), Math.floor(W / 5.5)));
     stepX = W / cols;
     rows = Math.max(4, Math.round(H / (stepX * D.aspect)));
     stepY = H / rows;
@@ -442,14 +531,6 @@ a{color:inherit}
             Math.round(a[2] + (b[2] - a[2]) * t)];
   }
 
-  // Walk a list of stops the way a gradient does. Two stops make a duotone,
-  // six make the halo; the caller only has to hand over a 0 to 1.
-  function ramp(stops, t) {
-    var u = clamp(t, 0, 1) * (stops.length - 1);
-    var i = Math.min(stops.length - 2, Math.floor(u));
-    return mix(stops[i], stops[i + 1], u - i);
-  }
-
   // Push a colour away from its own brightness. Her skin and hair are muted
   // in the photograph, which is true to life and dull on a page, so the
   // turned-up mode keeps the hue and lends it some conviction.
@@ -460,9 +541,37 @@ a{color:inherit}
             clamp(Math.round(l + (c[2] - l) * k), 0, 255)];
   }
 
-  // The halo's own gradient, the one already turning behind her on the live
-  // About page, so the two agree rather than each inventing a rainbow.
-  var HALO = [PINK, VIOLET, BLUE, SKY, ROSE, PINK];
+  // Each colour mode that is a gradient is also written as a loop, so the
+  // ramp can be rotated through it without a seam where the last stop meets
+  // the first. The out-and-back lists do that by being palindromes: the
+  // first half of each is exactly the gradient it replaces, which is why
+  // the resting look is unchanged when the travel dial is at zero.
+  var LOOPS = {
+    duotone: { stops: [ROSE, VIOLET, INK, VIOLET], scale: 0.5 },
+    sweep:   { stops: [PINK, VIOLET, BLUE, SKY, BLUE, VIOLET], scale: 0.5 },
+    halo:    { stops: [PINK, VIOLET, BLUE, SKY, ROSE], scale: 1 }
+  };
+
+  function loopAt(stops, u) {
+    u = ((u % 1) + 1) % 1;
+    var n = stops.length, x = u * n, i = Math.floor(x);
+    return mix(stops[i % n], stops[(i + 1) % n], x - i);
+  }
+
+  // Sixty-four colours is finer than the eye can follow on marks this small,
+  // and it means a travelling ramp costs sixty-four string builds a frame
+  // rather than one per cell per frame, which at 8,000 cells was 480,000.
+  var LUTN = [], LUTS = [], LUT_N = 64;
+  function buildLUT(phase) {
+    var m = LOOPS[D.col];
+    if (!m) return null;
+    for (var i = 0; i < LUT_N; i++) {
+      var c = loopAt(m.stops, i / LUT_N + phase);
+      LUTN[i] = c;
+      LUTS[i] = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+    }
+    return m;
+  }
 
   // A cell's resting colour never changes while it is being drawn, so it is
   // worked out once and kept both as numbers, for mixing, and as a string,
@@ -472,6 +581,11 @@ a{color:inherit}
     var cx = W / 2, cy = H / 2;
     for (var i = 0; i < cells.length; i++) {
       var p = cells[i], c;
+      // t is where the cell sits along its gradient, kept so the travelling
+      // ramp can look it up. The flat modes leave it at -1 and keep using
+      // the cached string.
+      p.t = -1;
+      if (p.bg) { p.c = SCREEN; p.css = 'rgb(168,172,206)'; continue; }
       switch (D.col) {
         case 'photo':  c = [p.r, p.g, p.b]; break;
         case 'photo2': c = saturate([p.r, p.g, p.b], D.sat); break;
@@ -479,10 +593,14 @@ a{color:inherit}
         // Bright where she is barely there, deep where she is solid. The
         // density already carries the likeness, so colour is free to run
         // the other way without costing the face.
-        case 'duotone': c = ramp([ROSE, VIOLET, INK], p.d); break;
-        case 'sweep':   c = ramp([PINK, VIOLET, BLUE, SKY], p.hx / (W || 1)); break;
-        case 'halo':    c = ramp(HALO, (Math.atan2(p.hy - cy, p.hx - cx) / TAU + 1) % 1); break;
+        case 'duotone': p.t = p.d; break;
+        case 'sweep':   p.t = p.hx / (W || 1); break;
+        case 'halo':    p.t = (Math.atan2(p.hy - cy, p.hx - cx) / TAU + 1) % 1; break;
         default:        c = INK;
+      }
+      if (p.t >= 0) {
+        var m = LOOPS[D.col];
+        c = loopAt(m.stops, p.t * m.scale);
       }
       p.c = c;
       p.css = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
@@ -511,6 +629,26 @@ a{color:inherit}
 
     var ramp = RAMPS[D.ramp], rn = ramp.length - 1;
     var glyph = D.mode === 'ascii' || D.mode === 'mixed';
+
+    // The static. Every cell holds its own clock, so they do not all flinch
+    // on the same frame, which would read as a strobe rather than as noise.
+    // At the top of the dial a cell re-rolls about every 40ms; at the bottom
+    // it sits still for the best part of a second.
+    var stat = still ? 0 : D.stat;
+
+    // The rolling band, the thing a mistuned set does. It takes six seconds
+    // to cross her, and inside it the static is four times as loud, the rows
+    // tear sideways and the colour slips along the ramp.
+    var band = 0, scanY = -1e9;
+    if (D.scan && !still) {
+      band = Math.max(26, H * 0.13);
+      scanY = ((now % 6000) / 6000) * (H + band * 2) - band;
+    }
+
+    // The colour travels round its loop. A whole turn takes four seconds at
+    // the top of the dial; most of the dial is a slow breath rather than a
+    // cycle you can watch.
+    var lut = (!still && D.flow > 0) ? buildLUT((now / 1000) * D.flow * 0.25) : null;
     if (glyph) {
       ctx.font = fontCss;
       ctx.textAlign = 'center';
@@ -568,6 +706,32 @@ a{color:inherit}
         y += Math.sin(now / 2300 + p.ph) * br;
       }
 
+      // How hard the band is on this cell: squared, so it has a core rather
+      // than a flat wash. Measured against the home row, not the drawn one,
+      // so a scattered cell does not slide in and out of the band.
+      var sb = 0;
+      if (band) {
+        sb = 1 - Math.abs(p.hy - scanY) / band;
+        sb = sb > 0 ? sb * sb : 0;
+        if (sb > 0) x += Math.sin(now / 26 + p.hy * 0.35) * stepX * 1.3 * sb;
+      }
+
+      if (stat > 0 || sb > 0) {
+        var loud = Math.min(1, stat + sb * 0.9);
+        if (now >= p.jt) {
+          // Only a share of the cells are off at any moment, and the dial is
+          // that share. Giving every cell an offset at once, which is what
+          // the first pass did, is not static: it is a constant error in the
+          // tone, and it smeared her face into a blur.
+          if (Math.random() < loud) {
+            var mag = 1 + ((Math.random() * loud * 3) | 0);
+            p.jo = Math.random() < 0.5 ? -mag : mag;
+            p.jf = 1 - Math.random() * 0.55 * loud;
+          } else { p.jo = 0; p.jf = 1; }
+          p.jt = now + rnd(45, 45 + 700 * (1 - loud));
+        }
+      } else if (p.jo || p.jf !== 1) { p.jo = 0; p.jf = 1; }
+
       var lost = Math.min(D.fade, Math.hypot(p.ox, p.oy) / 90);
       var asDot = D.mode === 'dots' || (D.mode === 'mixed' && p.d < 0.5);
 
@@ -575,7 +739,8 @@ a{color:inherit}
       // an '@' is dark, and a block is small or large. Dimming them by
       // density as well applied the tone twice and washed the whole face out.
       // Only a dot needs the alpha, because every dot is the same ink.
-      var alpha = (asDot ? 0.25 + 0.75 * p.d : 1) * u * (1 - lost);
+      var alpha = (asDot ? 0.25 + 0.75 * p.d : 1) * u * (1 - lost) * p.rim * p.jf;
+      if (sb > 0) alpha = Math.min(1, alpha * (1 + sb * 0.45));
       if (alpha < 0.012) continue;
       drawn++;
 
@@ -583,11 +748,17 @@ a{color:inherit}
       // Colour blooms where she has been touched: a cell knocked out of
       // place warms toward pink and cools back as it settles. Only the
       // displaced cells pay for a fresh string; the still ones, which are
-      // nearly all of them, take the cached one.
+      // nearly all of them, take a cached one, either its own or the
+      // travelling ramp's.
+      var li = -1;
+      if (lut && p.t >= 0) {
+        li = Math.round((p.t * lut.scale + sb * 0.17) * LUT_N) & (LUT_N - 1);
+      }
       if (D.bloom && lost > 0.02) {
-        ctx.fillStyle = 'rgb(' + mix(p.c, PINK, Math.min(1, lost / (D.fade || 1)) * 0.9).join(',') + ')';
+        var base = li >= 0 ? LUTN[li] : p.c;
+        ctx.fillStyle = 'rgb(' + mix(base, PINK, Math.min(1, lost / (D.fade || 1)) * 0.9).join(',') + ')';
       } else {
-        ctx.fillStyle = p.css;
+        ctx.fillStyle = li >= 0 ? LUTS[li] : p.css;
       }
 
       if (asDot) {
@@ -600,7 +771,7 @@ a{color:inherit}
         var bh = stepY * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);
         ctx.fillRect(x - bw / 2, y - bh / 2, bw, bh);
       } else {
-        var gi = Math.min(rn, Math.max(0, Math.round(p.d * rn)));
+        var gi = Math.min(rn, Math.max(0, Math.round(p.d * rn) + p.jo));
         var ch = ramp.charAt(gi);
         if (ch !== ' ') ctx.fillText(ch, x, y);
       }
@@ -676,7 +847,9 @@ a{color:inherit}
   function el(id) { return document.getElementById(id); }
 
   function sync() {
-    el('src').value = D.src; el('mode').value = D.mode;
+    el('src').value = D.src; el('shape').value = D.shape; el('mode').value = D.mode;
+    el('screen').value = Math.round(D.screen * 100);
+    el('screenV').textContent = D.screen.toFixed(2).slice(1);
     el('ramp').value = String(D.ramp); el('col').value = D.col;
     el('cell').value = D.cols;   el('cellV').textContent = D.cols;
     el('asp').value = Math.round(D.aspect * 100); el('aspV').textContent = D.aspect.toFixed(2);
@@ -687,6 +860,9 @@ a{color:inherit}
     el('spring').value = D.spring; el('springV').textContent = D.spring;
     el('fade').value = Math.round(D.fade * 100); el('fadeV').textContent = D.fade.toFixed(2).slice(1);
     el('sat').value = Math.round(D.sat * 100); el('satV').textContent = D.sat.toFixed(2);
+    el('stat').value = Math.round(D.stat * 100); el('statV').textContent = D.stat.toFixed(2).slice(1);
+    el('flow').value = Math.round(D.flow * 100); el('flowV').textContent = D.flow.toFixed(2).slice(1);
+    el('scan').checked = D.scan;
     el('halo').checked = D.halo; el('ripple').checked = D.ripple; el('drift').checked = D.drift;
     el('bloom').checked = D.bloom;
   }
@@ -694,6 +870,10 @@ a{color:inherit}
   function onGrid() { box.classList.toggle('tall', D.src === 'tall'); sampled = null; resize(); }
 
   el('src').addEventListener('change', function () { D.src = this.value; onGrid(); });
+  // The grid itself does not change when the shape does, only which cells
+  // are in it, so this is a rebuild rather than a fresh sample of the image.
+  el('shape').addEventListener('change', function () { D.shape = this.value; build(); });
+  el('screen').addEventListener('input', function () { D.screen = +this.value / 100; sync(); build(); });
   el('mode').addEventListener('change', function () {
     D.mode = this.value;
     // Glyphs want a tall cell, dots and blocks a square one. Set the row
@@ -717,6 +897,9 @@ a{color:inherit}
   el('halo').addEventListener('change', function () { D.halo = this.checked; syncHalo(); });
   el('ripple').addEventListener('change', function () { D.ripple = this.checked; });
   el('drift').addEventListener('change', function () { D.drift = this.checked; });
+  el('scan').addEventListener('change', function () { D.scan = this.checked; });
+  el('stat').addEventListener('input', function () { D.stat = +this.value / 100; sync(); });
+  el('flow').addEventListener('input', function () { D.flow = +this.value / 100; sync(); });
   el('bloom').addEventListener('change', function () { D.bloom = this.checked; });
   el('sat').addEventListener('input', function () { D.sat = +this.value / 100; sync(); recolour(); });
 
