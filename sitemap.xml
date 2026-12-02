@@ -139,12 +139,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://irinacsapo.co.uk/photography/documentary/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://irinacsapo.co.uk/photography/headshots/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
@@ -163,19 +157,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://irinacsapo.co.uk/photography/portrait/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://irinacsapo.co.uk/photography/portraits/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://irinacsapo.co.uk/photography/travel/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

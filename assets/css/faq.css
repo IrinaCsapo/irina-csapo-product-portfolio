@@ -1,0 +1,55 @@
+/* The About page's questions and answers.
+
+   Plain details/summary: it opens and closes with no script, answers to the
+   keyboard and to a screen reader on its own, and every answer sits in the
+   DOM whether it is open or shut, which is what a crawler and a language
+   model read. The same words are in the FAQPage graph in the head, so the
+   page and its structured data cannot drift apart.
+
+   Scoped under .faq26 because the Webflow stylesheet has rules of its own on
+   almost every short class name. */
+
+.faq26{background:#fff;padding:clamp(56px,7vw,104px) max(3%,20px)}
+.faq26 *{box-sizing:border-box}
+.faq26__inner{width:100%;max-width:860px;margin-inline:auto}
+
+.faq26 .faq26__eyebrow{font-family:"Albert Sans",system-ui,sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--deep-pink);margin:0 0 14px}
+.faq26 h2{font-family:"Albert Sans",system-ui,sans-serif;
+  font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:700;
+  letter-spacing:-.02em;color:var(--midnight-blue);margin:0 0 clamp(28px,3.5vw,44px)}
+
+.faq26 details{border-top:1px solid var(--grey-4)}
+.faq26 details:last-of-type{border-bottom:1px solid var(--grey-4)}
+
+.faq26 summary{position:relative;cursor:pointer;list-style:none;
+  display:block;padding:24px 56px 24px 0;
+  font-family:"Albert Sans",system-ui,sans-serif;
+  font-size:clamp(17px,2vw,21px);line-height:1.35;font-weight:700;
+  color:var(--midnight-blue);transition:color .2s}
+.faq26 summary::-webkit-details-marker{display:none}
+.faq26 summary:hover{color:var(--deep-pink)}
+.faq26 summary:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px;
+  border-radius:3px}
+
+/* A plus that becomes a minus: one bar turns, the other stays. */
+.faq26 summary::before,.faq26 summary::after{content:"";position:absolute;
+  right:14px;top:50%;background:var(--deep-pink);border-radius:2px;
+  transition:rotate .3s cubic-bezier(.34,1.5,.64,1),opacity .2s}
+.faq26 summary::before{width:18px;height:2.5px;translate:0 -50%}
+.faq26 summary::after{width:2.5px;height:18px;translate:0 -50%;margin-right:7.75px}
+.faq26 details[open] summary::after{rotate:90deg;opacity:0}
+
+.faq26 .faq26__a{padding:0 56px 26px 0;margin:0;
+  font-family:"Albert Sans",system-ui,sans-serif;
+  font-size:17px;line-height:1.62;color:var(--grey-1)}
+.faq26 .faq26__a + .faq26__a{padding-top:14px}
+.faq26 .faq26__a a{color:var(--midnight-blue);text-decoration:underline;
+  text-decoration-color:var(--deep-pink);text-decoration-thickness:2px;
+  text-underline-offset:3px}
+.faq26 .faq26__a a:hover{color:var(--deep-pink)}
+
+@media (prefers-reduced-motion:reduce){
+  .faq26 summary,.faq26 summary::before,.faq26 summary::after{transition-duration:.01ms}
+}
