@@ -416,7 +416,7 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
     last = now;
-    if (running) step(dt);
+    if (running) { step(dt); stepOrbs(dt); }
     mouse.speed *= Math.pow(0.05, dt);
 
     sx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -541,6 +541,76 @@
   });
   hero.addEventListener('pointercancel', function () { tapAt = null; });
 
+  // ---------- the orbs -----------------------------------------------------
+  // The circles behind the words. They are DOM, not canvas, so they stay
+  // crisp at any size and cost nothing to draw; all that happens here is one
+  // transform each per frame.
+  var orbs = [];
+
+  function measureOrbs() {
+    var hb = hero.getBoundingClientRect();
+    orbs = [];
+    var els = hero.querySelectorAll('.hero26__orbs .orb');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none') continue;          // the ones a phone hides
+      var r = el.getBoundingClientRect();
+      orbs.push({
+        el: el,
+        // measured with the orb at rest, so a push never moves the target it
+        // is pushed away from
+        cx: r.left - hb.left + r.width / 2,
+        cy: r.top - hb.top + r.height / 2,
+        rad: r.width / 2,
+        ox: 0, oy: 0, vx: 0, vy: 0
+      });
+    }
+  }
+
+  function stepOrbs(dt) {
+    for (var i = 0; i < orbs.length; i++) {
+      var o = orbs[i];
+
+      // Where this orb would like to be. Pushing with a force and letting the
+      // spring fight it gives a displacement of force over stiffness, which
+      // is a few pixels and reads as nothing; springing toward a stated
+      // offset puts the distance under direct control and still bounces, at
+      // both ends of the journey.
+      var wx = 0, wy = 0;
+      if (mouse.on) {
+        // Reach scales with the orb: a 360px circle should answer from
+        // further off than a 30px one, or the big ones feel inert.
+        var reach = o.rad + 150;
+        var dx = o.cx - mouse.x, dy = o.cy - mouse.y;
+        var d = Math.hypot(dx, dy);
+        if (d < reach && d > 0.01) {
+          var f = 1 - d / reach;
+          // How far it travels. In absolute pixels the big ones move
+          // further, because a 36px shift on a 360px circle is invisible
+          // otherwise; as a fraction of themselves they move far less, which
+          // is what reads as weight. A small orb shifts most of its own
+          // width, a large one a tenth of it.
+          var most = 20 + o.rad * 0.09;
+          var m = most * f * f;
+          wx = dx / d * m; wy = dy / d * m;
+        }
+      }
+
+      // Stiff, and damped well under critical: it overshoots once and
+      // settles rather than creeping into place. That overshoot is the
+      // bounce, and it happens on the way out and on the way back.
+      o.vx += (wx - o.ox) * 150 * dt;
+      o.vy += (wy - o.oy) * 150 * dt;
+      var damp = Math.pow(0.012, dt);
+      o.vx *= damp; o.vy *= damp;
+      o.ox += o.vx * dt; o.oy += o.vy * dt;
+
+      o.el.style.transform =
+        'translate3d(' + o.ox.toFixed(2) + 'px,' + o.oy.toFixed(2) + 'px,0)';
+    }
+  }
+
   // A phone fires resize every time its address bar slides away, and the
   // hero is sized in svh, which that bar does not touch: the box measures the
   // same before and after. Rebuilding on it emptied both canvases and started
@@ -581,6 +651,7 @@
     stages = keep;
     for (i = 0; i < stages.length; i++) setCycle(stages[i], i * (CYCLE / 3));
 
+    measureOrbs();
     paintField();
     buildParts();
     for (i = 0; i < stages.length; i++) setLayout(stages[i]);
@@ -598,7 +669,7 @@
   window.landing = {
     get parts() { return parts; }, get stages() { return stages; },
     get showing() { return stages.map(function (s2) { return LAYOUTS[s2.idx][0] + ':' + s2.phase; }); },
-    get ripples() { return ripples; },
+    get ripples() { return ripples; }, get orbs() { return orbs; },
     rebuild: function () { resize(true); }
   };
 

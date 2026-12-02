@@ -33,9 +33,9 @@
    stage's own cells, so no dot is painted twice. */
 .hero26 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero26 #hero26Field{z-index:1}
-.hero26 #hero26Stage{z-index:2}
+.hero26 #hero26Stage{z-index:3}
 
-.hero26 .hero26__text{position:relative;z-index:3;text-align:center;pointer-events:none}
+.hero26 .hero26__text{position:relative;z-index:4;text-align:center;pointer-events:none}
 
 .hero26 .eyebrow{font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.4;
   margin:0 0 18px;color:var(--midnight-blue)}
@@ -72,9 +72,48 @@
    measured: they take whatever height the words leave and each stage fits
    itself inside its own at the right ratio, so nothing has to be worked out
    in advance. */
-.hero26 .trio{position:relative;z-index:3;flex:1;min-height:150px;display:flex;
+.hero26 .trio{position:relative;z-index:4;flex:1;min-height:150px;display:flex;
   gap:clamp(14px,2.2vw,38px);margin-top:clamp(18px,2.6vw,36px);pointer-events:none}
 .hero26 .trio .slot{position:relative;flex:1;min-width:0;display:flex;
   align-items:flex-end;justify-content:center}
 /* Three of these on a phone would be three illegible smudges. */
 @media (max-width:760px){ .hero26 .trio .slot:nth-child(n+2){display:none} }
+
+/* ---- the orbs --------------------------------------------------------- */
+
+/* The same circles the contact page has, which are not images: a div, a
+   border radius and a linear gradient, sized against the viewport height.
+   Nothing to download, sharp at any size, and cheap to move.
+
+   They sit above the dot field and below every word, so colour arrives
+   without anything becoming harder to read. The two big ones are mostly
+   outside the hero and clipped by it, so what shows is an arc of colour at
+   the edge rather than a circle sitting on the page. */
+
+/* Between the two canvases: above the paper texture, behind the components
+   that get built on it, and well behind every word. Colour belongs at the
+   back. */
+.hero26__orbs{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hero26 .orb{position:absolute;border-radius:50%;display:block;
+  will-change:transform}
+
+.hero26 .orb--pink{background-image:linear-gradient(180deg,#ff0091 51%,#ffa9d8)}
+.hero26 .orb--blue{background-image:linear-gradient(#1541ff,#9dcfff)}
+.hero26 .orb--yellow{background-image:linear-gradient(#ecc700,#ffed74)}
+
+/* Two large ones bleeding off opposite corners, four small ones placed to
+   balance them rather than to fill gaps. */
+.hero26 .orb--a{width:40vh;height:40vh;top:-15%;right:-11%}
+.hero26 .orb--b{width:32vh;height:32vh;bottom:-13%;left:-10%}
+.hero26 .orb--c{width:7vh;height:7vh;top:13%;left:6%}
+.hero26 .orb--d{width:5.5vh;height:5.5vh;bottom:20%;right:7%}
+.hero26 .orb--e{width:4vh;height:4vh;top:8%;right:26%}
+.hero26 .orb--f{width:3.4vh;height:3.4vh;bottom:11%;left:27%}
+
+/* A phone gets the two big ones and nothing else: six circles on a 375px
+   screen is not colour, it is weather. */
+@media (max-width:760px){
+  .hero26 .orb--a{width:34vh;height:34vh;top:-9%;right:-22%}
+  .hero26 .orb--b{width:28vh;height:28vh;bottom:-8%;left:-20%}
+  .hero26 .orb--c,.hero26 .orb--d,.hero26 .orb--e,.hero26 .orb--f{display:none}
+}
