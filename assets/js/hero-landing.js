@@ -308,8 +308,20 @@
   // old gather ran 2.1s, the old exit 1.4s, and the stagger alone spread the
   // dots over half a second at each end. Forming and clearing are both quick
   // now and the panel is only briefly short of itself.
-  var SEQ = [['gather', 0.85], ['hold', 7.3], ['release', 0.55]];
-  var CYCLE = 8.7;
+  // A desktop runs three of these side by side, staggered a third of a cycle
+  // apart, so something is always arriving and the 7.3s each one holds for
+  // never reads as a wait. A phone shows one, and that same hold is 7.3
+  // seconds of a single component sitting perfectly still. The hold alone is
+  // shortened there; the gather and the release are the part worth watching
+  // and keep their timing exactly.
+  var HOLD_WIDE = 7.3, HOLD_NARROW = 3.1;
+  var SEQ, CYCLE;
+  function tuneCycle() {
+    var hold = (W && W < 760) ? HOLD_NARROW : HOLD_WIDE;
+    SEQ = [['gather', 0.85], ['hold', hold], ['release', 0.55]];
+    CYCLE = 0.85 + hold + 0.55;
+  }
+  tuneCycle();
 
   // Each panel starts a third of a cycle behind the last, so they change one
   // at a time rather than all together.
@@ -651,6 +663,7 @@
     stages = keep;
     for (i = 0; i < stages.length; i++) setCycle(stages[i], i * (CYCLE / 3));
 
+    tuneCycle();
     measureOrbs();
     paintField();
     buildParts();

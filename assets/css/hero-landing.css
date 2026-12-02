@@ -19,7 +19,7 @@
   cursor:crosshair;
   display:flex;flex-direction:column;background:#fff;
   font-family:"Albert Sans",system-ui,sans-serif;color:var(--midnight-blue);
-  padding:clamp(36px,5vw,68px) max(3%,20px) clamp(52px,6vw,78px)}
+  padding:var(--hero-pad-top) max(3%,20px) clamp(52px,6vw,78px)}
 .hero26 *{box-sizing:border-box}
 /* Webflow's stylesheet sets h1 to Roboto Slab, and an explicit rule on the
    element beats a family inherited from an ancestor, so the headline came out
@@ -37,8 +37,8 @@
 
 .hero26 .hero26__text{position:relative;z-index:4;text-align:center;pointer-events:none}
 
-.hero26 .eyebrow{font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.4;
-  margin:0 0 18px;color:var(--midnight-blue)}
+.hero26 .eyebrow{font-size:var(--hero-eyebrow-size);font-weight:700;letter-spacing:.02em;
+  line-height:1.4;margin:0 0 var(--hero-eyebrow-gap);color:var(--midnight-blue)}
 /* The page you are on is pink, the other is the ink: colour carries the state,
    so there is no rule under either and the line reads as a standfirst rather
    than as a second navigation. #ff0091 is 3.71:1 on white, so below 18.66px
@@ -53,8 +53,8 @@
 
 /* Albert Sans at 900 runs near 0.46em a character, so 54 characters across
    1200px sits on two lines at about 96px. */
-.hero26 h1{font-size:clamp(32px,7.5vw,100px);line-height:.96;font-weight:900;
-  letter-spacing:-.03em;margin:0 auto;max-width:none;text-wrap:balance;
+.hero26 h1{font-size:var(--hero-h1-size);line-height:var(--hero-h1-lh);font-weight:900;
+  letter-spacing:var(--hero-h1-ls);margin:0 auto;max-width:none;text-wrap:balance;
   color:var(--midnight-blue);text-transform:none}
 .hero26 h1 .grad-word{white-space:nowrap;animation-duration:1.8s;
   /* The text block ignores the pointer so it never gets in the canvas's way,
@@ -63,7 +63,7 @@
 .hero26 h1 .grad-word:hover{animation-duration:.5s}
 
 .hero26 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;
-  margin:22px auto 0;font-weight:400}
+  margin:var(--hero-lede-gap) auto 0;font-weight:400}
 
 /* This hero has no pause control either. prefers-reduced-motion still holds
    every component where it stands. */
@@ -132,15 +132,18 @@
      the words use the whole width, and up there it covered eleven separate
      runs of text, "Designer" and "mobile" among them. The bottom is the only
      place a circle that size can be without being on a word. */
-  .hero26 .orb--a{width:30vh;height:30vh;top:auto;bottom:-16%;right:-28%}
-  .hero26 .orb--b{width:26vh;height:26vh;bottom:-14%;left:-22%}
-  /* So the top gets its colour from small ones instead: two at the corners,
-     clear of the standfirst, which is centred and narrow. */
-  .hero26 .orb--c{width:30px;height:30px;top:14px;left:16px;right:auto}
-  .hero26 .orb--e{width:26px;height:26px;top:14px;right:16px;left:auto}
-  /* And two more in the band between the body copy and the component, which
-     is the one gap in the middle of the page wide enough to hold them. */
-  .hero26 .orb--d{width:26px;height:26px;top:43%;bottom:auto;right:9%}
-  .hero26 .orb--g{width:22px;height:22px;top:44%;bottom:auto;right:auto;left:7%}
+  /* The pink goes to the top left and the blue further out at the bottom
+     left, because the two of them together along the bottom edge were the
+     loudest thing on the page. Far enough out that at the standfirst's line
+     the pink has already left the screen: it reaches x=47 at y=36 and the
+     words start at 72. What shows is a 62px arc in the corner. */
+  .hero26 .orb--a{width:32vh;height:32vh;top:-22%;bottom:auto;left:-52%;right:auto}
+  .hero26 .orb--b{width:26vh;height:26vh;top:auto;bottom:-22%;left:-36%;right:auto}
+  /* The small ones take the right-hand side, which the big two have left
+     entirely to them, plus the band between the body copy and the component. */
+  .hero26 .orb--c{width:30px;height:30px;top:14px;right:16px;left:auto}
+  .hero26 .orb--e{width:26px;height:26px;top:43%;right:9%;left:auto}
+  .hero26 .orb--d{width:26px;height:26px;top:44%;bottom:auto;left:7%;right:auto}
+  .hero26 .orb--g{width:22px;height:22px;top:auto;bottom:8%;right:14%;left:auto}
   .hero26 .orb--f{display:none}
 }

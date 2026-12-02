@@ -1,0 +1,21 @@
+/* The geometry both heroes share.
+
+   They were built a fortnight apart and drifted: different top padding,
+   different standfirst size and gap, different headline size, line height and
+   tracking, different space above the body copy. Click between the two pages
+   and the standfirst jumped 26px and the headline 29px, which is exactly the
+   distance the eye notices and cannot name.
+
+   The numbers live here once, so the two cannot disagree again. Either hero
+   may still differ in what is behind the words; what holds the words is the
+   same on both. */
+
+:root{
+  --hero-pad-top:clamp(36px,5vw,68px);
+  --hero-eyebrow-size:16px;
+  --hero-eyebrow-gap:18px;
+  --hero-h1-size:clamp(32px,7.5vw,100px);
+  --hero-h1-lh:.96;
+  --hero-h1-ls:-.03em;
+  --hero-lede-gap:22px;
+}
