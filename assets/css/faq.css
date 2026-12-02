@@ -41,10 +41,17 @@
 .faq26 summary::after{width:2.5px;height:18px;translate:0 -50%;margin-right:7.75px}
 .faq26 details[open] summary::after{rotate:90deg;opacity:0}
 
-.faq26 .faq26__a{padding:0 56px 26px 0;margin:0;
+/* The space under the last paragraph separates the answer from the next
+   question and should be generous. The space between two paragraphs of the
+   same answer is a different job and was doing it far too loudly: every
+   paragraph carried the 26px bottom and the next added 14px on top, so two
+   paragraphs of one answer sat 40px apart, further than a question sits from
+   its own answer. Only the last one keeps the bottom now. */
+.faq26 .faq26__a{padding:0 56px 0 0;margin:0;
   font-family:"Albert Sans",system-ui,sans-serif;
   font-size:17px;line-height:1.62;color:var(--grey-1)}
-.faq26 .faq26__a + .faq26__a{padding-top:14px}
+.faq26 .faq26__a + .faq26__a{margin-top:14px}
+.faq26 details > .faq26__a:last-child{padding-bottom:26px}
 .faq26 .faq26__a a{color:var(--midnight-blue);text-decoration:underline;
   text-decoration-color:var(--deep-pink);text-decoration-thickness:2px;
   text-underline-offset:3px}
