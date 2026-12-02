@@ -8,7 +8,12 @@
    its own .nav rules and 12 .bar rules, and a bare .nav here would collide
    with them. */
 
-.nav26{position:sticky;top:0;z-index:50;background:#fff;padding:22px 3% 0;
+/* The z-index is absurd on purpose. 50 is a sane number in a sane
+   stylesheet; this one has fourteen separate rules at 999, and one of them
+   is the About page's hero container, which painted the headline and the
+   photograph straight over this bar. The nav this replaced sat at 9999999,
+   so that is the layer the site nav has always occupied here. */
+.nav26{position:sticky;top:0;z-index:9999999;background:#fff;padding:22px 3% 0;
   font-family:"Albert Sans",system-ui,sans-serif}
 .nav26 *{box-sizing:border-box}
 .nav26 .nav__inner{width:100%;max-width:1290px;margin-inline:auto;

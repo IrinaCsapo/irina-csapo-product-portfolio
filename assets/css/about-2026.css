@@ -1,0 +1,16 @@
+/* The About page, after the 2026 nav.
+
+   The nav this page used to carry was taken out of the flow and laid over
+   the top of the page, so every hero under it was padded down by about
+   200px to clear it. The nav that replaced it is sticky and occupies its
+   own 87px, so that padding became a gap with nothing in it: the headline
+   started 220px below the bar.
+
+   Only the top padding changes. The hero's gradient, the portrait and
+   everything below are untouched. */
+
+.section---about-hero{padding-top:56px}
+
+@media (max-width:991px){ .section---about-hero{margin-top:0;padding-top:48px} }
+@media (max-width:767px){ .section---about-hero{padding-top:40px} }
+@media (max-width:479px){ .section---about-hero{padding-top:32px} }
