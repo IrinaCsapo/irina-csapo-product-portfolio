@@ -14,11 +14,15 @@
    photograph straight over this bar. The nav this replaced sat at 9999999,
    so that is the layer the site nav has always occupied here. */
 .nav26{position:sticky;top:0;z-index:9999999;background:#fff;padding:22px 3% 0;
-  font-family:"Albert Sans",system-ui,sans-serif}
+  font-family:"Albert Sans",system-ui,sans-serif;
+  /* The rule belongs to the bar, not to the row of links inside it, so it
+     runs the whole width of the window rather than stopping at the 3%
+     gutter and the 1290px the content is held to. */
+  border-bottom:1px solid var(--grey-4)}
 .nav26 *{box-sizing:border-box}
 .nav26 .nav__inner{width:100%;max-width:1290px;margin-inline:auto;
   display:flex;align-items:center;justify-content:space-between;gap:24px;
-  padding-bottom:20px;border-bottom:1px solid var(--grey-4);position:relative}
+  padding-bottom:20px;position:relative}
 
 .nav26 .nav__logo{display:block;flex:0 0 auto;line-height:0}
 .nav26 .nav__logo img{height:22px;width:auto;display:block}

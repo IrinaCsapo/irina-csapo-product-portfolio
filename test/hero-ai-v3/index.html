@@ -38,9 +38,12 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 /* ---------- the nav ---------------------------------------------------- */
 
-.nav{position:sticky;top:0;z-index:50;background:#fff;padding:22px 3% 0}
+/* The rule belongs to the bar, not to the row of links inside it, so it runs
+   the whole width of the window rather than stopping at the 3% gutter. */
+.nav{position:sticky;top:0;z-index:50;background:#fff;padding:22px 3% 0;
+  border-bottom:1px solid var(--grey-4)}
 .nav__inner{display:flex;align-items:center;justify-content:space-between;gap:24px;
-  padding-bottom:20px;border-bottom:1px solid var(--grey-4);position:relative}
+  padding-bottom:20px;position:relative}
 
 .nav__logo{display:block;flex:0 0 auto;line-height:0}
 .nav__logo img{height:22px;width:auto;display:block}
