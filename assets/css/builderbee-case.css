@@ -83,3 +83,28 @@
 @media screen and (max-width:767px){
   .bb-panel{margin-top:26px;border-radius:12px}
 }
+
+/* The landing recording sits between the hero and the first chapter, in the
+   same panel as the boards so the page reads as one set of frames.
+
+   It needs no vertical padding of its own: the hero already puts 60px below
+   itself (40px under 767px) and Project Overview's inner container puts 60px
+   above itself (100px under 767px). All this section adds is the page's own
+   24px side gutter. */
+.section---bb-video{width:100%;margin-left:auto;margin-right:auto;padding:0 24px}
+.bb-video-figure{width:100%;max-width:1290px;margin:0 auto}
+.bb-panel.bb-video-panel{margin-top:0}
+
+/* aspect-ratio holds the box open at the right shape before a single byte of
+   video arrives, so nothing below it jumps when the poster paints. The grey
+   is the recording's own page background, not white, so the gap reads as part
+   of the frame rather than a hole in it. */
+.bb-video-panel video{display:block;width:100%;height:auto;
+  aspect-ratio:1600/878;background:#f7f7f5}
+.bb-video-fallback{margin:0;padding:24px;font-size:15px;line-height:1.5}
+
+.bb-video-caption{max-width:820px;margin:14px auto 0;
+  font-size:14px;line-height:1.5;color:rgba(11,11,15,.6);text-align:center}
+@media screen and (max-width:767px){
+  .bb-video-caption{font-size:13px;margin-top:12px}
+}
