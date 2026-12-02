@@ -339,7 +339,10 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     ROWS = Math.ceil(H / CELL) + 1;
     af.setTransform(DPR, 0, 0, DPR, 0, 0);
     af.clearRect(0, 0, W, H);
-    af.fillStyle = 'rgba(0,0,0,.095)';   // neutral grey, not a blue tint
+    // .095 put the mark at #e7e7e7, which the watercolour washes swallowed
+    // whole. .17 lands it at about #d4d4d4, a texture you can see without
+    // it reading as a grid.
+    af.fillStyle = 'rgba(0,0,0,.17)';    // neutral grey, not a blue tint
     var off = (CELL - DOT) / 2;
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
