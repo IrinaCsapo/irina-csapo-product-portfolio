@@ -108,12 +108,17 @@
 .hero26 .orb--c{width:7vh;height:7vh;top:13%;left:6%}
 .hero26 .orb--d{width:5.5vh;height:5.5vh;bottom:20%;right:7%}
 .hero26 .orb--e{width:4vh;height:4vh;top:8%;right:26%}
+/* Pink rather than a second yellow: the left side had both of them, and the
+   pink now runs corner to corner against the big one top right. */
 .hero26 .orb--f{width:3.4vh;height:3.4vh;bottom:11%;left:27%}
+/* The yellow that moved sides, tucked under the big pink arc. */
+.hero26 .orb--g{width:5vh;height:5vh;top:28%;right:4%}
 
 /* A phone gets the two big ones and nothing else: six circles on a 375px
    screen is not colour, it is weather. */
 @media (max-width:760px){
   .hero26 .orb--a{width:34vh;height:34vh;top:-9%;right:-22%}
   .hero26 .orb--b{width:28vh;height:28vh;bottom:-8%;left:-20%}
-  .hero26 .orb--c,.hero26 .orb--d,.hero26 .orb--e,.hero26 .orb--f{display:none}
+  .hero26 .orb--c,.hero26 .orb--d,.hero26 .orb--e,
+  .hero26 .orb--f,.hero26 .orb--g{display:none}
 }
