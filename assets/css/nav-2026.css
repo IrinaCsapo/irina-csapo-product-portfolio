@@ -37,7 +37,7 @@
 /* Sentence case, not caps. Lowercase reads smaller at the same size, so this
    sits a little larger than an uppercase version would. */
 .nav26 .nav__links a{
-  font-size:16px;font-weight:600;letter-spacing:.005em;line-height:1.2;
+  font-size:16px;font-weight:700;letter-spacing:.005em;line-height:1.2;
   color:var(--midnight-blue);text-decoration:none;white-space:nowrap;
   padding:6px 0;transition:color .2s}
 .nav26 .nav__links a:hover{color:var(--deep-pink)}
