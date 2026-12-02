@@ -87,10 +87,7 @@
   background:radial-gradient(58% 74% at 50% 50%,
     rgba(255,255,255,.97), rgba(255,255,255,.88) 56%, rgba(255,255,255,0) 86%)}
 
-.heroAi .motion{position:absolute;right:3%;bottom:22px;z-index:5;
-  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
-  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
-  backdrop-filter:blur(6px);
-  font-family:inherit;font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
-.heroAi .motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
-.heroAi .motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
+/* This hero has no pause control. The meadow is a slow sway and a few
+   butterflies, and the button sat over the flowers offering to stop something
+   that hardly looked like it was moving. prefers-reduced-motion still holds
+   the whole thing still. */

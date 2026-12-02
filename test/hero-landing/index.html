@@ -760,6 +760,10 @@ h1 .grad-word:hover{animation-duration:.5s}
 
   var REACH = 150, lastMove = 0;
   hero.addEventListener('pointermove', function (e) {
+    // A finger travelling across the hero is a scroll, not a hand held over
+    // the field. Blowing the dots apart on the way past was the other half of
+    // the jumpiness; the disturbance belongs to a mouse.
+    if (e.pointerType === 'touch') return;
     var r = hero.getBoundingClientRect();
     var nx = e.clientX - r.left, ny = e.clientY - r.top;
     var now = performance.now(), gap = Math.max(8, now - lastMove);
@@ -772,16 +776,43 @@ h1 .grad-word:hover{animation-duration:.5s}
   });
   hero.addEventListener('pointerleave', function () { mouse.on = false; });
 
+  // A mouse ripples the moment it goes down. A finger has to prove it meant
+  // it: a scroll starts with a pointerdown too, so a touch ripple waits for a
+  // lift that came quickly and hardly moved.
+  function ripple(x, y) {
+    var r = hero.getBoundingClientRect();
+    ripples.push({ x: x - r.left, y: y - r.top, t0: performance.now() });
+    if (ripples.length > 5) ripples.shift();
+  }
+  var tapAt = null;
   hero.addEventListener('pointerdown', function (e) {
     if (e.target.closest('a, button')) return;
-    var r = hero.getBoundingClientRect();
-    ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t0: performance.now() });
-    if (ripples.length > 5) ripples.shift();
+    if (e.pointerType === 'touch') {
+      tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+      return;
+    }
+    ripple(e.clientX, e.clientY);
   });
+  hero.addEventListener('pointerup', function (e) {
+    if (e.pointerType !== 'touch' || !tapAt) return;
+    if (Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 12 &&
+        performance.now() - tapAt.t < 500) ripple(e.clientX, e.clientY);
+    tapAt = null;
+  });
+  hero.addEventListener('pointercancel', function () { tapAt = null; });
 
-  function resize() {
-    W = hero.clientWidth; H = hero.clientHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+  // A phone fires resize every time its address bar slides away, and the
+  // hero is sized in svh, which that bar does not touch: the box measures the
+  // same before and after. Rebuilding on it emptied both canvases and started
+  // every component gathering again, which read as the hero resetting on
+  // every scroll.
+  var lastW = -1, lastH = -1, lastDPR = -1;
+  function resize(force) {
+    var w = hero.clientWidth, h = hero.clientHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (force !== true && w === lastW && h === lastH && dpr === lastDPR) return;
+    lastW = w; lastH = h; lastDPR = dpr;
+    W = w; H = h; DPR = dpr;
     [fieldC, stageC].forEach(function (cv) {
       cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -836,7 +867,7 @@ h1 .grad-word:hover{animation-duration:.5s}
     get parts() { return parts; }, get stages() { return stages; },
     get showing() { return stages.map(function (s2) { return LAYOUTS[s2.idx][0] + ':' + s2.phase; }); },
     get ripples() { return ripples; },
-    rebuild: resize
+    rebuild: function () { resize(true); }
   };
 
   resize();

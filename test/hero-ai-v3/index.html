@@ -705,7 +705,11 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
       if (bpick) stems.push(makeBud(bpick, bq));
     }
 
-    var crosser = (Math.random() * tallN) | 0;
+    // One poppy is allowed through the headline on a wide screen, where it
+    // crops a letter and the words still read. On a phone the text block is
+    // most of the hero and the same flower lands across the body copy, so
+    // there the whole meadow stays behind the words.
+    var crosser = W < 760 ? -1 : (Math.random() * tallN) | 0;
     for (var q = 0; q < tallN; q++) {
       var left = (q % 2) === 0, isX = q === crosser;
       // Try a few placements and take the first whose centre clears the
@@ -1469,6 +1473,10 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 
   var lastMove = 0;
   hero.addEventListener('pointermove', function (e) {
+    // A finger travelling across the hero is a scroll, not a hand held over
+    // the meadow. The sweep it sent through the stems was the other half of
+    // the jumpiness; the lean belongs to a mouse.
+    if (e.pointerType === 'touch') return;
     var r = hero.getBoundingClientRect();
     var nx = e.clientX - r.left, ny = e.clientY - r.top;
     var now = performance.now(), gap = Math.max(8, now - lastMove);
@@ -1483,17 +1491,43 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   });
   hero.addEventListener('pointerleave', function () { mouse.on = false; });
 
-  hero.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('a, button')) return;
+  // A mouse ripples the moment it goes down. A finger has to prove it meant
+  // it: a scroll starts with a pointerdown too, so a touch ripple waits for a
+  // lift that came quickly and hardly moved.
+  function ripple(x, y) {
     var r = hero.getBoundingClientRect();
-    ripples.push({ c: (e.clientX - r.left) / CELL, r: (e.clientY - r.top) / CELL,
+    ripples.push({ c: (x - r.left) / CELL, r: (y - r.top) / CELL,
                    t0: performance.now() });
     if (ripples.length > 6) ripples.shift();
+  }
+  var tapAt = null;
+  hero.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('a, button')) return;
+    if (e.pointerType === 'touch') {
+      tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+      return;
+    }
+    ripple(e.clientX, e.clientY);
   });
+  hero.addEventListener('pointerup', function (e) {
+    if (e.pointerType !== 'touch' || !tapAt) return;
+    if (Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 12 &&
+        performance.now() - tapAt.t < 500) ripple(e.clientX, e.clientY);
+    tapAt = null;
+  });
+  hero.addEventListener('pointercancel', function () { tapAt = null; });
 
-  function resize() {
-    W = hero.clientWidth; H = hero.clientHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+  // A phone fires resize every time its address bar slides away, and the
+  // hero is sized in svh, which that bar does not touch: the box is the same
+  // size before and after. Rebuilding on it threw every stem away and grew a
+  // new meadow mid-scroll, which read as the hero restarting.
+  var lastW = -1, lastH = -1, lastDPR = -1;
+  function resize(force) {
+    var w = hero.clientWidth, h = hero.clientHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (force !== true && w === lastW && h === lastH && dpr === lastDPR) return;
+    lastW = w; lastH = h; lastDPR = dpr;
+    W = w; H = h; DPR = dpr;
     [document.getElementById('ascii'), mc, bc].forEach(function (cv) {
       cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -1520,7 +1554,8 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
 
   window.meadow = {
     get stems() { return stems; }, get flyers() { return flyers; },
-    get ripples() { return ripples; }, get mouse() { return mouse; }, rebuild: resize
+    get ripples() { return ripples; }, get mouse() { return mouse; },
+    rebuild: function () { resize(true); }
   };
 
   resize();
