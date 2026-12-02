@@ -116,11 +116,31 @@
 /* The yellow that moved sides, tucked under the big pink arc. */
 .hero26 .orb--g{width:5vh;height:5vh;top:28%;right:4%}
 
-/* A phone gets the two big ones and nothing else: six circles on a 375px
-   screen is not colour, it is weather. */
+/* A phone is not the desktop composition shrunk. The two big ones claim the
+   top right and the bottom left outright, the lede runs nearly the full
+   width, and the one dotted component fills the middle, so the small circles
+   go in the four gaps that are actually free: the strip above the standfirst,
+   the margin beside the headline, the band above the component, and the floor
+   under it. Measured against the text's own rects, not its boxes, which span
+   the full width and would say everything collides.
+
+   Five rather than seven. One of the pinks sits out: six small circles on a
+   375px screen is not colour, it is weather. */
 @media (max-width:760px){
-  .hero26 .orb--a{width:34vh;height:34vh;top:-9%;right:-22%}
-  .hero26 .orb--b{width:28vh;height:28vh;bottom:-8%;left:-20%}
-  .hero26 .orb--c,.hero26 .orb--d,.hero26 .orb--e,
-  .hero26 .orb--f,.hero26 .orb--g{display:none}
+  /* Both large ones rise from the bottom corners. On a desktop the pink can
+     sit top right because the headline ends 230px short of the edge; at 375px
+     the words use the whole width, and up there it covered eleven separate
+     runs of text, "Designer" and "mobile" among them. The bottom is the only
+     place a circle that size can be without being on a word. */
+  .hero26 .orb--a{width:30vh;height:30vh;top:auto;bottom:-16%;right:-28%}
+  .hero26 .orb--b{width:26vh;height:26vh;bottom:-14%;left:-22%}
+  /* So the top gets its colour from small ones instead: two at the corners,
+     clear of the standfirst, which is centred and narrow. */
+  .hero26 .orb--c{width:30px;height:30px;top:14px;left:16px;right:auto}
+  .hero26 .orb--e{width:26px;height:26px;top:14px;right:16px;left:auto}
+  /* And two more in the band between the body copy and the component, which
+     is the one gap in the middle of the page wide enough to hold them. */
+  .hero26 .orb--d{width:26px;height:26px;top:43%;bottom:auto;right:9%}
+  .hero26 .orb--g{width:22px;height:22px;top:44%;bottom:auto;right:auto;left:7%}
+  .hero26 .orb--f{display:none}
 }
