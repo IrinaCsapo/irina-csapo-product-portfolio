@@ -4,20 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Hero test — About, e-waste drift</title>
+<title>Hero test — About, three small delights</title>
 
 <!-- A sandbox, not a page of the site. Nothing links here and it is noindexed.
 
-     The About page says "I create techno analogue collages out of e-waste
-     components" and then shows none. This fills the empty gradient around
-     the portrait with the components themselves: resistors, capacitors,
-     chips, a crystal can, a length of ribbon cable, fragments of board
-     trace, drifting slowly as though suspended.
+     Three small things, none of them floating about in the middle of the page:
 
-     They are drawn, not photographed. Every one is a few paths on a canvas,
-     so they cost nothing to load, scale to any screen, and can be recoloured
-     from the site's own palette. The real page's gradient and portrait are
-     used here so the thing is judged against what it would actually sit on.
+     1. The full stop in "Hello you." is the same pink dot as the one in the
+        wordmark. It arrives with a bounce and then leans toward the pointer,
+        a few pixels at most.
+
+     2. Each of the five lines gets a glyph of its own on hover: a cursor for
+        the product work, a sparkle for the AI, a ringed planet for Cosmic
+        Pets, a chip for the e-waste collages, an aperture for the
+        photography. The arrow darts forward and the glyph takes its place.
+
+     3. The portrait's halo turns. It is already sitting in a rainbow; this
+        makes the rainbow move, very slowly, and bloom when the pointer comes
+        near.
 
      The panel at the bottom right is for tuning and would not ship. -->
 
@@ -33,9 +37,12 @@
   --grey-1:#3b4661;
   --grey-2:#7c8499;
   --grey-4:#cbd0df;
-  --haze:#f4f5f9;
   --f:"Albert Sans",system-ui,sans-serif;
   --nav-h:87px;
+  /* The three dials, so the panel and the stylesheet cannot disagree. */
+  --halo-strength:.62;
+  --halo-seconds:38s;
+  --halo-near:0;            /* 0 at rest, 1 with the pointer on the portrait */
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -68,25 +75,63 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
   background:#fff url(../../assets/images/661ae61e0872119944d42484_hero-bg-image-v1-web.webp)
     100% 0 / cover no-repeat;
   padding:56px 3% 64px}
-
-/* The drift sits on the gradient and under everything that has to be read. */
-.hero__drift{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
-
 .hero__inner{position:relative;z-index:2;width:100%;max-width:1290px;margin-inline:auto;
   display:flex;align-items:center;gap:clamp(24px,4vw,72px)}
-
 .hero__text{flex:1 1 56%;min-width:0}
+
 .hero h1{font-size:clamp(54px,8.4vw,120px);line-height:.88;font-weight:700;
   letter-spacing:-.025em;margin:0 0 28px;color:var(--midnight-blue)}
-.hero h1 i{color:var(--deep-pink);font-style:normal}
+
+/* ---------- 1. the full stop -------------------------------------------- */
+/* It is the glyph, not a circle drawn over it: the same full stop the
+   headline always had, just able to move. inline-block is what lets it take
+   a transform at all, and the origin sits low so a bounce reads as landing
+   rather than as floating. */
+.hero h1 .dot{display:inline-block;color:var(--deep-pink);font-style:normal;
+  transform-origin:50% 78%;will-change:transform}
+
 .lede{font-size:17px;line-height:1.55;color:var(--grey-1);margin:0 0 26px;max-width:46ch}
 .lede b{color:var(--midnight-blue);font-weight:700}
 
+/* ---------- 2. five lines, five glyphs ---------------------------------- */
+
 .lines{list-style:none;margin:0 0 32px;padding:0;display:grid;gap:14px}
-.lines li{display:grid;grid-template-columns:30px 1fr;align-items:start}
-.lines .arrow{color:var(--deep-pink);font-size:17px;line-height:1.45;
-  transition:translate .22s cubic-bezier(.34,1.5,.64,1)}
-.lines li:hover .arrow{translate:5px 0}
+/* The gutter holds both marks at once, so neither moves the words when it
+   appears. The arrow darts right and the glyph takes the place it left. */
+.lines li{display:grid;grid-template-columns:46px 1fr;align-items:start}
+.lines li:focus-visible{outline:2px solid var(--deep-pink);outline-offset:4px;
+  border-radius:4px}
+.lines .mark{position:relative;height:1.45em;display:block}
+.lines .arrow,.lines .glyph{position:absolute;top:50%;left:0;line-height:1;
+  color:var(--deep-pink)}
+.lines .arrow{font-size:17px;translate:0 -50%;
+  transition:translate .26s cubic-bezier(.34,1.5,.64,1),opacity .2s}
+.lines .glyph{width:19px;height:19px;translate:0 -50%;scale:.5;opacity:0;
+  transition:scale .3s cubic-bezier(.34,1.6,.64,1),opacity .22s}
+.lines .glyph svg{width:100%;height:100%;display:block;fill:currentColor}
+
+.lines li:hover .arrow,.lines li:focus-within .arrow{translate:23px -50%;opacity:.45}
+.lines li:hover .glyph,.lines li:focus-within .glyph{scale:1;opacity:1}
+/* Each glyph gets the one gesture that belongs to it, and only while the line
+   is hovered: a planet turns, a sparkle twinkles, an aperture stops down.
+   Nothing moves on its own. */
+.lines li:hover .glyph--planet svg,.lines li:focus-within .glyph--planet svg{
+  animation:turn 9s linear infinite}
+.lines li:hover .glyph--sparkle svg,.lines li:focus-within .glyph--sparkle svg{
+  animation:twinkle 1.5s ease-in-out infinite}
+.lines li:hover .glyph--aperture svg,.lines li:focus-within .glyph--aperture svg{
+  animation:stop-down 2.6s ease-in-out infinite}
+.lines li:hover .glyph--chip svg,.lines li:focus-within .glyph--chip svg{
+  animation:tick 2.2s ease-in-out infinite}
+.lines li:hover .glyph--cursor svg,.lines li:focus-within .glyph--cursor svg{
+  animation:nudge 1.5s ease-in-out infinite}
+
+@keyframes turn{to{rotate:360deg}}
+@keyframes twinkle{0%,100%{scale:1;opacity:1}50%{scale:.82;opacity:.62}}
+@keyframes stop-down{0%,100%{scale:1}50%{scale:.78;rotate:28deg}}
+@keyframes tick{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes nudge{0%,100%{translate:0 0}50%{translate:2px 2px}}
+
 .lines .role{font-size:16px;font-weight:700;line-height:1.45;color:var(--midnight-blue)}
 .lines .role em{color:var(--deep-pink);font-style:normal}
 .lines .note{font-size:15px;line-height:1.5;color:var(--grey-1)}
@@ -98,19 +143,43 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .btn--pink{background:var(--deep-pink);color:#fff}
 .btn--ghost{background:#fff;border-color:var(--main);color:var(--midnight-blue)}
 
-.hero__portrait{flex:0 0 clamp(240px,34vw,470px);aspect-ratio:1;border-radius:50%;
-  overflow:hidden;position:relative}
+/* ---------- 3. the halo ------------------------------------------------- */
+/* The halo cannot live inside the portrait: that is the element doing the
+   round crop, and anything inside it gets cropped too. So the frame holds
+   the halo and the portrait holds the picture. */
+.hero__frame{flex:0 0 clamp(240px,34vw,470px);aspect-ratio:1;position:relative;
+  display:grid;place-items:center}
+.hero__frame::before{content:"";position:absolute;inset:-6%;border-radius:50%;
+  background:conic-gradient(from 0deg,
+    #ff0091, #6b3df2, #27b3f2, #39d2a0, #f5a100, #ff5c3d, #ff0091);
+  filter:blur(30px);
+  opacity:calc(var(--halo-strength) * (1 + var(--halo-near) * .55));
+  scale:calc(1 + var(--halo-near) * .07);
+  animation:turn var(--halo-seconds) linear infinite;
+  transition:opacity .45s ease,scale .45s cubic-bezier(.34,1.4,.64,1)}
+/* A second, tighter ring that only shows itself as the pointer arrives, so
+   the bloom is a change in kind and not only in brightness. */
+.hero__frame::after{content:"";position:absolute;inset:-1.5%;border-radius:50%;
+  background:conic-gradient(from 180deg,
+    #ff0091, #f5a100, #27b3f2, #6b3df2, #ff0091);
+  filter:blur(11px);
+  opacity:calc(var(--halo-near) * .5);
+  animation:turn calc(var(--halo-seconds) * .62) linear infinite reverse;
+  transition:opacity .45s ease}
+
+.hero__portrait{position:relative;width:100%;height:100%;border-radius:50%;
+  overflow:hidden}
 .hero__portrait img{width:100%;height:100%;object-fit:cover;display:block}
 
 @media (max-width:900px){
-  .hero__inner{flex-direction:column-reverse;align-items:center;text-align:left}
-  .hero__portrait{flex:0 0 auto;width:min(68vw,320px)}
+  .hero__inner{flex-direction:column-reverse;align-items:center}
+  .hero__frame{flex:0 0 auto;width:min(68vw,320px)}
   .hero__text{width:100%}
 }
 
 /* ---------- the tuning panel, which would not ship ---------------------- */
 
-.panel{position:fixed;right:14px;bottom:14px;z-index:40;width:224px;
+.panel{position:fixed;right:14px;bottom:14px;z-index:40;width:226px;
   background:rgba(255,255,255,.93);backdrop-filter:blur(8px);
   border:1px solid var(--grey-4);border-radius:14px;padding:12px 14px;
   font-size:12px;color:var(--grey-1);box-shadow:0 8px 30px rgba(0,6,69,.1)}
@@ -120,20 +189,19 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 .panel .row{display:flex;justify-content:space-between;margin-bottom:3px}
 .panel b{color:var(--midnight-blue);font-variant-numeric:tabular-nums;font-weight:600}
 .panel input[type=range]{width:100%;accent-color:var(--deep-pink);margin:0}
-.panel .check{display:flex;align-items:center;gap:7px;margin-bottom:8px}
-.panel .check input{accent-color:var(--deep-pink)}
 .panel button{width:100%;min-height:32px;border:1px solid var(--grey-4);border-radius:8px;
   background:#fff;font-family:var(--f);font-size:12px;font-weight:600;
   color:var(--midnight-blue);cursor:pointer}
 .panel .hint{margin:9px 0 0;font-size:11px;line-height:1.4;color:var(--grey-2)}
 @media (max-width:640px){ .panel{display:none} }
 
-/* While the contact sheet is up the page gets out of the way, so the parts
-   can be judged on their own. Sandbox only. */
-.hero.is-sheet .hero__inner{opacity:.08}
-.hero.is-sheet .hero__drift{z-index:3}
-
-@media (prefers-reduced-motion:reduce){ .lines .arrow{transition:none} }
+/* None of this is load-bearing, so under reduced motion it all simply stops.
+   The halo holds still at its colour, the glyphs appear without gesture, and
+   the full stop sits where it always did. */
+@media (prefers-reduced-motion:reduce){
+  .hero__frame::before,.hero__frame::after,.lines .glyph svg{animation:none}
+  .lines .arrow,.lines .glyph{transition-duration:.01ms}
+}
 </style>
 </head>
 <body>
@@ -151,35 +219,92 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
   </div>
 </header>
 
-<section class="hero" id="hero">
-  <canvas class="hero__drift" id="drift" aria-hidden="true"></canvas>
+<!-- The five glyphs, defined once and used by reference. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="g-cursor" viewBox="0 0 20 20">
+      <path d="M4.2 2.2 15.8 10.5 10.2 11.1 12.8 16.5 10.4 17.6 7.8 12.2 4.2 15.6Z"/>
+    </symbol>
+    <symbol id="g-sparkle" viewBox="0 0 32 32">
+      <path d="M13 2c.4 4.2 1.4 6.9 3 8.5 1.6 1.6 4.3 2.6 8.5 3-4.2.4-6.9 1.4-8.5 3-1.6 1.6-2.6 4.3-3 8.5-.4-4.2-1.4-6.9-3-8.5-1.6-1.6-4.3-2.6-8.5-3 4.2-.4 6.9-1.4 8.5-3C11.6 8.9 12.6 6.2 13 2Z"/>
+      <path d="M25 18c.2 2.2.7 3.6 1.5 4.4.8.8 2.2 1.3 4.5 1.6-2.3.2-3.7.7-4.5 1.5-.8.8-1.3 2.2-1.5 4.5-.2-2.3-.7-3.7-1.5-4.5-.8-.8-2.2-1.3-4.5-1.5 2.3-.2 3.7-.7 4.5-1.6.8-.8 1.3-2.2 1.5-4.4Z"/>
+    </symbol>
+    <symbol id="g-planet" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="5"/>
+      <ellipse cx="10" cy="10" rx="9" ry="3.3" transform="rotate(-24 10 10)"
+               fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="g-chip" viewBox="0 0 20 20">
+      <rect x="5.6" y="5.6" width="8.8" height="8.8" rx="1.6"/>
+      <rect x="7.2" y="2.1" width="1.5" height="3" rx=".6"/>
+      <rect x="11.3" y="2.1" width="1.5" height="3" rx=".6"/>
+      <rect x="7.2" y="14.9" width="1.5" height="3" rx=".6"/>
+      <rect x="11.3" y="14.9" width="1.5" height="3" rx=".6"/>
+      <rect x="2.1" y="7.2" width="3" height="1.5" rx=".6"/>
+      <rect x="2.1" y="11.3" width="3" height="1.5" rx=".6"/>
+      <rect x="14.9" y="7.2" width="3" height="1.5" rx=".6"/>
+      <rect x="14.9" y="11.3" width="3" height="1.5" rx=".6"/>
+    </symbol>
+    <symbol id="g-aperture" viewBox="0 0 20 20">
+      <path fill="none" stroke="currentColor" stroke-width="1.6"
+            d="M10 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            d="M10 10 3.1 7.6M10 10l5-5.4M10 10l4.2 6.2M10 10 3.6 13.4M10 10h7.7"/>
+    </symbol>
+  </defs>
+</svg>
 
+<section class="hero" id="hero">
   <div class="hero__inner">
     <div class="hero__text" id="heroText">
-      <h1>Hello you<i>.</i></h1>
+      <h1>Hello you<i class="dot" id="dot">.</i></h1>
 
       <p class="lede">I&rsquo;m <b>Irina Csapo</b>, multidisciplinary designer and artist.
         Here&rsquo;s what I&rsquo;ve got going right now:</p>
 
       <ul class="lines">
-        <li><span class="arrow" aria-hidden="true">&rarr;</span>
+        <li tabindex="0">
+          <span class="mark" aria-hidden="true">
+            <span class="arrow">&rarr;</span>
+            <span class="glyph glyph--cursor"><svg><use href="#g-cursor"></use></svg></span>
+          </span>
           <span><span class="role">I&rsquo;m a <em>Senior Product Designer</em> working across
             fintech, fem-tech, healthcare and IoT</span><br>
             <span class="note">Right now I&rsquo;m designing, building and shipping AI-enabled
               products.</span></span></li>
-        <li><span class="arrow" aria-hidden="true">&rarr;</span>
+
+        <li tabindex="0">
+          <span class="mark" aria-hidden="true">
+            <span class="arrow">&rarr;</span>
+            <span class="glyph glyph--sparkle"><svg><use href="#g-sparkle"></use></svg></span>
+          </span>
           <span><span class="role">I am an <em>AI Designer at irina.love</em></span><br>
             <span class="note">I design and develop my own apps with AI</span></span></li>
-        <li><span class="arrow" aria-hidden="true">&rarr;</span>
+
+        <li tabindex="0">
+          <span class="mark" aria-hidden="true">
+            <span class="arrow">&rarr;</span>
+            <span class="glyph glyph--planet"><svg><use href="#g-planet"></use></svg></span>
+          </span>
           <span><span class="role">I moonlight as a <em>Cosmic Designer</em> for Cosmic
             Pets</span><br>
             <span class="note">I design and create cosmic intergalactic collages for
               pets</span></span></li>
-        <li><span class="arrow" aria-hidden="true">&rarr;</span>
+
+        <li tabindex="0">
+          <span class="mark" aria-hidden="true">
+            <span class="arrow">&rarr;</span>
+            <span class="glyph glyph--chip"><svg><use href="#g-chip"></use></svg></span>
+          </span>
           <span><span class="role">I&rsquo;m an artist at <em>Irina Csapo Art</em></span><br>
             <span class="note">I create techno analogue collages out of e-waste
               components</span></span></li>
-        <li><span class="arrow" aria-hidden="true">&rarr;</span>
+
+        <li tabindex="0">
+          <span class="mark" aria-hidden="true">
+            <span class="arrow">&rarr;</span>
+            <span class="glyph glyph--aperture"><svg><use href="#g-aperture"></use></svg></span>
+          </span>
           <span><span class="role">Occasionally, I&rsquo;m a <em>Portrait
             Photographer</em></span><br>
             <span class="note">I like taking photos of people</span></span></li>
@@ -191,30 +316,26 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
       </div>
     </div>
 
-    <div class="hero__portrait">
-      <img src="../../assets/images/6a97087662cf5ebfaac871ad_irina-csapo-linkedin-pic-round-2026.avif"
-           alt="" width="840" height="826">
+    <div class="hero__frame" id="frame">
+      <div class="hero__portrait">
+        <img src="../../assets/images/6a97087662cf5ebfaac871ad_irina-csapo-linkedin-pic-round-2026.avif"
+             alt="" width="840" height="826">
+      </div>
     </div>
   </div>
 </section>
 
 <aside class="panel">
-  <h2>E-waste drift</h2>
-  <label><span class="row">How many <b id="vCount">—</b></span>
-    <input type="range" id="sCount" min="6" max="70" step="1"></label>
-  <label><span class="row">Speed <b id="vSpeed">—</b></span>
-    <input type="range" id="sSpeed" min="0" max="250" step="5"></label>
-  <label><span class="row">Size <b id="vSize">—</b></span>
-    <input type="range" id="sSize" min="50" max="220" step="5"></label>
-  <label><span class="row">Weight <b id="vInk">—</b></span>
-    <input type="range" id="sInk" min="20" max="100" step="5"></label>
-  <div class="check"><input type="checkbox" id="cText" checked>
-    <label for="cText" style="margin:0">Keep off the words</label></div>
-  <div class="check"><input type="checkbox" id="cSheet">
-    <label for="cSheet" style="margin:0">Show every part</label></div>
-  <button type="button" id="bReseed">Reseed the scatter</button>
-  <p class="hint">Click the gradient for a pulse. Settings live in
-    <code>window.ewaste</code>.</p>
+  <h2>Three small things</h2>
+  <label><span class="row">Dot pull <b id="vPull">&mdash;</b></span>
+    <input type="range" id="sPull" min="0" max="18" step="1"></label>
+  <label><span class="row">Halo strength <b id="vHalo">&mdash;</b></span>
+    <input type="range" id="sHalo" min="0" max="110" step="5"></label>
+  <label><span class="row">Halo turn <b id="vSpin">&mdash;</b></span>
+    <input type="range" id="sSpin" min="8" max="90" step="2"></label>
+  <button type="button" id="bReplay">Replay the entrance</button>
+  <p class="hint">Hover a line for its glyph. Bring the pointer near the
+    portrait for the bloom.</p>
 </aside>
 
 <script>
@@ -222,434 +343,92 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
   "use strict";
 
   var hero = document.getElementById('hero');
-  var cv = document.getElementById('drift');
-  var cx = cv.getContext('2d');
-  var W = 0, H = 0, DPR = 1;
+  var dotEl = document.getElementById('dot');
+  var frame = document.getElementById('frame');
+  var root = document.documentElement;
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // No pointer push on a phone: every pointer that crosses the hero there is
-  // mid-scroll, and shoving the collage about on every swipe is the opposite
-  // of calm. Taps still pulse.
+  // No pointer following on a phone. Nothing hovers over a phone: anything
+  // crossing the hero there is mid-scroll.
   var handheld = window.matchMedia('(max-width: 760px), (pointer: coarse)');
 
-  // ---------- the palette --------------------------------------------------
-  // Real component colours, pulled toward the site's own: the board inks are
-  // her midnight blue rather than true black, and the plastics borrow the
-  // pink, blue and violet so the collage belongs to this page rather than to
-  // a parts catalogue.
-  var INK    = '#0b1033';   // moulded black, warmed toward the site's navy
-  var INK_2  = '#1b2250';
-  var TIN    = '#aeb4c7';   // tinned leads
-  var STEEL  = '#c6ccdb';   // a can's crimped shell
-  var GOLD   = '#d2a23c';   // plated pins
-  var COPPER = '#b87333';   // trace
-  var BEIGE  = '#ddcaa6';   // resistor body
-  var GLASS  = '#dde1ec';   // diode envelope
-  var PINK   = '#ff0091', BLUE = '#4b6bf5', VIOLET = '#6b3df2', TEAL = '#27b3f2';
-  var BANDS  = ['#6b4a2a', '#0b1033', '#c0392b', GOLD, '#2a7d4f', BLUE];
-  var PLASTIC = [PINK, BLUE, VIOLET, TEAL, '#ff5c3d', '#f5a100'];
+  var cfg = { pull: 9, halo: 0.62, spin: 38 };
 
-  function pick(a) { return a[(Math.random() * a.length) | 0]; }
-  function rnd(a, b) { return a + Math.random() * (b - a); }
+  // ---------- 1. the full stop --------------------------------------------
+  // A spring rather than a transition, because one spring does both jobs: the
+  // entrance is the spring starting from above and overshooting on its way to
+  // rest, and the lean is the same spring with its rest point moved. Damping
+  // is well under critical, so it settles with a bounce instead of creeping.
+  var dot = { x: 0, y: -46, vx: 0, vy: 0, s: 0.35, vs: 0 };
+  var want = { x: 0, y: 0, s: 1 };
+  var K = 210, D = 15.5;
 
-  // ---------- the parts ----------------------------------------------------
-  // Each one draws around its own origin in a roughly 40px-wide space, so a
-  // single scale puts them all at a comparable size. Leads are drawn first
-  // and bodies over them, as they sit in life.
-
-  function lead(x1, y1, x2, y2, w) {
-    cx.strokeStyle = TIN; cx.lineWidth = w || 1.6; cx.lineCap = 'round';
-    cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
-  }
-  function rrect(x, y, w, h, r) {
-    cx.beginPath();
-    if (cx.roundRect) { cx.roundRect(x, y, w, h, r); return; }
-    cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r);
-    cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r);
-    cx.arcTo(x, y, x + w, y, r); cx.closePath();
+  function springStep(dt) {
+    var ax = (want.x - dot.x) * K - dot.vx * D;
+    var ay = (want.y - dot.y) * K - dot.vy * D;
+    var as = (want.s - dot.s) * K - dot.vs * D;
+    dot.vx += ax * dt; dot.vy += ay * dt; dot.vs += as * dt;
+    dot.x += dot.vx * dt; dot.y += dot.vy * dt; dot.s += dot.vs * dt;
+    dotEl.style.transform =
+      'translate(' + dot.x.toFixed(2) + 'px,' + dot.y.toFixed(2) + 'px) ' +
+      'scale(' + dot.s.toFixed(3) + ')';
   }
 
-  var PARTS = [
-    // A quarter-watt resistor, bands and all.
-    ['resistor', function (p) {
-      lead(-25, 0, 25, 0);
-      cx.fillStyle = BEIGE; rrect(-14, -5, 28, 10, 5); cx.fill();
-      for (var i = 0; i < 4; i++) {
-        cx.fillStyle = p.bands[i];
-        cx.fillRect(-9 + i * 5.4, -5, 2.4, 10);
-      }
-      cx.fillStyle = 'rgba(255,255,255,.22)';
-      cx.fillRect(-14, -5, 28, 2.4);
-    }],
-
-    // An electrolytic can, stripe and minus sign down one side.
-    ['cap-electrolytic', function (p) {
-      lead(-4, 10, -4, 21); lead(4, 10, 4, 21);
-      cx.fillStyle = p.body; rrect(-9, -12, 18, 23, 3.5); cx.fill();
-      cx.fillStyle = 'rgba(255,255,255,.8)';
-      cx.fillRect(2.5, -12, 5, 23);
-      cx.fillStyle = p.body;
-      cx.fillRect(4, -3.5, 2.4, 1.6); cx.fillRect(4, 0.5, 2.4, 1.6);
-      cx.fillStyle = 'rgba(255,255,255,.16)';
-      cx.fillRect(-9, -12, 18, 3);
-    }],
-
-    // A ceramic disc, the little orange lozenge on every old board.
-    ['cap-ceramic', function (p) {
-      lead(-3.5, 5, -3.5, 16); lead(3.5, 5, 3.5, 16);
-      cx.fillStyle = p.body;
-      cx.beginPath(); cx.ellipse(0, -1, 9, 7.5, 0, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = 'rgba(255,255,255,.3)';
-      cx.beginPath(); cx.ellipse(-2.6, -4, 3.4, 2.2, -0.5, 0, Math.PI * 2); cx.fill();
-    }],
-
-    // A small DIP chip: eight legs, a notch and the dot beside pin one.
-    ['chip', function () {
-      var i;
-      for (i = 0; i < 4; i++) {
-        cx.fillStyle = TIN;
-        cx.fillRect(-13 + i * 8, -14, 3.4, 5);
-        cx.fillRect(-13 + i * 8, 9, 3.4, 5);
-      }
-      cx.fillStyle = INK; rrect(-17, -9.5, 34, 19, 2.5); cx.fill();
-      cx.strokeStyle = 'rgba(255,255,255,.3)'; cx.lineWidth = 1;
-      cx.beginPath(); cx.arc(-17, 0, 3.4, -Math.PI / 2, Math.PI / 2); cx.stroke();
-      cx.fillStyle = 'rgba(255,255,255,.42)';
-      cx.beginPath(); cx.arc(-12, 5, 1.5, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = 'rgba(255,255,255,.18)';
-      cx.fillRect(-6, -4.5, 16, 1.6); cx.fillRect(-6, -1, 11, 1.6);
-    }],
-
-    // A TO-92 transistor: flat face, three splayed legs.
-    ['transistor', function () {
-      lead(-5, 7, -6.5, 19); lead(0, 7, 0, 19); lead(5, 7, 6.5, 19);
-      cx.fillStyle = INK;
-      cx.beginPath();
-      cx.arc(0, 0, 9, Math.PI * 0.82, Math.PI * 0.18);
-      cx.closePath(); cx.fill();
-      cx.fillStyle = 'rgba(255,255,255,.2)';
-      cx.beginPath(); cx.ellipse(-3, -3.5, 3.6, 2.4, -0.6, 0, Math.PI * 2); cx.fill();
-    }],
-
-    // An LED, lit. The long leg is the anode, as it should be.
-    ['led', function (p) {
-      lead(-3.5, 6, -3.5, 16); lead(3.5, 6, 3.5, 21);
-      cx.fillStyle = p.body;
-      cx.beginPath();
-      cx.arc(0, 0, 7.5, Math.PI, 0); cx.lineTo(7.5, 6); cx.lineTo(-7.5, 6);
-      cx.closePath(); cx.fill();
-      cx.fillStyle = 'rgba(255,255,255,.45)';
-      cx.beginPath(); cx.ellipse(-2.4, -2.6, 2.8, 3.6, -0.4, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = p.body; cx.globalAlpha *= 0.3;
-      cx.beginPath(); cx.arc(0, 0, 13, 0, Math.PI * 2); cx.fill();
-      cx.globalAlpha /= 0.3;
-    }],
-
-    // A glass diode with its cathode band.
-    ['diode', function () {
-      lead(-22, 0, 22, 0);
-      cx.fillStyle = GLASS; rrect(-11, -4, 22, 8, 2.5); cx.fill();
-      cx.fillStyle = INK; cx.fillRect(5, -4, 3.2, 8);
-      cx.fillStyle = 'rgba(11,16,51,.25)';
-      cx.beginPath(); cx.ellipse(-3, 0, 3.6, 2.6, 0, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(-11, -4, 22, 2);
-    }],
-
-    // A crystal can, crimped lid and all.
-    ['crystal', function () {
-      lead(-4.5, 7, -4.5, 18); lead(4.5, 7, 4.5, 18);
-      cx.fillStyle = STEEL; rrect(-13, -8, 26, 15, 7); cx.fill();
-      cx.strokeStyle = 'rgba(11,16,51,.3)'; cx.lineWidth = 1;
-      rrect(-10.5, -5.5, 21, 10, 5); cx.stroke();
-      cx.fillStyle = 'rgba(255,255,255,.55)';
-      cx.fillRect(-10, -7, 20, 2.2);
-    }],
-
-    // A length of pin header, gold on black.
-    ['header', function () {
-      cx.fillStyle = INK; rrect(-16, -3, 32, 9, 1.5); cx.fill();
-      for (var i = 0; i < 4; i++) {
-        cx.fillStyle = GOLD;
-        cx.fillRect(-13 + i * 8, -13, 3.2, 12);
-        cx.fillStyle = 'rgba(255,255,255,.35)';
-        cx.fillRect(-13 + i * 8, -13, 1.1, 12);
-      }
-    }],
-
-    // A fragment of board: a trace with its right-angle bend and two vias.
-    ['trace', function (p) {
-      cx.strokeStyle = p.body; cx.lineWidth = 2.6;
-      cx.lineCap = 'round'; cx.lineJoin = 'round';
-      cx.beginPath();
-      cx.moveTo(-20, 8); cx.lineTo(-6, 8); cx.lineTo(4, -2); cx.lineTo(20, -2);
-      cx.stroke();
-      [[-20, 8], [20, -2]].forEach(function (v) {
-        cx.fillStyle = p.body;
-        cx.beginPath(); cx.arc(v[0], v[1], 4.4, 0, Math.PI * 2); cx.fill();
-        cx.fillStyle = 'rgba(255,255,255,.85)';
-        cx.beginPath(); cx.arc(v[0], v[1], 1.9, 0, Math.PI * 2); cx.fill();
-      });
-    }],
-
-    // A torn-off length of ribbon cable, every conductor its own colour.
-    ['ribbon', function (p) {
-      for (var i = 0; i < 6; i++) {
-        cx.strokeStyle = p.ribbon[i]; cx.lineWidth = 2.2; cx.lineCap = 'butt';
-        cx.beginPath();
-        cx.moveTo(-21, -7 + i * 2.8);
-        cx.bezierCurveTo(-7, -9 + i * 2.8, 7, -4 + i * 2.8, 21, -6 + i * 2.8);
-        cx.stroke();
-      }
-    }],
-
-    // A tactile switch, the little square with the round cap.
-    ['switch', function () {
-      cx.fillStyle = INK_2; rrect(-9, -9, 18, 18, 2); cx.fill();
-      cx.fillStyle = TIN;
-      cx.fillRect(-12, -7, 3.4, 4); cx.fillRect(8.6, -7, 3.4, 4);
-      cx.fillRect(-12, 3, 3.4, 4); cx.fillRect(8.6, 3, 3.4, 4);
-      cx.fillStyle = '#dfe3ee';
-      cx.beginPath(); cx.arc(0, 0, 4.6, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = 'rgba(11,16,51,.22)';
-      cx.beginPath(); cx.arc(0, 0.8, 4.6, 0, Math.PI); cx.fill();
-    }]
-  ];
-
-  // ---------- the drift ----------------------------------------------------
-
-  var cfg = { count: 34, speed: 1, size: 1.15, ink: 0.72, avoidText: true };
-  var sheet = false;                 // the contact sheet, for judging the parts
-  var bits = [], boxes = [], pulses = [];
-  var mouse = { x: -9999, y: -9999, on: false };
-  var REACH = 150;
-
-  function makeBit() {
-    var kind = (Math.random() * PARTS.length) | 0;
-    // Depth decides everything that should agree: the far ones are smaller,
-    // paler and slower, and they turn more lazily.
-    var depth = Math.random();
-    return {
-      kind: kind,
-      x: rnd(0, W), y: rnd(0, H),
-      depth: depth,
-      s: (0.55 + depth * 0.95),
-      vx: rnd(-7, 7) * (0.4 + depth), vy: rnd(-11, -3) * (0.4 + depth),
-      rot: rnd(-Math.PI, Math.PI), spin: rnd(-0.16, 0.16) * (0.3 + depth),
-      wob: rnd(0, Math.PI * 2), wobRate: rnd(0.25, 0.65),
-      ox: 0, oy: 0, dx: 0, dy: 0,            // pointer displacement and its velocity
-      body: pick(PLASTIC),
-      bands: [pick(BANDS), pick(BANDS), pick(BANDS), GOLD],
-      ribbon: (function () {
-        var o = []; for (var i = 0; i < 6; i++) o.push(pick(PLASTIC.concat([COPPER, INK])));
-        return o;
-      })()
-    };
+  function replay() {
+    dot.x = 0; dot.y = -46; dot.vx = 0; dot.vy = 0; dot.s = 0.35; dot.vs = 0;
   }
 
-  // A phone gets fewer and smaller. The same 34 at the same scale crowd a
-  // 375px screen, where the text takes nearly all of it and the pieces have
-  // nowhere clear to be. Set once, before the panel is touched.
-  var tuned = false;
-  function tuneForWidth() {
-    if (tuned || !W) return;
-    tuned = true;
-    if (W < 760) { cfg.count = 16; cfg.size = 0.8; }
-  }
+  // ---------- 3. the halo, and the pointer that feeds both ----------------
 
-  function seed() {
-    tuneForWidth();
-    bits = [];
-    for (var i = 0; i < cfg.count; i++) bits.push(makeBit());
-  }
-
-  // Where the words are, measured rather than guessed, so nothing drifts
-  // across a line of body copy and makes it unreadable.
-  function measureText() {
-    boxes = [];
-    var hb = hero.getBoundingClientRect();
-    hero.querySelectorAll('#heroText h1, #heroText .lede, #heroText .lines li, #heroText .btn')
-      .forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        boxes.push({ l: r.left - hb.left, t: r.top - hb.top,
-                     r: r.right - hb.left, b: r.bottom - hb.top });
-      });
-  }
-
-  // 1 in clear air, falling to a sixth of that over the words: enough to
-  // keep every line readable, not so little that the piece blinks out of
-  // existence as it crosses. It reads as passing behind the type.
-  var FLOOR = 0.16;
-  function clarity(x, y) {
-    if (!cfg.avoidText || sheet) return 1;
-    var worst = 1, pad = 30;
-    for (var i = 0; i < boxes.length; i++) {
-      var b = boxes[i];
-      var dx = Math.max(b.l - x, 0, x - b.r);
-      var dy = Math.max(b.t - y, 0, y - b.b);
-      var d = Math.hypot(dx, dy);
-      if (d < pad) worst = Math.min(worst, FLOOR + (1 - FLOOR) * (d / pad));
-    }
-    return worst;
-  }
-
-  // One of each part, laid out in a grid and held still, so the drawings can
-  // be judged on their own rather than caught mid-drift.
-  function layOutSheet() {
-    var cols = 4, rows = Math.ceil(PARTS.length / cols);
-    // Held to the left three quarters so the last of them does not end up
-    // behind the tuning panel in the corner.
-    var span = W * 0.74, gw = span / cols, gh = Math.min(H / (rows + 1), 150);
-    bits = [];
-    for (var i = 0; i < PARTS.length; i++) {
-      var b = makeBit();
-      b.kind = i; b.depth = 1; b.s = 1.5;
-      b.x = W * 0.04 + gw * ((i % cols) + 0.5);
-      b.y = H * 0.5 + gh * (Math.floor(i / cols) - (rows - 1) / 2);
-      b.rot = 0; b.spin = 0; b.vx = 0; b.vy = 0; b.ox = 0; b.oy = 0;
-      bits.push(b);
-    }
-  }
-
-  function step(dt, t) {
-    if (sheet) return;
-    var i, p;
-    for (i = pulses.length - 1; i >= 0; i--) {
-      if ((t - pulses[i].t0) / 1000 > 1.3) pulses.splice(i, 1);
-    }
-
-    for (i = 0; i < bits.length; i++) {
-      p = bits[i];
-      p.wob += dt * p.wobRate;
-      p.x += (p.vx + Math.cos(p.wob) * 5) * dt * cfg.speed;
-      p.y += (p.vy + Math.sin(p.wob * 0.7) * 4) * dt * cfg.speed;
-      p.rot += p.spin * dt * cfg.speed;
-
-      var reach = 60 * p.s * cfg.size;
-      if (p.x < -reach) p.x = W + reach;
-      if (p.x > W + reach) p.x = -reach;
-      if (p.y < -reach) p.y = H + reach;
-      if (p.y > H + reach) p.y = -reach;
-
-      // The pointer leans on what it passes, and a spring puts it back.
-      if (mouse.on) {
-        var mdx = p.x + p.ox - mouse.x, mdy = p.y + p.oy - mouse.y;
-        var md = Math.hypot(mdx, mdy);
-        if (md < REACH && md > 0.01) {
-          var f = 1 - md / REACH;
-          var push = f * f * 620 * dt * (0.5 + p.depth);
-          p.dx += (mdx / md) * push;
-          p.dy += (mdy / md) * push;
-        }
-      }
-      for (var k = 0; k < pulses.length; k++) {
-        var pu = pulses[k];
-        var age = (t - pu.t0) / 1000;
-        var ring = age * 820, band = 150;
-        var pdx = p.x - pu.x, pdy = p.y - pu.y, pd = Math.hypot(pdx, pdy);
-        var off = Math.abs(pd - ring);
-        if (off < band && pd > 0.01) {
-          var str = (1 - off / band) * (1 - age / 1.3) * 1500 * dt;
-          p.dx += (pdx / pd) * str;
-          p.dy += (pdy / pd) * str;
-        }
-      }
-      p.dx += -p.ox * 26 * dt;
-      p.dy += -p.oy * 26 * dt;
-      var damp = Math.pow(0.12, dt);
-      p.dx *= damp; p.dy *= damp;
-      p.ox += p.dx * dt; p.oy += p.dy * dt;
-    }
-  }
-
-  function draw() {
-    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    cx.clearRect(0, 0, W, H);
-    for (var i = 0; i < bits.length; i++) {
-      var p = bits[i];
-      var x = p.x + p.ox, y = p.y + p.oy;
-      var a = (0.3 + p.depth * 0.7) * cfg.ink * clarity(x, y);
-      if (a < 0.015) continue;
-      cx.save();
-      cx.globalAlpha = a;
-      cx.translate(x, y);
-      cx.rotate(p.rot);
-      cx.scale(p.s * cfg.size, p.s * cfg.size);
-      // A soft shadow is what makes these read as pieces laid on the page
-      // rather than as drawings printed into it.
-      cx.shadowColor = 'rgba(11,16,51,' + (0.16 + p.depth * 0.14).toFixed(3) + ')';
-      cx.shadowBlur = 7 + p.depth * 9;
-      cx.shadowOffsetY = 2 + p.depth * 3;
-      PARTS[p.kind][1](p);
-      cx.restore();
-    }
-  }
-
-  // ---------- size, input, loop -------------------------------------------
-
-  var lastW = -1, lastH = -1, lastDPR = -1;
-  function resize(force) {
-    var w = hero.clientWidth, h = hero.clientHeight;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // A phone fires resize whenever its address bar slides away, and the hero
-    // is sized in svh, which that bar does not touch. Rebuilding on it would
-    // throw the whole collage away mid-scroll.
-    if (force !== true && w === lastW && h === lastH && dpr === lastDPR) return;
-    var first = lastW < 0;
-    lastW = w; lastH = h; lastDPR = dpr;
-    W = w; H = h; DPR = dpr;
-    cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
-    cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    measureText();
-    if (first || force === true) seed();
-  }
+  var near = 0, nearWant = 0;
 
   hero.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch' || handheld.matches) return;
-    var r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true;
-  });
-  hero.addEventListener('pointerleave', function () { mouse.on = false; });
 
-  function pulse(clientX, clientY) {
-    var r = hero.getBoundingClientRect();
-    pulses.push({ x: clientX - r.left, y: clientY - r.top, t0: performance.now() });
-    if (pulses.length > 4) pulses.shift();
-  }
-  var tapAt = null;
-  hero.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('a, button, input')) return;
-    if (e.pointerType === 'touch') {
-      tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
-      return;
-    }
-    pulse(e.clientX, e.clientY);
-  });
-  hero.addEventListener('pointerup', function (e) {
-    if (e.pointerType !== 'touch' || !tapAt) return;
-    if (Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 12 &&
-        performance.now() - tapAt.t < 500) pulse(e.clientX, e.clientY);
-    tapAt = null;
-  });
-  hero.addEventListener('pointercancel', function () { tapAt = null; });
+    // The dot leans a fraction of the way toward the pointer and no further
+    // than the dial allows, so it reads as attention rather than as something
+    // being dragged about.
+    var d = dotEl.getBoundingClientRect();
+    var dx = e.clientX - (d.left + d.width / 2);
+    var dy = e.clientY - (d.top + d.height / 2);
+    var dist = Math.hypot(dx, dy) || 1;
+    var lean = Math.min(cfg.pull, dist * 0.085);
+    want.x = dx / dist * lean;
+    want.y = dy / dist * lean;
+    // and swells a little when the pointer is right on it
+    want.s = dist < 90 ? 1 + (1 - dist / 90) * 0.22 : 1;
 
-  var rt;
-  window.addEventListener('resize', function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () { resize(); measureText(); }, 150);
+    // The halo blooms over the last stretch of the way in, measured against
+    // the portrait's own centre and radius so it holds at any size.
+    var f = frame.getBoundingClientRect();
+    var fdx = e.clientX - (f.left + f.width / 2);
+    var fdy = e.clientY - (f.top + f.height / 2);
+    var fd = Math.hypot(fdx, fdy) / (f.width / 2);
+    nearWant = Math.max(0, Math.min(1, (1.55 - fd) / 0.6));
   });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureText);
+
+  hero.addEventListener('pointerleave', function () {
+    want.x = 0; want.y = 0; want.s = 1; nearWant = 0;
+  });
+
+  // ---------- the loop ----------------------------------------------------
 
   var last = performance.now();
-  function frame(now) {
-    requestAnimationFrame(frame);
+  function loop(now) {
+    requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
     last = now;
-    if (!reduced.matches) step(dt, now);
-    draw();
+    if (!reduced.matches) springStep(dt);
+    near += (nearWant - near) * Math.min(1, dt * 7);
+    root.style.setProperty('--halo-near', near.toFixed(3));
   }
 
   // ---------- the tuning panel --------------------------------------------
 
+  function apply() {
+    root.style.setProperty('--halo-strength', cfg.halo.toFixed(2));
+    root.style.setProperty('--halo-seconds', cfg.spin + 's');
+  }
   function wire(id, vid, key, scale, fmt) {
     var s = document.getElementById(id), v = document.getElementById(vid);
     s.value = Math.round(cfg[key] * scale);
@@ -657,40 +436,19 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
     s.addEventListener('input', function () {
       cfg[key] = (+s.value) / scale;
       v.textContent = fmt(cfg[key]);
-      if (key === 'count') {
-        while (bits.length < cfg.count) bits.push(makeBit());
-        bits.length = Math.round(cfg.count);
-      }
+      apply();
     });
   }
-  resize();                              // seeds, which settles the defaults
-  wire('sCount', 'vCount', 'count', 1, function (x) { return Math.round(x); });
-  wire('sSpeed', 'vSpeed', 'speed', 100, function (x) { return x.toFixed(2) + '×'; });
-  wire('sSize', 'vSize', 'size', 100, function (x) { return x.toFixed(2) + '×'; });
-  wire('sInk', 'vInk', 'ink', 100, function (x) { return Math.round(x * 100) + '%'; });
-  document.getElementById('cText').addEventListener('change', function (e) {
-    cfg.avoidText = e.target.checked;
-  });
-  document.getElementById('cSheet').addEventListener('change', function (e) {
-    sheet = e.target.checked;
-    hero.classList.toggle('is-sheet', sheet);
-    if (sheet) layOutSheet(); else seed();
-  });
-  document.getElementById('bReseed').addEventListener('click', function () {
-    if (sheet) layOutSheet(); else seed();
-  });
+  wire('sPull', 'vPull', 'pull', 1, function (x) { return Math.round(x) + 'px'; });
+  wire('sHalo', 'vHalo', 'halo', 100, function (x) { return Math.round(x * 100) + '%'; });
+  wire('sSpin', 'vSpin', 'spin', 1, function (x) { return Math.round(x) + 's'; });
+  document.getElementById('bReplay').addEventListener('click', replay);
 
-  window.ewaste = {
-    cfg: cfg,
-    get bits() { return bits; },
-    get boxes() { return boxes; },
-    kinds: PARTS.map(function (p) { return p[0]; }),
-    get sheet() { return sheet; },
-    reseed: seed,
-    rebuild: function () { resize(true); }
-  };
+  window.about = { cfg: cfg, dot: dot, get near() { return near; }, replay: replay };
 
-  requestAnimationFrame(frame);
+  apply();
+  if (reduced.matches) { dot.x = 0; dot.y = 0; dot.s = 1; springStep(0); }
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
