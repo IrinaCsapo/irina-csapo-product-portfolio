@@ -49,7 +49,10 @@
      and a sideways tear inside it. All three are off under
      prefers-reduced-motion, along with everything else.
 
-     The panel bottom left is for tuning and would not ship. -->
+     The panel bottom left is hers, not the visitor's: it is hidden unless
+     the address carries ?tune, and H and P do nothing without it. R still
+     replays the entrance for anyone. The dials it opens on are the ones
+     she settled on, so the panel and the page agree. -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,6 +119,7 @@ a{color:inherit}
   padding:12px 14px 13px;box-shadow:0 16px 40px rgba(0,6,69,.16);
   font-family:var(--mono);font-size:11px;color:var(--grey-1);
   max-height:calc(100vh - 28px);overflow:auto}
+.panel[hidden]{display:none}
 .panel h2{margin:0 0 9px;font-family:var(--f);font-size:12px;font-weight:700;
   letter-spacing:.08em;text-transform:uppercase;color:var(--midnight-blue)}
 /* It sits over the page, so it has to get out of the way. P, or the button. */
@@ -162,8 +166,7 @@ a{color:inherit}
       artist. I design, build and ship AI-enabled products, and make analogue
       collage out of e-waste.</p>
     <p class="hint">Sweep the pointer across her, or click.
-      The cells scatter and find their way back.<br>
-      <kbd>R</kbd> replays the entrance, <kbd>H</kbd> the halo, <kbd>P</kbd> the panel.</p>
+      The cells scatter and find their way back.</p>
   </div>
 
   <div class="portrait" id="box">
@@ -172,7 +175,7 @@ a{color:inherit}
   </div>
 </main>
 
-<div class="panel" id="panel">
+<div class="panel" id="panel" hidden>
   <button class="hide" id="hide" title="P">hide</button>
   <h2>Portrait</h2>
 
@@ -189,8 +192,8 @@ a{color:inherit}
     </select></div>
 
   <div class="row"><label>screen</label>
-    <input type="range" id="screen" min="0" max="100" step="5" value="40">
-    <span class="v" id="screenV">.40</span></div>
+    <input type="range" id="screen" min="0" max="100" step="5" value="100">
+    <span class="v" id="screenV">1.00</span></div>
 
   <div class="row"><label>mark</label>
     <select id="mode">
@@ -220,61 +223,61 @@ a{color:inherit}
     </select></div>
 
   <div class="row"><label>sat</label>
-    <input type="range" id="sat" min="100" max="260" step="10" value="175">
-    <span class="v" id="satV">1.75</span></div>
+    <input type="range" id="sat" min="100" max="260" step="10" value="260">
+    <span class="v" id="satV">2.60</span></div>
 
   <div class="row"><label>columns</label>
-    <input type="range" id="cell" min="30" max="220" step="5" value="95">
-    <span class="v" id="cellV">95</span></div>
+    <input type="range" id="cell" min="30" max="220" step="5" value="220">
+    <span class="v" id="cellV">220</span></div>
 
   <div class="row"><label>row h</label>
-    <input type="range" id="asp" min="100" max="220" step="5" value="160">
-    <span class="v" id="aspV">1.60</span></div>
+    <input type="range" id="asp" min="100" max="220" step="5" value="100">
+    <span class="v" id="aspV">1.00</span></div>
 
   <div class="row"><label>floor</label>
-    <input type="range" id="floor" min="0" max="40" step="1" value="5">
-    <span class="v" id="floorV">.05</span></div>
+    <input type="range" id="floor" min="0" max="40" step="1" value="0">
+    <span class="v" id="floorV">.00</span></div>
 
   <div class="row"><label>gamma</label>
-    <input type="range" id="gam" min="40" max="220" step="5" value="100">
-    <span class="v" id="gamV">1.00</span></div>
+    <input type="range" id="gam" min="40" max="220" step="5" value="75">
+    <span class="v" id="gamV">0.75</span></div>
 
   <h2 style="margin-top:12px">Dispersion</h2>
 
   <div class="row"><label>reach</label>
-    <input type="range" id="reach" min="40" max="320" step="5" value="150">
-    <span class="v" id="reachV">150</span></div>
+    <input type="range" id="reach" min="40" max="320" step="5" value="320">
+    <span class="v" id="reachV">320</span></div>
 
   <div class="row"><label>shove</label>
-    <input type="range" id="shove" min="0" max="6000" step="100" value="2100">
-    <span class="v" id="shoveV">2100</span></div>
+    <input type="range" id="shove" min="0" max="6000" step="100" value="500">
+    <span class="v" id="shoveV">500</span></div>
 
   <div class="row"><label>spring</label>
-    <input type="range" id="spring" min="8" max="120" step="2" value="34">
-    <span class="v" id="springV">34</span></div>
+    <input type="range" id="spring" min="8" max="120" step="2" value="120">
+    <span class="v" id="springV">120</span></div>
 
   <div class="row"><label>fade</label>
-    <input type="range" id="fade" min="0" max="100" step="2" value="42">
-    <span class="v" id="fadeV">.42</span></div>
+    <input type="range" id="fade" min="0" max="100" step="2" value="18">
+    <span class="v" id="fadeV">.18</span></div>
 
   <h2 style="margin-top:12px">Motion</h2>
 
   <div class="row"><label>static</label>
-    <input type="range" id="stat" min="0" max="100" step="2" value="22">
-    <span class="v" id="statV">.22</span></div>
+    <input type="range" id="stat" min="0" max="100" step="2" value="50">
+    <span class="v" id="statV">.50</span></div>
 
   <div class="row"><label>travel</label>
-    <input type="range" id="flow" min="0" max="100" step="2" value="30">
-    <span class="v" id="flowV">.30</span></div>
+    <input type="range" id="flow" min="0" max="100" step="2" value="100">
+    <span class="v" id="flowV">1.00</span></div>
 
   <div class="toggles">
-    <label><input type="checkbox" id="scan" checked> rolling band</label>
+    <label><input type="checkbox" id="scan"> rolling band</label>
   </div>
 
   <div class="toggles">
     <label><input type="checkbox" id="halo"> halo</label>
     <label><input type="checkbox" id="ripple" checked> click ripple</label>
-    <label><input type="checkbox" id="drift" checked> idle drift</label>
+    <label><input type="checkbox" id="drift"> idle drift</label>
     <label><input type="checkbox" id="bloom" checked> colour on touch</label>
   </div>
 
@@ -292,6 +295,11 @@ a{color:inherit}
 (function () {
   "use strict";
 
+  // The panel is a tuning instrument, not a control a visitor should find.
+  // It stays in the page, because she still needs it, but nothing shows it
+  // and no key reaches it without ?tune on the address.
+  var TUNE = /[?&]tune(=|&|$)/.test(location.search);
+
   var box = document.getElementById('box');
   var cv  = document.getElementById('cv');
   var ctx = cv.getContext('2d');
@@ -302,12 +310,12 @@ a{color:inherit}
   // ---------- the dials ---------------------------------------------------
   // Defaults for the dispersion block are hero-landing.js's own numbers.
   var D = {
-    src: 'square', shape: 'circle', mode: 'ascii', ramp: 0, col: 'duotone',
-    sat: 1.75, bloom: true,
-    cols: 95, aspect: 1.6, floor: 0.05, gamma: 1.0,
-    reach: 150, shove: 2100, spring: 34, fade: 0.42,
-    stat: 0.22, flow: 0.3, scan: true, screen: 0.4,
-    halo: false, ripple: true, drift: true
+    src: 'tall', shape: 'square', mode: 'dots', ramp: 1, col: 'sweep',
+    sat: 2.6, bloom: true,
+    cols: 220, aspect: 1.0, floor: 0, gamma: 0.75,
+    reach: 320, shove: 500, spring: 120, fade: 0.18,
+    stat: 0.5, flow: 1.0, scan: false, screen: 1.0,
+    halo: false, ripple: true, drift: false
   };
   var DEFAULTS = JSON.parse(JSON.stringify(D));
 
@@ -825,6 +833,7 @@ a{color:inherit}
   document.addEventListener('keydown', function (e) {
     if (e.target.matches('input,select,textarea')) return;
     if (e.key === 'r' || e.key === 'R') replay();
+    if (!TUNE) return;
     if (e.key === 'h' || e.key === 'H') { D.halo = !D.halo; syncHalo(); sync(); }
     if (e.key === 'p' || e.key === 'P') shut();
   });
@@ -846,22 +855,30 @@ a{color:inherit}
 
   function el(id) { return document.getElementById(id); }
 
+  // .42 reads better than 0.42 on a panel this narrow, but slicing the
+  // leading character off turned 1.00 into .00, so a dial at the top of its
+  // range read as a dial at the bottom. Only drop the nought.
+  function dp2(v) {
+    var t = v.toFixed(2);
+    return t.charAt(0) === '0' ? t.slice(1) : t;
+  }
+
   function sync() {
     el('src').value = D.src; el('shape').value = D.shape; el('mode').value = D.mode;
     el('screen').value = Math.round(D.screen * 100);
-    el('screenV').textContent = D.screen.toFixed(2).slice(1);
+    el('screenV').textContent = dp2(D.screen);
     el('ramp').value = String(D.ramp); el('col').value = D.col;
     el('cell').value = D.cols;   el('cellV').textContent = D.cols;
     el('asp').value = Math.round(D.aspect * 100); el('aspV').textContent = D.aspect.toFixed(2);
-    el('floor').value = Math.round(D.floor * 100); el('floorV').textContent = D.floor.toFixed(2).slice(1);
+    el('floor').value = Math.round(D.floor * 100); el('floorV').textContent = dp2(D.floor);
     el('gam').value = Math.round(D.gamma * 100);   el('gamV').textContent = D.gamma.toFixed(2);
     el('reach').value = D.reach; el('reachV').textContent = D.reach;
     el('shove').value = D.shove; el('shoveV').textContent = D.shove;
     el('spring').value = D.spring; el('springV').textContent = D.spring;
-    el('fade').value = Math.round(D.fade * 100); el('fadeV').textContent = D.fade.toFixed(2).slice(1);
+    el('fade').value = Math.round(D.fade * 100); el('fadeV').textContent = dp2(D.fade);
     el('sat').value = Math.round(D.sat * 100); el('satV').textContent = D.sat.toFixed(2);
-    el('stat').value = Math.round(D.stat * 100); el('statV').textContent = D.stat.toFixed(2).slice(1);
-    el('flow').value = Math.round(D.flow * 100); el('flowV').textContent = D.flow.toFixed(2).slice(1);
+    el('stat').value = Math.round(D.stat * 100); el('statV').textContent = dp2(D.stat);
+    el('flow').value = Math.round(D.flow * 100); el('flowV').textContent = dp2(D.flow);
     el('scan').checked = D.scan;
     el('halo').checked = D.halo; el('ripple').checked = D.ripple; el('drift').checked = D.drift;
     el('bloom').checked = D.bloom;
@@ -914,8 +931,14 @@ a{color:inherit}
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
 
+  if (TUNE) document.getElementById('panel').hidden = false;
+
+  // onGrid, not resize: the source is the full portrait now, and it is
+  // onGrid that puts the tall class on the box. Calling resize alone left
+  // a 760x1013 picture being drawn into a square box on first paint, and
+  // it only came right if you touched the source dial.
   sync(); syncHalo();
-  resize();
+  onGrid();
   requestAnimationFrame(function (t) { last = t; fpsAt = t; frame(t); });
 
   // a handle for poking at it from the console
