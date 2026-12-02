@@ -588,17 +588,9 @@
       for (i = 0; i < parts.length; i++) parts[i].t = 1;
   }
 
-  var btn = document.getElementById('hero26Motion');
-  var icon = document.getElementById('hero26MotionIcon');
-  var label = document.getElementById('hero26MotionText');
-  function setRunning(on) {
-    running = on;
-    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
-    icon.innerHTML = on ? '&#10073;&#10073;' : '&#9654;';
-    label.textContent = on ? 'Pause' : 'Play';
-  }
-  btn.addEventListener('click', function () { setRunning(!running); });
-  reduced.addEventListener('change', function (e) { setRunning(!e.matches); });
+  // There is no pause control on this hero. The system setting still stops
+  // it: prefers-reduced-motion holds every component where it stands.
+  reduced.addEventListener('change', function (e) { running = !e.matches; });
 
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
@@ -611,6 +603,5 @@
   };
 
   resize();
-  setRunning(running);
   requestAnimationFrame(frame);
 })();

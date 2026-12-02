@@ -187,13 +187,6 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   background:radial-gradient(58% 74% at 50% 50%,
     rgba(255,255,255,.97), rgba(255,255,255,.88) 56%, rgba(255,255,255,0) 86%)}
 
-.motion{position:absolute;right:3%;bottom:22px;z-index:5;
-  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
-  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
-  backdrop-filter:blur(6px);
-  font-family:var(--f);font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
-.motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
-.motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
 .note{max-width:1290px;margin:0 auto;padding:26px 3% 70px;color:var(--grey-2);font-size:14px}
 .note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--grey-1)}
@@ -250,10 +243,6 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
       magic holds up in the real world.</p>
   </div>
 
-  <button class="motion" id="motion" type="button" aria-pressed="false">
-    <span id="motionIcon" aria-hidden="true">&#10073;&#10073;</span>
-    <span id="motionText">Pause</span>
-  </button>
 </section>
 
 <p class="note">Sandbox at <code>/test/hero-ai-v3/</code>. Nothing links here and it is noindexed.
@@ -1537,17 +1526,9 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
     measurePerches();
   }
 
-  var btn = document.getElementById('motion');
-  var icon = document.getElementById('motionIcon');
-  var label = document.getElementById('motionText');
-  function setRunning(on) {
-    running = on;
-    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
-    icon.innerHTML = on ? '&#10073;&#10073;' : '&#9654;';
-    label.textContent = on ? 'Pause' : 'Play';
-  }
-  btn.addEventListener('click', function () { setRunning(!running); });
-  reduced.addEventListener('change', function (e) { setRunning(!e.matches); });
+  // There is no pause control on this hero. prefers-reduced-motion still
+  // holds the whole meadow still.
+  reduced.addEventListener('change', function (e) { running = !e.matches; });
 
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
@@ -1559,7 +1540,6 @@ h1 .ai-sparkle{width:.42em;height:.42em;right:auto;left:-.3em;top:-.12em}
   };
 
   resize();
-  setRunning(running);
   requestAnimationFrame(frame);
 })();
 </script>

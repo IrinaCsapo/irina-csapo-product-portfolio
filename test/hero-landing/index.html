@@ -160,13 +160,6 @@ h1 .grad-word{white-space:nowrap;animation-duration:1.8s;
 h1 .grad-word:hover{animation-duration:.5s}
 .lede{font-size:19px;line-height:1.6;color:var(--grey-1);max-width:54ch;margin:22px auto 0}
 
-.motion{position:absolute;right:3%;bottom:22px;z-index:5;
-  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
-  border:1px solid var(--grey-4);border-radius:999px;background:rgba(255,255,255,.85);
-  backdrop-filter:blur(6px);
-  font-family:var(--f);font-size:14px;font-weight:600;color:var(--grey-1);cursor:pointer}
-.motion:hover{border-color:var(--midnight-blue);color:var(--midnight-blue)}
-.motion:focus-visible{outline:2px solid var(--deep-pink);outline-offset:3px}
 
 /* Three slots, side by side. They are empty boxes that exist only to be
    measured: they take whatever height the words leave and each stage fits
@@ -234,10 +227,6 @@ h1 .grad-word:hover{animation-duration:.5s}
     <div class="slot"></div>
   </div>
 
-  <button class="motion" id="motion" type="button" aria-pressed="false">
-    <span id="motionIcon" aria-hidden="true">&#10073;&#10073;</span>
-    <span id="motionText">Pause</span>
-  </button>
 </section>
 
 <p class="note">Sandbox at <code>/test/hero-landing/</code>. Nothing links here and it is noindexed.
@@ -851,17 +840,9 @@ h1 .grad-word:hover{animation-duration:.5s}
       for (i = 0; i < parts.length; i++) parts[i].t = 1;
   }
 
-  var btn = document.getElementById('motion');
-  var icon = document.getElementById('motionIcon');
-  var label = document.getElementById('motionText');
-  function setRunning(on) {
-    running = on;
-    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
-    icon.innerHTML = on ? '&#10073;&#10073;' : '&#9654;';
-    label.textContent = on ? 'Pause' : 'Play';
-  }
-  btn.addEventListener('click', function () { setRunning(!running); });
-  reduced.addEventListener('change', function (e) { setRunning(!e.matches); });
+  // There is no pause control on this hero. The system setting still stops
+  // it: prefers-reduced-motion holds every component where it stands.
+  reduced.addEventListener('change', function (e) { running = !e.matches; });
 
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
@@ -874,7 +855,6 @@ h1 .grad-word:hover{animation-duration:.5s}
   };
 
   resize();
-  setRunning(running);
   requestAnimationFrame(frame);
 })();
 </script>
