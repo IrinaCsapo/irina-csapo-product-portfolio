@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Hero test — About, the portrait in dots</title>
+
+<!-- A sandbox, not a page of the site. Nothing links here and it is noindexed.
+
+     The portrait is not a photograph any more. It is a grid of cells sampled
+     from an ink map, drawn as ASCII glyphs, dots or blocks, and it comes
+     apart under the pointer exactly the way the landing hero's dots do.
+
+     The physics are not an impression of the landing page, they are its
+     numbers, lifted from assets/js/hero-landing.js:
+
+       REACH 150        how far the pointer reaches
+       shove            f*f*(2100 + speed) * dt, at a random angle +/-0.9
+       spring 34        loose, so a cell settles instead of snapping back
+       damp  0.1^dt
+       lost             min(.42, distance/90), how much a cell fades when
+                        it has been knocked out of place
+       ripple           620 px/s, 32px band, 1.45s life, 900*dt of shove
+
+     The ink map was built rather than guessed. Measured on the source photo,
+     the studio background runs 242 to 255, her forehead is 230 and her hair
+     only 193 to 217, so a straight luminance ramp gave a washed-out face
+     that barely separated from the page. The build applies gentle CLAHE and
+     then a curve with its white point at 238 and black at 60, which puts the
+     background at zero ink, the forehead at 0.05, hair at 0.21, lips at
+     0.35 and the irises at 0.78. A first attempt at clip 2.6 with a heavy
+     unsharp blew her eyes out to blank white; 2.0 with a 0.22 unsharp keeps
+     the irises.
+
+     The panel bottom right is for tuning and would not ship. -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700;900&display=swap">
+
+<style>
+:root{
+  --midnight-blue:#000645;
+  --deep-pink:#ff0091;
+  --main:#4b6bf5;
+  --violet:#6b3df2;
+  --grey-1:#3b4661;
+  --grey-2:#7c8499;
+  --grey-4:#cbd0df;
+  --f:"Albert Sans",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--midnight-blue);font-family:var(--f);
+  -webkit-font-smoothing:antialiased}
+
+a{color:inherit}
+
+/* ---------- the hero ---------------------------------------------------- */
+
+.hero{max-width:1290px;margin:0 auto;padding:72px 24px 90px;
+  display:grid;grid-template-columns:1fr minmax(320px,46%);gap:48px;align-items:center}
+
+.hello{margin:0 0 18px;font-size:clamp(46px,7vw,92px);line-height:1.02;font-weight:900;
+  letter-spacing:-.02em}
+.hello .stop{color:var(--deep-pink)}
+.lede{margin:0 0 14px;max-width:46ch;font-size:clamp(17px,1.5vw,21px);line-height:1.45;
+  color:var(--grey-1)}
+.lede strong{color:var(--midnight-blue);font-weight:700}
+.hint{margin:26px 0 0;font-size:14px;line-height:1.5;color:var(--grey-2)}
+.hint kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--grey-4);
+  border-radius:5px;padding:1px 6px;background:#fafbff}
+
+/* The canvas sits in a square box so the layout never moves when the cell
+   size changes. The box is the thing that is sized; the canvas fills it. */
+.portrait{position:relative;width:100%;aspect-ratio:1/1;touch-action:pan-y;cursor:crosshair}
+.portrait.tall{aspect-ratio:760/1105}
+.portrait canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* A halo behind her, the About page's own, slowed right down. It is off by
+   default: the dots are the thing being judged here. */
+.portrait::before{content:"";position:absolute;inset:-6%;border-radius:50%;
+  background:conic-gradient(from 0deg,#ff0091,#6b3df2,#4b6bf5,#7b8cff,#ff4dae,#ff0091);
+  filter:blur(46px);opacity:0;transition:opacity .5s ease;z-index:-1}
+.portrait.halo::before{opacity:.42;animation:spin 38s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:30px;padding:40px 20px 70px}
+  .portrait{max-width:420px}
+}
+
+/* ---------- the tuning panel, which would not ship ---------------------- */
+
+.panel{position:fixed;left:14px;bottom:14px;z-index:50;width:272px;
+  background:rgba(255,255,255,.96);border:1px solid var(--grey-4);border-radius:14px;
+  padding:12px 14px 13px;box-shadow:0 16px 40px rgba(0,6,69,.16);
+  font-family:var(--mono);font-size:11px;color:var(--grey-1);
+  max-height:calc(100vh - 28px);overflow:auto}
+.panel h2{margin:0 0 9px;font-family:var(--f);font-size:12px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--midnight-blue)}
+/* It sits over the page, so it has to get out of the way. P, or the button. */
+.panel.shut > *:not(.hide){display:none}
+.panel.shut{width:auto;padding:7px 10px}
+.hide{position:absolute;top:8px;right:10px;cursor:pointer;border:0;background:none;
+  font-family:var(--f);font-size:11px;font-weight:700;color:var(--grey-2);padding:2px 4px}
+.hide:hover{color:var(--deep-pink)}
+.panel.shut .hide{position:static;color:var(--midnight-blue)}
+.panel .row{display:flex;align-items:center;gap:8px;margin:0 0 7px}
+.panel .row > label{flex:0 0 74px;color:var(--grey-2)}
+.panel input[type=range]{flex:1;min-width:0;accent-color:var(--deep-pink)}
+.panel select{flex:1;min-width:0;font-family:var(--mono);font-size:11px;
+  border:1px solid var(--grey-4);border-radius:6px;padding:3px 5px;background:#fff;
+  color:var(--midnight-blue)}
+.panel .v{flex:0 0 42px;text-align:right;color:var(--midnight-blue)}
+.panel .btns{display:flex;gap:6px;margin-top:10px}
+.panel button{flex:1;font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--midnight-blue);border-radius:999px;background:none;
+  color:var(--midnight-blue);padding:6px 4px}
+.panel button:hover{color:var(--deep-pink);border-color:var(--deep-pink)}
+.panel .stat{margin-top:9px;padding-top:8px;border-top:1px solid var(--grey-4);
+  display:flex;justify-content:space-between;color:var(--grey-2)}
+.panel .stat b{font-weight:400;color:var(--midnight-blue)}
+.panel .toggles{display:flex;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
+.panel .toggles label{display:flex;align-items:center;gap:4px;color:var(--grey-2)}
+
+@media (max-width:760px){ .panel{display:none} }
+
+/* Anyone who prefers reduced motion gets the portrait drawn once and left
+   alone: no entrance, no pointer physics, no ripple. */
+@media (prefers-reduced-motion:reduce){
+  .portrait.halo::before{animation:none}
+}
+</style>
+</head>
+
+<body>
+
+<main class="hero">
+  <div>
+    <h1 class="hello">Hello you<span class="stop">.</span></h1>
+    <p class="lede">I&rsquo;m <strong>Irina Csapo</strong>, multidisciplinary designer and
+      artist. I design, build and ship AI-enabled products, and make analogue
+      collage out of e-waste.</p>
+    <p class="hint">Sweep the pointer across her, or click.
+      The cells scatter and find their way back.<br>
+      <kbd>R</kbd> replays the entrance, <kbd>H</kbd> the halo, <kbd>P</kbd> the panel.</p>
+  </div>
+
+  <div class="portrait" id="box">
+    <canvas id="cv" role="img"
+      aria-label="A portrait of Irina Csapo drawn as a grid of small marks sampled from a photograph, which scatters away from the pointer and settles back."></canvas>
+  </div>
+</main>
+
+<div class="panel" id="panel">
+  <button class="hide" id="hide" title="P">hide</button>
+  <h2>Portrait</h2>
+
+  <div class="row"><label>source</label>
+    <select id="src">
+      <option value="square">square crop</option>
+      <option value="tall">full portrait</option>
+    </select></div>
+
+  <div class="row"><label>mark</label>
+    <select id="mode">
+      <option value="ascii">ascii glyphs</option>
+      <option value="dots">dots</option>
+      <option value="blocks">blocks</option>
+      <option value="mixed">dots + glyphs</option>
+    </select></div>
+
+  <div class="row"><label>ramp</label>
+    <select id="ramp">
+      <option value="0">. : - = + * # % @</option>
+      <option value="1">dense (10 steps)</option>
+      <option value="2">her initials</option>
+      <option value="3">binary 0 1</option>
+    </select></div>
+
+  <div class="row"><label>colour</label>
+    <select id="col">
+      <option value="ink">ink</option>
+      <option value="photo">from the photo</option>
+      <option value="accent">site accents</option>
+      <option value="duo">ink + pink in shadow</option>
+    </select></div>
+
+  <div class="row"><label>columns</label>
+    <input type="range" id="cell" min="30" max="220" step="5" value="95">
+    <span class="v" id="cellV">95</span></div>
+
+  <div class="row"><label>row h</label>
+    <input type="range" id="asp" min="100" max="220" step="5" value="160">
+    <span class="v" id="aspV">1.60</span></div>
+
+  <div class="row"><label>floor</label>
+    <input type="range" id="floor" min="0" max="40" step="1" value="6">
+    <span class="v" id="floorV">.06</span></div>
+
+  <div class="row"><label>gamma</label>
+    <input type="range" id="gam" min="40" max="220" step="5" value="100">
+    <span class="v" id="gamV">1.00</span></div>
+
+  <h2 style="margin-top:12px">Dispersion</h2>
+
+  <div class="row"><label>reach</label>
+    <input type="range" id="reach" min="40" max="320" step="5" value="150">
+    <span class="v" id="reachV">150</span></div>
+
+  <div class="row"><label>shove</label>
+    <input type="range" id="shove" min="0" max="6000" step="100" value="2100">
+    <span class="v" id="shoveV">2100</span></div>
+
+  <div class="row"><label>spring</label>
+    <input type="range" id="spring" min="8" max="120" step="2" value="34">
+    <span class="v" id="springV">34</span></div>
+
+  <div class="row"><label>fade</label>
+    <input type="range" id="fade" min="0" max="100" step="2" value="42">
+    <span class="v" id="fadeV">.42</span></div>
+
+  <div class="toggles">
+    <label><input type="checkbox" id="halo"> halo</label>
+    <label><input type="checkbox" id="ripple" checked> click ripple</label>
+    <label><input type="checkbox" id="drift" checked> idle drift</label>
+  </div>
+
+  <div class="btns">
+    <button id="replay">Replay</button>
+    <button id="reset">Defaults</button>
+  </div>
+
+  <div class="stat"><span>cells drawn</span><b id="nCells">0</b></div>
+  <div class="stat"><span>grid</span><b id="nGrid">0</b></div>
+  <div class="stat"><span>fps</span><b id="fps">0</b></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var box = document.getElementById('box');
+  var cv  = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var TAU = Math.PI * 2;
+
+  // ---------- the dials ---------------------------------------------------
+  // Defaults for the dispersion block are hero-landing.js's own numbers.
+  var D = {
+    src: 'square', mode: 'ascii', ramp: 0, col: 'ink',
+    cols: 95, aspect: 1.6, floor: 0.06, gamma: 1.0,
+    reach: 150, shove: 2100, spring: 34, fade: 0.42,
+    halo: false, ripple: true, drift: true
+  };
+  var DEFAULTS = JSON.parse(JSON.stringify(D));
+
+  var RAMPS = [
+    ' .:-=+*#%@',
+    ' .\'`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$',
+    ' ..iicc,,rrss',           // her initials, light to dark
+    ' 0101'
+  ];
+  var RAMP_LABELS = ['ascii', 'dense', 'initials', 'binary'];
+
+  var SOURCES = {
+    square: { ink: '../../assets/images/about/irina-ink-square.webp',
+              tint: '../../assets/images/about/irina-tint-square.webp', ratio: 1 },
+    tall:   { ink: '../../assets/images/about/irina-ink-tall.webp',
+              tint: '../../assets/images/about/irina-tint-tall.webp', ratio: 760 / 1105 }
+  };
+
+  var INK = [0, 6, 69], PINK = [255, 0, 145], BLUE = [75, 107, 245],
+      VIOLET = [107, 61, 242], SKY = [123, 140, 255], ROSE = [255, 77, 174];
+  var ACCENTS = [INK, PINK, BLUE, VIOLET, SKY, ROSE];
+
+  // ---------- state -------------------------------------------------------
+
+  var W = 0, H = 0, DPR = 1;
+  // A character cell is about 0.6 as wide as it is tall, so an ASCII grid is
+  // not square: the columns are close together and the rows are far apart.
+  // Drawing glyphs on a square grid is what made the first pass read as
+  // noise rather than a face.
+  var cells = [], cols = 0, rows = 0, stepX = 0, stepY = 0;
+  var fontPx = 10;
+  // Read once. Asking the cascade for this inside the frame loop forced a
+  // style recalculation sixty times a second and cost two thirds of the
+  // frame rate on its own.
+  var MONO = getComputedStyle(document.body).getPropertyValue('--mono').trim()
+             || 'ui-monospace,Menlo,Consolas,monospace';
+  var fontCss = '';
+  var mouse = { x: -9999, y: -9999, on: false, speed: 0 };
+  var ripples = [], RIPPLE_LIFE = 1.45, RIPPLE_SPEED = 620, BAND = 32;
+  // Wall clock, not accumulated dt. dt is clamped to 50ms a frame so the
+  // physics cannot explode after a stall, but feeding that clamped value
+  // into the entrance meant a device running at 20fps took four seconds to
+  // assemble her instead of one, and a badly throttled tab took fifteen.
+  var ENTRANCE_MS = 1150;
+  var entrance = 0, entering = true, entranceT0 = 0;
+  var sampled = null;          // {ink:ImageData, tint:ImageData, cols, rows}
+  var loaded = {};             // decoded images, by url
+  var pendingKey = '';
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  // ---------- sampling ----------------------------------------------------
+  // The grid is read by drawing the source into a canvas of exactly cols by
+  // rows. That hands the box filtering to the browser's own downscaler, so
+  // each cell is the average of everything under it rather than one pixel
+  // plucked from the middle, which is what made thin strands of hair flicker
+  // in and out as the cell size changed.
+
+  function load(url) {
+    if (loaded[url]) return Promise.resolve(loaded[url]);
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { loaded[url] = im; res(im); };
+      im.onerror = function () { rej(new Error('could not load ' + url)); };
+      im.src = url;
+    });
+  }
+
+  function sample() {
+    var s = SOURCES[D.src];
+    var key = D.src + ':' + cols + 'x' + rows;
+    if (sampled && sampled.key === key) return Promise.resolve();
+    pendingKey = key;
+    return Promise.all([load(s.ink), load(s.tint)]).then(function (ims) {
+      if (pendingKey !== key) return;            // a newer request overtook this one
+      var out = { key: key, cols: cols, rows: rows };
+      var c = document.createElement('canvas');
+      c.width = cols; c.height = rows;
+      var g = c.getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      ['ink', 'tint'].forEach(function (which, i) {
+        g.clearRect(0, 0, cols, rows);
+        g.drawImage(ims[i], 0, 0, cols, rows);
+        out[which] = g.getImageData(0, 0, cols, rows).data;
+      });
+      sampled = out;
+      build();
+    });
+  }
+
+  // ---------- the grid ----------------------------------------------------
+
+  function build() {
+    if (!sampled || sampled.cols !== cols || sampled.rows !== rows) return;
+    var ink = sampled.ink, tint = sampled.tint;
+    cells = [];
+    var cx = W / 2, cy = H / 2;
+    var maxR = Math.hypot(cx, cy) || 1;
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var i = (r * cols + c) * 4;
+        // The map is white page, dark ink, so density is what is missing.
+        var lum = (ink[i] * 0.2126 + ink[i + 1] * 0.7152 + ink[i + 2] * 0.0722) / 255;
+        var d = 1 - lum;
+        if (d <= D.floor) continue;
+        d = Math.pow(clamp((d - D.floor) / (1 - D.floor), 0, 1), D.gamma);
+
+        var hx = stepX * (c + 0.5), hy = stepY * (r + 0.5);
+        // The entrance throws every cell out along the line from the centre,
+        // further the further out it already is, so she assembles from the
+        // middle outwards instead of swarming in from nowhere.
+        var a = Math.atan2(hy - cy, hx - cx) + rnd(-0.5, 0.5);
+        var reachOut = (Math.hypot(hx - cx, hy - cy) / maxR) * 0.55 + 0.45;
+
+        cells.push({
+          hx: hx, hy: hy,
+          sx: hx + Math.cos(a) * maxR * reachOut * rnd(0.7, 1.5),
+          sy: hy + Math.sin(a) * maxR * reachOut * rnd(0.7, 1.5),
+          d: d,
+          r: tint[i], g: tint[i + 1], b: tint[i + 2],
+          accent: (Math.random() * ACCENTS.length) | 0,
+          ox: 0, oy: 0, vx: 0, vy: 0,
+          delay: rnd(0, 0.42),
+          ph: rnd(0, TAU)
+        });
+      }
+    }
+    recolour();
+    document.getElementById('nCells').textContent = cells.length.toLocaleString('en-GB');
+    document.getElementById('nGrid').textContent = cols + ' x ' + rows;
+  }
+
+  // ---------- layout ------------------------------------------------------
+
+  function resize() {
+    var r = box.getBoundingClientRect();
+    if (!r.width) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+
+    // The dial is columns, not pixels. A cell size in pixels gave a
+    // different portrait at every width: 95 columns on a 571px desktop box
+    // but only 56 on a 335px phone, where her face stopped reading. Asking
+    // for a column count instead holds the portrait steady at any size, and
+    // the cell falls out of it.
+    cols = Math.max(8, Math.round(D.cols));
+    stepX = W / cols;
+    rows = Math.max(4, Math.round(H / (stepX * D.aspect)));
+    stepY = H / rows;
+
+    // Size the glyph so one character's advance is one column wide. Measured
+    // rather than assumed: monospace faces differ, and guessing at 0.6em left
+    // a gap between every column.
+    ctx.font = '700 100px ' + MONO;
+    var adv = ctx.measureText('M').width || 60;
+    fontPx = stepX * (100 / adv);
+    fontCss = '700 ' + fontPx.toFixed(2) + 'px ' + MONO;
+
+    sample();
+  }
+
+  // ---------- drawing -----------------------------------------------------
+
+  // A cell's colour never changes while it is being drawn, so it is worked
+  // out once and kept as a string. Building it per cell per frame was 90,000
+  // string concatenations a second for nothing.
+  function recolour() {
+    for (var i = 0; i < cells.length; i++) {
+      var p = cells[i], c;
+      if (D.col === 'photo') c = [p.r, p.g, p.b];
+      else if (D.col === 'accent') c = ACCENTS[p.accent];
+      else if (D.col === 'duo') {
+        // Ink in the highlights, pink down in the shadows, mixed on density.
+        var t = clamp((p.d - 0.45) / 0.45, 0, 1);
+        c = [Math.round(INK[0] + (PINK[0] - INK[0]) * t),
+             Math.round(INK[1] + (PINK[1] - INK[1]) * t),
+             Math.round(INK[2] + (PINK[2] - INK[2]) * t)];
+      } else c = INK;
+      p.css = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+    }
+  }
+
+  var last = 0, fpsAcc = 0, fpsN = 0, fpsAt = 0;
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+    last = now;
+
+    var still = reduced.matches;
+    if (!still) {
+      mouse.speed *= Math.pow(0.05, dt);
+      if (entering) {
+        if (!entranceT0) entranceT0 = now;
+        entrance = (now - entranceT0) / ENTRANCE_MS;
+        if (entrance >= 1) { entrance = 1; entering = false; }
+      }
+    } else { entrance = 1; entering = false; }
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var ramp = RAMPS[D.ramp], rn = ramp.length - 1;
+    var glyph = D.mode === 'ascii' || D.mode === 'mixed';
+    if (glyph) {
+      ctx.font = fontCss;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+    }
+    var minStep = Math.min(stepX, stepY);
+
+    var drawn = 0;
+
+    for (var i = 0; i < cells.length; i++) {
+      var p = cells[i];
+
+      // the entrance: each cell starts its own run a little after the last
+      var u = still ? 1 : clamp((entrance - p.delay) / (1 - 0.42), 0, 1);
+      var e = ease(u);
+      var bx = p.sx + (p.hx - p.sx) * e, by = p.sy + (p.hy - p.sy) * e;
+
+      if (!still) {
+        // hero-landing.js's own pointer physics, constant for constant.
+        if (mouse.on) {
+          var mdx = bx + p.ox - mouse.x, mdy = by + p.oy - mouse.y;
+          var md = Math.hypot(mdx, mdy);
+          if (md < D.reach) {
+            var f = 1 - md / D.reach;
+            var sh = f * f * (D.shove + mouse.speed) * dt;
+            var ang = Math.atan2(mdy, mdx) + rnd(-0.9, 0.9);
+            p.vx += Math.cos(ang) * sh;
+            p.vy += Math.sin(ang) * sh;
+          }
+        }
+        for (var j = 0; j < ripples.length; j++) {
+          var rp = ripples[j];
+          var age = (now - rp.t0) / 1000;
+          var rad = age * RIPPLE_SPEED;
+          var ddx = p.hx - rp.x, ddy = p.hy - rp.y;
+          var dist = Math.hypot(ddx, ddy);
+          var off = Math.abs(dist - rad);
+          if (off > BAND) continue;
+          var str = (1 - off / BAND) * (1 - age / RIPPLE_LIFE) * 900 * dt;
+          p.vx += (ddx / (dist || 1)) * str;
+          p.vy += (ddy / (dist || 1)) * str;
+        }
+        p.vx += -p.ox * D.spring * dt;
+        p.vy += -p.oy * D.spring * dt;
+        var damp = Math.pow(0.1, dt);
+        p.vx *= damp; p.vy *= damp;
+        p.ox += p.vx * dt; p.oy += p.vy * dt;
+      }
+
+      var x = bx + p.ox, y = by + p.oy;
+      if (D.drift && !still) {
+        // A breath, so she is never completely dead between visits.
+        var br = 0.5 + p.d * 0.9;
+        x += Math.cos(now / 1900 + p.ph) * br;
+        y += Math.sin(now / 2300 + p.ph) * br;
+      }
+
+      var lost = Math.min(D.fade, Math.hypot(p.ox, p.oy) / 90);
+      var asDot = D.mode === 'dots' || (D.mode === 'mixed' && p.d < 0.5);
+
+      // A glyph and a block already carry their own tone: a '.' is light and
+      // an '@' is dark, and a block is small or large. Dimming them by
+      // density as well applied the tone twice and washed the whole face out.
+      // Only a dot needs the alpha, because every dot is the same ink.
+      var alpha = (asDot ? 0.25 + 0.75 * p.d : 1) * u * (1 - lost);
+      if (alpha < 0.012) continue;
+      drawn++;
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.css;
+
+      if (asDot) {
+        var rr = (minStep * 0.5) * (0.28 + 0.72 * p.d) * (1 - lost * 0.5);
+        ctx.beginPath();
+        ctx.arc(x, y, rr, 0, TAU);
+        ctx.fill();
+      } else if (D.mode === 'blocks') {
+        var bw = stepX * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);
+        var bh = stepY * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);
+        ctx.fillRect(x - bw / 2, y - bh / 2, bw, bh);
+      } else {
+        var gi = Math.min(rn, Math.max(0, Math.round(p.d * rn)));
+        var ch = ramp.charAt(gi);
+        if (ch !== ' ') ctx.fillText(ch, x, y);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+
+    // the ripple ring itself, so a click is visible even on a still cell
+    for (var k = ripples.length - 1; k >= 0; k--) {
+      var r2 = ripples[k];
+      var a2 = (now - r2.t0) / 1000;
+      if (a2 > RIPPLE_LIFE) { ripples.splice(k, 1); continue; }
+      if (still) continue;
+      ctx.strokeStyle = 'rgba(255,0,145,' + (0.26 * (1 - a2 / RIPPLE_LIFE)).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(r2.x, r2.y, a2 * RIPPLE_SPEED, 0, TAU);
+      ctx.stroke();
+    }
+
+    fpsAcc += dt; fpsN++;
+    if (now - fpsAt > 500) {
+      document.getElementById('fps').textContent = Math.round(fpsN / (fpsAcc || 1));
+      fpsAcc = 0; fpsN = 0; fpsAt = now;
+      document.getElementById('nCells').textContent = drawn.toLocaleString('en-GB');
+    }
+  }
+
+  // ---------- input -------------------------------------------------------
+
+  var lastMove = 0;
+  box.addEventListener('pointermove', function (e) {
+    var r = box.getBoundingClientRect();
+    var nx = e.clientX - r.left, ny = e.clientY - r.top;
+    var now = performance.now();
+    if (mouse.on && now > lastMove) {
+      var sp = Math.hypot(nx - mouse.x, ny - mouse.y) / ((now - lastMove) / 1000);
+      mouse.speed = Math.max(mouse.speed * 0.5, Math.min(2400, sp));
+    }
+    lastMove = now;
+    mouse.x = nx; mouse.y = ny; mouse.on = true;
+  });
+  box.addEventListener('pointerleave', function () { mouse.on = false; });
+
+  box.addEventListener('pointerdown', function (e) {
+    if (!D.ripple) return;
+    var r = box.getBoundingClientRect();
+    ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t0: performance.now() });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.matches('input,select,textarea')) return;
+    if (e.key === 'r' || e.key === 'R') replay();
+    if (e.key === 'h' || e.key === 'H') { D.halo = !D.halo; syncHalo(); sync(); }
+    if (e.key === 'p' || e.key === 'P') shut();
+  });
+
+  function shut() {
+    var p = document.getElementById('panel');
+    var off = p.classList.toggle('shut');
+    document.getElementById('hide').textContent = off ? 'tune' : 'hide';
+  }
+  document.getElementById('hide').addEventListener('click', shut);
+
+  function replay() {
+    entrance = 0; entering = true; entranceT0 = 0;
+    for (var i = 0; i < cells.length; i++) { cells[i].ox = cells[i].oy = cells[i].vx = cells[i].vy = 0; }
+  }
+  function syncHalo() { box.classList.toggle('halo', D.halo); }
+
+  // ---------- the panel ---------------------------------------------------
+
+  function el(id) { return document.getElementById(id); }
+
+  function sync() {
+    el('src').value = D.src; el('mode').value = D.mode;
+    el('ramp').value = String(D.ramp); el('col').value = D.col;
+    el('cell').value = D.cols;   el('cellV').textContent = D.cols;
+    el('asp').value = Math.round(D.aspect * 100); el('aspV').textContent = D.aspect.toFixed(2);
+    el('floor').value = Math.round(D.floor * 100); el('floorV').textContent = D.floor.toFixed(2).slice(1);
+    el('gam').value = Math.round(D.gamma * 100);   el('gamV').textContent = D.gamma.toFixed(2);
+    el('reach').value = D.reach; el('reachV').textContent = D.reach;
+    el('shove').value = D.shove; el('shoveV').textContent = D.shove;
+    el('spring').value = D.spring; el('springV').textContent = D.spring;
+    el('fade').value = Math.round(D.fade * 100); el('fadeV').textContent = D.fade.toFixed(2).slice(1);
+    el('halo').checked = D.halo; el('ripple').checked = D.ripple; el('drift').checked = D.drift;
+  }
+
+  function onGrid() { box.classList.toggle('tall', D.src === 'tall'); sampled = null; resize(); }
+
+  el('src').addEventListener('change', function () { D.src = this.value; onGrid(); });
+  el('mode').addEventListener('change', function () {
+    D.mode = this.value;
+    // Glyphs want a tall cell, dots and blocks a square one. Set the row
+    // height to suit and leave her free to move it afterwards.
+    D.aspect = (D.mode === 'ascii' || D.mode === 'mixed') ? 1.6 : 1;
+    sync(); sampled = null; resize();
+  });
+  el('ramp').addEventListener('change', function () { D.ramp = +this.value; });
+  el('col').addEventListener('change', function () { D.col = this.value; recolour(); });
+
+  el('cell').addEventListener('input', function () { D.cols = +this.value; sync(); sampled = null; resize(); });
+  el('asp').addEventListener('input', function () { D.aspect = +this.value / 100; sync(); sampled = null; resize(); });
+  el('floor').addEventListener('input', function () { D.floor = +this.value / 100; sync(); build(); });
+  el('gam').addEventListener('input', function () { D.gamma = +this.value / 100; sync(); build(); });
+
+  el('reach').addEventListener('input', function () { D.reach = +this.value; sync(); });
+  el('shove').addEventListener('input', function () { D.shove = +this.value; sync(); });
+  el('spring').addEventListener('input', function () { D.spring = +this.value; sync(); });
+  el('fade').addEventListener('input', function () { D.fade = +this.value / 100; sync(); });
+
+  el('halo').addEventListener('change', function () { D.halo = this.checked; syncHalo(); });
+  el('ripple').addEventListener('change', function () { D.ripple = this.checked; });
+  el('drift').addEventListener('change', function () { D.drift = this.checked; });
+
+  el('replay').addEventListener('click', replay);
+  el('reset').addEventListener('click', function () {
+    D = JSON.parse(JSON.stringify(DEFAULTS));
+    sync(); syncHalo(); onGrid(); replay();
+  });
+
+  // ---------- go ----------------------------------------------------------
+
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+
+  sync(); syncHalo();
+  resize();
+  requestAnimationFrame(function (t) { last = t; fpsAt = t; frame(t); });
+
+  // a handle for poking at it from the console
+  window.hero = {
+    get dials() { return D; },
+    get cells() { return cells; },
+    // how far the grid is currently knocked out of place, for poking at
+    get spread() {
+      var m = 0, t = 0;
+      for (var i = 0; i < cells.length; i++) {
+        var d = Math.hypot(cells[i].ox, cells[i].oy);
+        if (d > m) m = d; t += d;
+      }
+      return { max: +m.toFixed(1), mean: +(t / (cells.length || 1)).toFixed(2) };
+    },
+    replay: replay,
+    rebuild: function () { sampled = null; resize(); }
+  };
+})();
+</script>
+
+</body>
+</html>
