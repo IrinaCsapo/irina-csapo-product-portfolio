@@ -47,9 +47,17 @@
    paragraph carried the 26px bottom and the next added 14px on top, so two
    paragraphs of one answer sat 40px apart, further than a question sits from
    its own answer. Only the last one keeps the bottom now. */
+/* The ink, not the grey. At #3b4661 the answers sat at 9.4:1 on white and
+   still read as secondary to their own questions; at #000645 they are 18.9:1,
+   and the hierarchy is carried by weight instead, 700 for the question and
+   400 for the answer, which is what was meant to be carrying it. */
 .faq26 .faq26__a{padding:0 56px 0 0;margin:0;
   font-family:"Albert Sans",system-ui,sans-serif;
-  font-size:17px;line-height:1.62;color:var(--grey-1)}
+  font-size:17px;line-height:1.62;color:var(--midnight-blue);
+  /* Declared, not inherited. The Webflow stylesheet puts body copy at
+     300, which is a light enough weight to undo most of what darkening
+     the colour was for. */
+  font-weight:400}
 .faq26 .faq26__a + .faq26__a{margin-top:14px}
 .faq26 details > .faq26__a:last-child{padding-bottom:26px}
 .faq26 .faq26__a a{color:var(--midnight-blue);text-decoration:underline;
