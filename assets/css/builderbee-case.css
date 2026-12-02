@@ -1,0 +1,70 @@
+/* BuilderBee's accents for the case study template.
+
+   The case study pages colour themselves with a per-project modifier class,
+   the way Paycada uses .paycada-blue and .paycada-orange. These are
+   BuilderBee's, sampled from the product itself rather than invented: the
+   purple is the one word the homepage headline sets in colour, #6c00d8, and
+   the mint is the featured event card, #97fdad.
+
+   Mint carries black text, not white: it is a light colour and the site uses
+   it under black type, which is also the only way it clears 4.5:1. */
+
+:root{
+  --bb-purple:#6c00d8;
+  --bb-mint:#97fdad;
+  --bb-ink:#0b0b0f;
+}
+
+/* Every project sizes this title to the length of its own name: Paycada is
+   seven letters at 150px, Aidaptus eight at 105px. BuilderBee is ten, and
+   inheriting the 160px default put 819px of word in a 616px column at
+   desktop and gave a 375px phone 638px of horizontal scroll.
+
+   Measured rather than guessed. The widest the word may be is the column it
+   sits in, and the column is a different fraction of the window either side
+   of 767px, where the hero stops being two columns:
+
+     1280px  616 available  fits at 120px  (9.4vw)
+      991px  472 available  fits at  92px  (9.3vw)
+      767px  719 available  fits at 140px  (18.3vw)
+      479px  431 available  fits at  84px  (17.6vw)
+      360px  312 available  fits at  60px  (16.9vw)
+
+   So 9vw capped at 120 above the breakpoint, 16.5vw below it, both a little
+   under what fits so the descender of the B never touches the edge. */
+.project-title-big.bb-purple{color:var(--bb-purple);
+  font-size:min(9vw,120px);line-height:1.06}
+@media screen and (max-width:767px){
+  .project-title-big.bb-purple{font-size:16.5vw;line-height:1.06}
+}
+.hero-divider-line.bb-purple{background-color:var(--bb-purple)}
+.section-divider.bb-purple{background-color:var(--bb-purple)}
+.text-span-bb{color:var(--bb-purple)}
+
+.challenge-card-v1.bb-purple{background-color:var(--bb-purple);background-image:none}
+.challenge-card-v2.bb-ink{background-color:var(--bb-ink);background-image:none}
+
+/* The pill sits on a coloured card, so it takes the mint and the ink type
+   that the product pairs it with. */
+.challenge-pill-header.bb-mint{background-color:var(--bb-mint)}
+.solution-pill-header.bb-mint{background-color:var(--bb-mint)}
+.challenge-pill-header.bb-mint .challenge-header,
+.solution-pill-header.bb-mint .solution-header{color:var(--bb-ink)}
+
+/* The brand variants of this pill all narrow it and add the 40px below;
+   only the colour is BuilderBee's, the geometry is the template's. */
+.solution-pill-header.bb-purple{background-color:var(--bb-purple);
+  max-width:138px;margin-bottom:40px}
+.solution-headline.bb-purple{color:var(--bb-purple)}
+.solution-img-wrapper.bb-purple{background-color:var(--bb-purple);background-image:none}
+.solution-img-wrapper.bb-mint{background-color:var(--bb-mint);background-image:none}
+.solution-circle.bb-purple{background-color:var(--bb-purple)}
+
+/* Where a screenshot has still to be dropped in. Sandbox only: these say what
+   belongs in the slot so the layout can be judged before the art exists. */
+.bb-placeholder{display:flex;align-items:center;justify-content:center;
+  min-height:220px;border:2px dashed var(--bb-purple);border-radius:14px;
+  background:#fbf9ff;text-align:center;padding:28px}
+.bb-placeholder span{font-family:"Albert Sans",system-ui,sans-serif;
+  font-size:14px;font-weight:600;line-height:1.5;color:var(--bb-purple);
+  max-width:40ch}
