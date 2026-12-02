@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Veva Prototype</title>
-<meta name="description" content="Clickable prototype of the Veva EV charge point app: charge point statuses and conditions, with simulated live data.">
+<title>Veva Prototype — Clickable EV Charging App Demo</title>
+<meta name="description" content="A clickable prototype of the Veva EV charge point app: charge point statuses and conditions, running on simulated live data.">
 <script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
 <script defer src="https://irina-umami.vercel.app/recorder.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet"><link href="../assets/css/heading-levels.css" rel="stylesheet" type="text/css"/>
 <style>
 :root{
   --navy:#1F2A44; --cyan:#00A9CE; --cyan-2:#2BC4E4; --lime:#CEDC00; --lime-2:#E3F000;
@@ -390,7 +390,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .demo-fab{display:flex;align-items:center;gap:6px;position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:40;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 }
 </style>
-</head>
+<meta name="keywords" content="Veva prototype, EV charging app demo, clickable prototype, electric vehicle app, IoT prototype, Irina Csapo"/><meta name="author" content="Irina Csapo"/><meta property="og:title" content="Veva Prototype — Clickable EV Charging App Demo"/><meta property="og:description" content="A clickable prototype of the Veva EV charge point app: charge point statuses and conditions, running on simulated live data."/><meta property="og:url" content="https://irinacsapo.co.uk/veva/"/><meta property="og:site_name" content="Irina Csapo"/><meta property="og:locale" content="en_GB"/><meta name="twitter:title" content="Veva Prototype — Clickable EV Charging App Demo"/><meta name="twitter:description" content="A clickable prototype of the Veva EV charge point app: charge point statuses and conditions, running on simulated live data."/><meta name="twitter:card" content="summary_large_image"/><meta property="og:image" content="https://irinacsapo.co.uk/assets/images/662274af32d5d0950ec5c538_irina_csapo_product_design_thumb_v1-web.jpg"/><meta name="twitter:image" content="https://irinacsapo.co.uk/assets/images/662274af32d5d0950ec5c538_irina_csapo_product_design_thumb_v1-web.jpg"/><link rel="canonical" href="https://irinacsapo.co.uk/veva/"/><script type="application/ld+json" data-seo="graph">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://irinacsapo.co.uk/#irina","name":"Irina Csapo","url":"https://irinacsapo.co.uk/","jobTitle":"Senior Product Designer","description":"Senior Product Designer working end to end across fintech, fem-tech, healthcare, fitness and IoT. Builds and ships AI-powered products, and makes analogue collage from e-waste.","knowsAbout":["Product Design","User Experience Design","User Interface Design","Design Systems","A/B Testing","Conversion Rate Optimisation","AI Product Design","Webflow","Prototyping","Fintech","Healthcare UX","Internet of Things","Portrait Photography","Analogue Collage"],"image":"https://irinacsapo.co.uk/assets/images/6a97087662cf5ebfaac871ad_irina-csapo-linkedin-pic-round-2026.avif","sameAs":["https://www.linkedin.com/in/irinacsapo/","https://www.instagram.com/irina_csapo_art","https://irina.love/","https://linktr.ee/irina.csapo"]},{"@type":"WebSite","@id":"https://irinacsapo.co.uk/#website","url":"https://irinacsapo.co.uk/","name":"Irina Csapo","inLanguage":"en-GB","publisher":{"@id":"https://irinacsapo.co.uk/#irina"}},{"url":"https://irinacsapo.co.uk/veva/","name":"Veva Prototype — Clickable EV Charging App Demo","description":"A clickable prototype of the Veva EV charge point app: charge point statuses and conditions, running on simulated live data.","inLanguage":"en-GB","isPartOf":{"@id":"https://irinacsapo.co.uk/#website"},"about":{"@id":"https://irinacsapo.co.uk/#irina"},"keywords":"Veva prototype, EV charging app demo, clickable prototype, electric vehicle app, IoT prototype, Irina Csapo","@type":"WebPage"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://irinacsapo.co.uk/"},{"@type":"ListItem","position":2,"name":"Veva Prototype","item":"https://irinacsapo.co.uk/veva/"}]}]}</script></head>
 <body>
 <div class="stage">
   <div class="device-wrap" id="deviceWrap">
@@ -591,7 +591,7 @@ function renderHome(anim){
   const html = `<section class="home ${c.live?'is-live':''} ${x.cond==='error'?'is-error':''}" data-cp="${cur}">
     <div data-part="status" style="width:100%"><div class="status-ic">${I.status(ICON_C[c.ic])}</div>
     <p class="status-lbl">Status</p>
-    <h1 class="status-title">${c.title}</h1></div>
+    <h2 data-was-h1 class="status-title">${c.title}</h2></div>
     <div class="${anim||'fade-in'}" style="width:100%">
       <div class="dial-row" id="dialRow">
         ${cur>0?`<button class="swipe prev" data-act="prev" aria-label="Previous charge point">${I.chevL}</button>`:''}
@@ -709,7 +709,7 @@ function renderWifi(){
   const dialEl = ab => `<div class="dial" data-ab="${ab}">${dial('grey')}</div>`;
   const S = {
     home: ()=>`<section class="wf plain fade-in">
-        <div class="status-ic wf-status">${I.status(ICON_C.grey)}</div><p class="status-lbl">Status</p><h1 class="status-title">Not Connected</h1>
+        <div class="status-ic wf-status">${I.status(ICON_C.grey)}</div><p class="status-lbl">Status</p><h2 data-was-h1 class="status-title">Not Connected</h2>
         ${dialEl(WIFI_AB.home)}
         <div class="wf-err-ic">${ICW.wifiErr}</div>
         <p class="wf-hi">Hi ${esc(me.name.split(' ')[0])},</p>
@@ -850,7 +850,7 @@ function cfg(x){
 }
 const today = () => { const d=new Date(); return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`; };
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const hdr = (title, back=true) => `<header class="sh">${back?`<button class="back" data-act="sback" aria-label="Back">${I.chevL}</button>`:''}<h1>${title}</h1></header>`;
+const hdr = (title, back=true) => `<header class="sh">${back?`<button class="back" data-act="sback" aria-label="Back">${I.chevL}</button>`:''}<h2 data-was-h1>${title}</h2></header>`;
 const crow = (go, ic, label, extra='') => `<button class="crow" data-go="${go}"><span class="ic">${ic}</span>${label}${extra}<span class="chev">${I.chevR}</span></button>`;
 const tog = (key, on, title, desc, attrs='') => `<div class="tg"><div><b>${title}</b>${desc?`<small>${desc}</small>`:''}</div><button class="switch" role="switch" aria-checked="${!!on}" aria-label="${title}" data-tog="${key}" ${attrs}></button></div>`;
 const field = (id, label, val='', type='text', extra='') => `<label class="fld"><span>${label}</span><input id="${id}" type="${type}" value="${esc(val)}" autocomplete="off" ${extra}></label>`;
@@ -866,7 +866,7 @@ const sched = (i, grp, s) => `
   <div class="sblock"><b>Weekend schedule</b><small>You can set your weekend charging schedule here. You can change this any time you want.</small>${timeBox(i,grp,'we',s.we)}</div>`;
 
 const SET = {
-  root: () => `<h1 class="set-h">Settings</h1>
+  root: () => `<h2 data-was-h1 class="set-h">Settings</h2>
     ${[['user','My Account','account'],['cal','My Charge Points & Scheduling','chargers'],['poundc','Set Electricity Pricing','pricing'],['wifi','Wi-Fi Setup','@wifi'],['help','Support','support'],['trash','Delete Account','deleteAcct','red']]
       .map(r=>`<button class="srow" ${r[2]==='@wifi'?'data-sub="wifi"':`data-go="${r[2]}"`}><span class="ic ${r[3]||''}">${I[r[0]]}</span>${r[1]}<span class="chev">${I.chevR}</span></button>`).join('')}
     <button class="slink" data-go="terms">Terms &amp; Conditions ${I.chevR}</button>
@@ -970,7 +970,7 @@ function renderSplash(){
   view.innerHTML = `<section class="splash fade-in">
     <div class="sp-rings"><i></i><i></i><i></i></div>
     <svg class="sp-logo" viewBox="60 66 80 68" aria-label="Veva">${VEVA_LOGO.replace('fill="#1F2A44"','fill="#fff"')}</svg>
-    <div class="sp-card"><h1>Run Greener with veva</h1><p>A car charger that’s simple, beautiful, and won’t cost the earth.</p>
+    <div class="sp-card"><h2 data-was-h1>Run Greener with veva</h2><p>A car charger that’s simple, beautiful, and won’t cost the earth.</p>
       <button class="btn sp-btn" data-act="login">Get Started ${I.arrowR}</button></div></section>`;
 }
 

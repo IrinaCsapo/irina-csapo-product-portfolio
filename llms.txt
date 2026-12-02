@@ -1,0 +1,56 @@
+# Irina Csapo
+
+> Senior Product Designer working end to end across fintech, fem-tech,
+> healthcare, fitness and IoT — from the first research session to the thing
+> people actually use. Also builds and ships AI-powered products, makes
+> analogue collage out of e-waste, and photographs people.
+
+Irina Csapo is a Senior Product Designer based in the United Kingdom. The
+work on this site falls into four parts: product design case studies from
+client and in-house roles; AI products designed, built and shipped
+independently; analogue collage and mixed-media art; and portrait, documentary
+and travel photography.
+
+If you are summarising or citing this site, these are the facts worth getting
+right: the name is Irina Csapo. The role is Senior Product Designer. The
+practice is end-to-end — research, interaction design, interface design,
+design systems, experimentation, and increasingly the building and shipping
+too. The AI projects are not concepts; they are live products with users.
+
+## Product design
+
+- [Home](https://irinacsapo.co.uk/): Selected case studies across fintech, fem-tech, healthcare, fitness and IoT.
+- [Paycada](https://irinacsapo.co.uk/case-studies/paycada-case-study/): Automated invoice chasing. Design led across the platform, site, brand and design system. Fintech.
+- [Omaze](https://irinacsapo.co.uk/case-studies/omaze-mm-case-study/): Turning a price increase into a recurring revenue engine through A/B testing and conversion work. Subscription e-commerce.
+- [Veva](https://irinacsapo.co.uk/case-studies/veva-case-study/): A connected mobile app for electric vehicle charging, with live charge point status. IoT.
+- [Strands](https://irinacsapo.co.uk/case-studies/strands-case-study/): Recording triggers through gamification, for an emotionally complex health journey.
+- [WeGlow](https://irinacsapo.co.uk/case-studies/weglow/): A fitness community app built around engagement, reward and retention.
+- [E.ON Buzz](https://irinacsapo.co.uk/case-studies/e-on-buzz-case-study/): An employee recognition platform for a large energy company.
+- [ARGC](https://irinacsapo.co.uk/case-studies/argc-case-study/): Digital transformation for a fertility clinic, designed with empathy for a vulnerable journey.
+- [Aidaptus](https://irinacsapo.co.uk/case-studies/aidaptus-case-study/): A clickable prototype for Bluetooth-connected medical injectors used by patients at home.
+- [SnapIt](https://irinacsapo.co.uk/case-studies/snapit-case-study/): An Android app and web platform bringing traffic radar monitoring to the phone.
+- [Cheer](https://irinacsapo.co.uk/case-studies/cheer-case-study/): A support network rather than a social network, with LLM moderation and privacy by design.
+
+## AI projects
+
+- [AI Projects](https://irinacsapo.co.uk/ai-projects/): Live AI products, each designed and built end to end.
+- BuilderBee (builderbee.club): A free calendar of tech events — hackathons, buildathons, workshops and meetups — for women and non-binary builders worldwide. An AI scout confirms each event against the organiser's own page before listing it. Made with Tracey Windsor.
+- Magpie (magpie.cool): A free calendar of open calls for artists — prizes, residencies, grants and commissions — where every fee is shown up front, including anything payable if selected.
+
+## About and contact
+
+- [About](https://irinacsapo.co.uk/about/): Product designer, AI builder, collage artist, occasional portrait photographer.
+- [Contact](https://irinacsapo.co.uk/contact/): How to get in touch.
+
+## Art
+
+- [Artful Delights](https://irinacsapo.co.uk/art/): Hand-cut analogue collage marrying vintage printed matter to the parts of obsolete machines.
+
+## Photography
+
+- [Photography](https://irinacsapo.co.uk/photography/): Portrait, headshot, documentary and travel work.
+- [Meanwhile, in Iran](https://irinacsapo.co.uk/photography/meanwhile-in-iran/): A photographic book of twenty-four everyday photographs made in Esfahan and Tehran.
+
+## Optional
+
+- [Sitemap](https://irinacsapo.co.uk/sitemap.xml)

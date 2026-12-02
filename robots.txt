@@ -1,0 +1,12 @@
+# https://irinacsapo.co.uk
+# Everything here is meant to be read, by people and by machines alike.
+# The crawlers that train and the crawlers that cite are both welcome.
+
+User-agent: *
+Allow: /
+
+# Sandboxes and working files. Noindexed in the pages themselves as well;
+# this is the belt to that pair of braces.
+Disallow: /test/
+
+Sitemap: https://irinacsapo.co.uk/sitemap.xml
