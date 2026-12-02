@@ -185,10 +185,17 @@ a{color:inherit}
   <div class="row"><label>colour</label>
     <select id="col">
       <option value="ink">ink</option>
+      <option value="duotone">duotone, pink to ink</option>
+      <option value="sweep">sweep across the palette</option>
+      <option value="halo">halo, rainbow round her</option>
       <option value="photo">from the photo</option>
-      <option value="accent">site accents</option>
-      <option value="duo">ink + pink in shadow</option>
+      <option value="photo2">photo, turned up</option>
+      <option value="accent">scattered accents</option>
     </select></div>
+
+  <div class="row"><label>sat</label>
+    <input type="range" id="sat" min="100" max="260" step="10" value="175">
+    <span class="v" id="satV">1.75</span></div>
 
   <div class="row"><label>columns</label>
     <input type="range" id="cell" min="30" max="220" step="5" value="95">
@@ -228,6 +235,7 @@ a{color:inherit}
     <label><input type="checkbox" id="halo"> halo</label>
     <label><input type="checkbox" id="ripple" checked> click ripple</label>
     <label><input type="checkbox" id="drift" checked> idle drift</label>
+    <label><input type="checkbox" id="bloom" checked> colour on touch</label>
   </div>
 
   <div class="btns">
@@ -254,7 +262,7 @@ a{color:inherit}
   // ---------- the dials ---------------------------------------------------
   // Defaults for the dispersion block are hero-landing.js's own numbers.
   var D = {
-    src: 'square', mode: 'ascii', ramp: 0, col: 'ink',
+    src: 'square', mode: 'ascii', ramp: 0, col: 'duotone', sat: 1.75, bloom: true,
     cols: 95, aspect: 1.6, floor: 0.06, gamma: 1.0,
     reach: 150, shove: 2100, spring: 34, fade: 0.42,
     halo: false, ripple: true, drift: true
@@ -426,21 +434,57 @@ a{color:inherit}
 
   // ---------- drawing -----------------------------------------------------
 
-  // A cell's colour never changes while it is being drawn, so it is worked
-  // out once and kept as a string. Building it per cell per frame was 90,000
-  // string concatenations a second for nothing.
+  // ---------- colour ------------------------------------------------------
+
+  function mix(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t),
+            Math.round(a[1] + (b[1] - a[1]) * t),
+            Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+
+  // Walk a list of stops the way a gradient does. Two stops make a duotone,
+  // six make the halo; the caller only has to hand over a 0 to 1.
+  function ramp(stops, t) {
+    var u = clamp(t, 0, 1) * (stops.length - 1);
+    var i = Math.min(stops.length - 2, Math.floor(u));
+    return mix(stops[i], stops[i + 1], u - i);
+  }
+
+  // Push a colour away from its own brightness. Her skin and hair are muted
+  // in the photograph, which is true to life and dull on a page, so the
+  // turned-up mode keeps the hue and lends it some conviction.
+  function saturate(c, k) {
+    var l = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    return [clamp(Math.round(l + (c[0] - l) * k), 0, 255),
+            clamp(Math.round(l + (c[1] - l) * k), 0, 255),
+            clamp(Math.round(l + (c[2] - l) * k), 0, 255)];
+  }
+
+  // The halo's own gradient, the one already turning behind her on the live
+  // About page, so the two agree rather than each inventing a rainbow.
+  var HALO = [PINK, VIOLET, BLUE, SKY, ROSE, PINK];
+
+  // A cell's resting colour never changes while it is being drawn, so it is
+  // worked out once and kept both as numbers, for mixing, and as a string,
+  // for the common case of a cell sitting still. Building the string per
+  // cell per frame was 90,000 concatenations a second for nothing.
   function recolour() {
+    var cx = W / 2, cy = H / 2;
     for (var i = 0; i < cells.length; i++) {
       var p = cells[i], c;
-      if (D.col === 'photo') c = [p.r, p.g, p.b];
-      else if (D.col === 'accent') c = ACCENTS[p.accent];
-      else if (D.col === 'duo') {
-        // Ink in the highlights, pink down in the shadows, mixed on density.
-        var t = clamp((p.d - 0.45) / 0.45, 0, 1);
-        c = [Math.round(INK[0] + (PINK[0] - INK[0]) * t),
-             Math.round(INK[1] + (PINK[1] - INK[1]) * t),
-             Math.round(INK[2] + (PINK[2] - INK[2]) * t)];
-      } else c = INK;
+      switch (D.col) {
+        case 'photo':  c = [p.r, p.g, p.b]; break;
+        case 'photo2': c = saturate([p.r, p.g, p.b], D.sat); break;
+        case 'accent': c = ACCENTS[p.accent]; break;
+        // Bright where she is barely there, deep where she is solid. The
+        // density already carries the likeness, so colour is free to run
+        // the other way without costing the face.
+        case 'duotone': c = ramp([ROSE, VIOLET, INK], p.d); break;
+        case 'sweep':   c = ramp([PINK, VIOLET, BLUE, SKY], p.hx / (W || 1)); break;
+        case 'halo':    c = ramp(HALO, (Math.atan2(p.hy - cy, p.hx - cx) / TAU + 1) % 1); break;
+        default:        c = INK;
+      }
+      p.c = c;
       p.css = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
     }
   }
@@ -536,7 +580,15 @@ a{color:inherit}
       drawn++;
 
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = p.css;
+      // Colour blooms where she has been touched: a cell knocked out of
+      // place warms toward pink and cools back as it settles. Only the
+      // displaced cells pay for a fresh string; the still ones, which are
+      // nearly all of them, take the cached one.
+      if (D.bloom && lost > 0.02) {
+        ctx.fillStyle = 'rgb(' + mix(p.c, PINK, Math.min(1, lost / (D.fade || 1)) * 0.9).join(',') + ')';
+      } else {
+        ctx.fillStyle = p.css;
+      }
 
       if (asDot) {
         var rr = (minStep * 0.5) * (0.28 + 0.72 * p.d) * (1 - lost * 0.5);
@@ -634,7 +686,9 @@ a{color:inherit}
     el('shove').value = D.shove; el('shoveV').textContent = D.shove;
     el('spring').value = D.spring; el('springV').textContent = D.spring;
     el('fade').value = Math.round(D.fade * 100); el('fadeV').textContent = D.fade.toFixed(2).slice(1);
+    el('sat').value = Math.round(D.sat * 100); el('satV').textContent = D.sat.toFixed(2);
     el('halo').checked = D.halo; el('ripple').checked = D.ripple; el('drift').checked = D.drift;
+    el('bloom').checked = D.bloom;
   }
 
   function onGrid() { box.classList.toggle('tall', D.src === 'tall'); sampled = null; resize(); }
@@ -663,6 +717,8 @@ a{color:inherit}
   el('halo').addEventListener('change', function () { D.halo = this.checked; syncHalo(); });
   el('ripple').addEventListener('change', function () { D.ripple = this.checked; });
   el('drift').addEventListener('change', function () { D.drift = this.checked; });
+  el('bloom').addEventListener('change', function () { D.bloom = this.checked; });
+  el('sat').addEventListener('input', function () { D.sat = +this.value / 100; sync(); recolour(); });
 
   el('replay').addEventListener('click', replay);
   el('reset').addEventListener('click', function () {
