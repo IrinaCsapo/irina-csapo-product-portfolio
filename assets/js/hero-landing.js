@@ -496,11 +496,14 @@
   // ---------- input, size, pause -------------------------------------------
 
   var REACH = 150, lastMove = 0;
+  // The disturbance is off on a phone outright, not only for pointers the
+  // browser labels touch: there is no hand hovering over a phone, every
+  // pointer that crosses the hero is mid-scroll, and a browser that labels
+  // its own events differently should not get a vote. Taps still ripple.
+  var handheld = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+
   hero.addEventListener('pointermove', function (e) {
-    // A finger travelling across the hero is a scroll, not a hand held over
-    // the field. Blowing the dots apart on the way past was the other half of
-    // the jumpiness; the disturbance belongs to a mouse.
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || handheld.matches) return;
     var r = hero.getBoundingClientRect();
     var nx = e.clientX - r.left, ny = e.clientY - r.top;
     var now = performance.now(), gap = Math.max(8, now - lastMove);

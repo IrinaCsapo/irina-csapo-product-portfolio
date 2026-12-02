@@ -86,7 +86,11 @@
     align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--grey-4);
     padding:0;z-index:2}
   .nav26 .nav__links[hidden]{display:none}
-  .nav26 .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px}
+  /* Centred. Left-aligned they sat in a column against the edge of the
+     sheet with the rules running past them on both sides, which read as a
+     list that had been cut off rather than as a menu. */
+  .nav26 .nav__links a{padding:20px 0;border-bottom:1px solid var(--haze);font-size:17px;
+    text-align:center}
   .nav26 .nav__links a:last-child{border-bottom:0}
   .nav26 .nav__cta{display:none}
   .nav26 .nav__burger{display:inline-flex}
