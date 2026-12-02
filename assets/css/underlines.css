@@ -1,0 +1,27 @@
+/* Continuous underlines, site-wide.
+
+   Browsers default to text-decoration-skip-ink: auto, which lifts the
+   underline wherever a descender crosses it. In Albert Sans that put a gap
+   under every j, g, p and y, so "View live project" and "Case Study" on the
+   AI Projects cards both came out with the line broken into pieces.
+
+   Raising the offset alone does not fix it. Measured at 46px, the descenders
+   still reach past 0.26em, so the gaps survive however far the line is
+   dropped. Turning skip-ink off is the only thing that closes them.
+
+   The line then passes through the descender, so it wants a little more room
+   than the browser's default or it sits on the letter stems. 0.2em holds at
+   every size on the site, from a 16px card link to a 40px title.
+
+   skip-ink is an inherited property, so declaring it once on :root reaches
+   every element on the page. The offset sits in :where() so it carries no
+   specificity at all: the twenty-odd components that already set their own
+   text-underline-offset keep exactly the value they had. */
+:root {
+  -webkit-text-decoration-skip-ink: none;
+  text-decoration-skip-ink: none;
+}
+
+:where(a, ins, u, abbr[title]) {
+  text-underline-offset: .2em;
+}
