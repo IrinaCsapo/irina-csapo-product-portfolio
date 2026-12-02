@@ -9,7 +9,10 @@
    Only the top padding changes. The hero's gradient, the portrait and
    everything below are untouched. */
 
-.section---about-hero{padding-top:56px}
+/* Its content already runs taller than a 860px window, but on a tall screen
+   it fell short and left a band of white under the gradient. min-height only
+   ever grows a box, so this costs nothing where the content is taller. */
+.section---about-hero{padding-top:56px;min-height:calc(100svh - var(--nav26-h,87px))}
 
 @media (max-width:991px){ .section---about-hero{margin-top:0;padding-top:48px} }
 @media (max-width:767px){ .section---about-hero{padding-top:40px} }

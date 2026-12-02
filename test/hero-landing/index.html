@@ -126,7 +126,11 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 /* ---------- the hero ---------------------------------------------------- */
 
-.hero{position:relative;overflow:hidden;min-height:min(94svh,960px);cursor:crosshair;
+/* The hero fills what the nav leaves of the window, so it meets the bottom
+   edge rather than stopping short of it and drawing a line across the page.
+   svh, not dvh: dvh changes every time a phone's address bar slides away,
+   which is the resize this hero was taught to ignore. */
+.hero{position:relative;overflow:hidden;min-height:calc(100svh - 87px);cursor:crosshair;
   display:flex;flex-direction:column;
   padding:clamp(36px,5vw,68px) max(3%,20px) clamp(52px,6vw,78px)}
 /* The field is the page's texture; the stage is the part of that texture

@@ -126,7 +126,11 @@ body{margin:0;background:#fff;color:var(--midnight-blue);font-family:var(--f);
 
 /* ---------- the hero ---------------------------------------------------- */
 
-.hero{position:relative;overflow:hidden;min-height:min(88svh,880px);
+/* The hero fills what the nav leaves of the window, so it meets the bottom
+   edge rather than stopping short of it and drawing a line across the page.
+   svh, not dvh: dvh changes every time a phone's address bar slides away,
+   which is the resize this hero was taught to ignore. */
+.hero{position:relative;overflow:hidden;min-height:calc(100svh - 87px);
   display:flex;flex-direction:column;cursor:crosshair}
 /* Back to front: the dot field, the meadow, the headline, the butterflies.
    The butterflies have a canvas of their own above the text so they can pass

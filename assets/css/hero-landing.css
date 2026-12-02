@@ -11,7 +11,12 @@
    which clamped anything heavier back to bold; the declaration is now the
    font's true range. */
 
-.hero26{position:relative;overflow:hidden;min-height:min(94svh,960px);cursor:crosshair;
+/* The hero fills what the nav leaves of the window, so it meets the bottom
+   edge rather than stopping short of it and drawing a line across the page.
+   svh, not dvh: dvh changes every time a phone's address bar slides away,
+   which is the resize this hero was taught to ignore. */
+.hero26{position:relative;overflow:hidden;min-height:calc(100svh - var(--nav26-h,87px));
+  cursor:crosshair;
   display:flex;flex-direction:column;background:#fff;
   font-family:"Albert Sans",system-ui,sans-serif;color:var(--midnight-blue);
   padding:clamp(36px,5vw,68px) max(3%,20px) clamp(52px,6vw,78px)}

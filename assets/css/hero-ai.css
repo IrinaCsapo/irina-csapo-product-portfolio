@@ -11,7 +11,11 @@
    which clamped anything heavier back to bold; the declaration is now the
    font's true range. */
 
-.heroAi{position:relative;overflow:hidden;min-height:min(88svh,880px);
+/* Fills what the nav leaves of the window, so the meadow meets the bottom
+   edge instead of stopping short and drawing a line across the page. svh,
+   not dvh: dvh changes every time a phone's address bar slides away, which
+   is the resize this hero was taught to ignore. */
+.heroAi{position:relative;overflow:hidden;min-height:calc(100svh - var(--nav26-h,87px));
   display:flex;flex-direction:column;cursor:crosshair;background:#fff;
   font-family:"Albert Sans",system-ui,sans-serif;color:var(--midnight-blue)}
 .heroAi *{box-sizing:border-box}
