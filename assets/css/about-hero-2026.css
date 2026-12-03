@@ -52,7 +52,14 @@
   position: relative;
   width: 100%;
   max-width: 640px;
-  margin-top: -40px;
+  /* The top 15% of the box is empty sky above her hair. That is measured
+     off the rendered canvas rather than the source file: the first faintly
+     dark pixel in the ink map is at 13.8%, but nothing reads as hair until
+     15%, and the mask fading the top 5% holds it back further. So the box
+     has to start a long way above the headline for her head to line up.
+     At 1440 the box is 825 tall, the cap of the H sits at 186, and the box
+     would fall at 203 on its own: 186 - .15 x 825 - 203 is this number. */
+  margin-top: -140px;
   aspect-ratio: 760 / 1013;
   touch-action: pan-y;
 }
@@ -98,6 +105,40 @@
   mask-composite: intersect;
 }
 
+/* ---------- the type ---------------------------------------------------- */
+
+/* The pairing from the tuning sandbox, which is the one Irina picked.
+
+   The heading comes down from Webflow's 120px to a 92px cap and goes up from
+   weight 700 to 900: smaller, but heavier and set tighter, which is what
+   makes it read as a block rather than a banner. The lede goes the other
+   way, up from 18px to 21px and from 1.33 to 1.45 leading, and drops to grey
+   so that her name is the only thing in the paragraph still carrying full
+   midnight blue.
+
+   Both are scoped to the hero section. Those two classes are Webflow's and
+   are used elsewhere, so an unscoped rule would reach pages this has nothing
+   to do with. */
+.section---about-hero .hello-you-heading {
+  font-size: clamp(46px, 7vw, 92px);
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  margin-bottom: 18px;
+}
+
+.section---about-hero .paragraph-21-copy {
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.45;
+  color: var(--grey-1);
+  max-width: 46ch;
+}
+
+.section---about-hero .paragraph-21-copy strong {
+  color: var(--midnight-blue);
+  font-weight: 700;
+}
+
 /* Below 991 the Webflow layout lifts this column out of the flow entirely
    (position:absolute, inset:0 -24% 0 auto) and pays for it by padding the
    text column 200px down, so the round photograph sat behind the headline
@@ -125,19 +166,37 @@
 
   /* 140px of it was clearance for a column that used to start at the very
      top of the hero. The portrait leads now and the nav is in the flow
-     above, so that padding was 116px of empty dots before anything began. */
+     above, so that padding was 116px of empty dots before anything began.
+     With the portrait leading the page it is the first thing under the nav,
+     and the section's own 32px sat above it as well: between them that is 56
+     more pixels of nothing before a page that opens on her face. Both go,
+     and the portrait is pulled up on top of that. */
+  .section---about-hero { padding-top: 0; }
+
   .section---about-hero .landing-content-hero-container {
-    padding-top: 24px;
+    padding-top: 0;
   }
 
-  .about-portrait { max-width: 470px; margin: 0 auto; }
+  /* The pull-up is per breakpoint because the empty band above her hair is
+     a share of the box and the box changes height at each one. With the two
+     paddings above gone the box now starts at the nav's lower edge, so these
+     three numbers are 24 - .15 x height, which puts the top of her hair
+     about 24px under the nav at every width. The band that ends up behind
+     the nav is only the empty sky, and the nav is opaque, so it is hidden
+     rather than overlapping. */
+  .about-portrait {
+    max-width: 470px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: -70px;
+  }
 }
 
 @media (max-width: 767px) {
-  .about-portrait { max-width: 400px; }
+  .about-portrait { max-width: 400px; margin-top: -56px; }
 }
 
 @media (max-width: 479px) {
   .section---about-hero .content-block-left { padding-top: 8px; }
-  .about-portrait { max-width: 330px; }
+  .about-portrait { max-width: 330px; margin-top: -42px; }
 }
