@@ -365,6 +365,9 @@ a{color:inherit}
   // into the entrance meant a device running at 20fps took four seconds to
   // assemble her instead of one, and a badly throttled tab took fifteen.
   var ENTRANCE_MS = 1150;
+  // How many cells the frame can afford, whatever the box size and the
+  // dial between them ask for. See resize().
+  var CELL_BUDGET = 32000;
   var entrance = 0, entering = true, entranceT0 = 0;
   var sampled = null;          // {ink:ImageData, tint:ImageData, cols, rows}
   var loaded = {};             // decoded images, by url
@@ -508,12 +511,25 @@ a{color:inherit}
     // but only 56 on a 335px phone, where her face stopped reading. Asking
     // for a column count instead holds the portrait steady at any size, and
     // the cell falls out of it.
-    // ...but there is a floor under the cell, because a character cannot be
-    // drawn smaller than about five pixels and survive. 95 columns in a
-    // 335px box on a phone put every glyph at 3.5px, and the portrait came
-    // out as a faint smudge. The dial is a ceiling; the box has the last
-    // word.
-    cols = Math.max(8, Math.min(Math.round(D.cols), Math.floor(W / 5.5)));
+    // ...but there is a floor under the cell, and it depends on what is
+    // being drawn. 95 columns in a 335px box on a phone put every glyph at
+    // 3.5px and the portrait came out as a faint smudge, which is what the
+    // floor is for. A dot is not a character though: it is a filled circle,
+    // and it is still a dot at two pixels, so the dot modes get a floor of
+    // their own rather than paying a glyph's. The dial is a ceiling; the box
+    // still has the last word.
+    var minCell = (D.mode === 'ascii' || D.mode === 'mixed') ? 5.5 : 2.2;
+    // And a ceiling on the total, which is the one that actually protects
+    // the frame. Measured on this page: 64,460 dots drawn as arcs cost
+    // 15.5ms a frame, which is the whole of a 60fps budget before any of
+    // the physics has run. The column dial and the cell floor between them
+    // say nothing about how many cells that comes to, because the count
+    // goes up with the square of the columns, so the budget is expressed as
+    // a count and the columns are solved back out of it:
+    //   cells = cols * rows,  rows = H * cols / (W * aspect)
+    //   => cols = sqrt(budget * W * aspect / H)
+    var byBudget = Math.floor(Math.sqrt(CELL_BUDGET * W * D.aspect / (H || 1)));
+    cols = Math.max(8, Math.min(Math.round(D.cols), Math.floor(W / minCell), byBudget));
     stepX = W / cols;
     rows = Math.max(4, Math.round(H / (stepX * D.aspect)));
     stepY = H / rows;
@@ -663,6 +679,7 @@ a{color:inherit}
       ctx.textBaseline = 'middle';
     }
     var minStep = Math.min(stepX, stepY);
+    var squareDots = (minStep * 0.5) < 1.6;
 
     var drawn = 0;
 
@@ -771,9 +788,19 @@ a{color:inherit}
 
       if (asDot) {
         var rr = (minStep * 0.5) * (0.28 + 0.72 * p.d) * (1 - lost * 0.5);
-        ctx.beginPath();
-        ctx.arc(x, y, rr, 0, TAU);
-        ctx.fill();
+        // A square, once the dot is small enough that nobody can tell. At
+        // these sizes the largest dot is under three device pixels, where a
+        // circle and a square are the same handful of pixels, and the arc
+        // costs 2.3 times as much: 15.5ms against 6.7ms for 64,000 of them.
+        // The decision is made once a frame from the cell size, not per
+        // cell, so a portrait is never half one and half the other.
+        if (squareDots) {
+          ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, rr, 0, TAU);
+          ctx.fill();
+        }
       } else if (D.mode === 'blocks') {
         var bw = stepX * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);
         var bh = stepY * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);

@@ -51,10 +51,18 @@
 .about-portrait {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 640px;
   margin-top: -40px;
   aspect-ratio: 760 / 1013;
   touch-action: pan-y;
+}
+
+/* The column was 40% of a 1290px container while the text column takes 50%,
+   which left 129px of the row doing nothing and capped the portrait at
+   516px. Taking the column to 48% spends that slack on her rather than on
+   the gap, and the text column is untouched. */
+@media (min-width: 992px) {
+  .section---about-hero .image-block-right { width: 48%; }
 }
 
 .about-portrait canvas {
@@ -122,14 +130,14 @@
     padding-top: 24px;
   }
 
-  .about-portrait { max-width: 400px; margin: 0 auto; }
+  .about-portrait { max-width: 470px; margin: 0 auto; }
 }
 
 @media (max-width: 767px) {
-  .about-portrait { max-width: 320px; }
+  .about-portrait { max-width: 400px; }
 }
 
 @media (max-width: 479px) {
   .section---about-hero .content-block-left { padding-top: 8px; }
-  .about-portrait { max-width: 290px; }
+  .about-portrait { max-width: 330px; }
 }

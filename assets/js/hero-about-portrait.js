@@ -81,6 +81,9 @@
   // explode after a stall, and feeding that clamped value into the entrance
   // made a slow device take four seconds to assemble her instead of one.
   var ENTRANCE_MS = 1150;
+  // How many cells the frame can afford, whatever the box size and the
+  // dial between them ask for. See resize().
+  var CELL_BUDGET = 32000;
   var entrance = 0, entering = true, entranceT0 = 0;
   var sampled = null, loaded = {}, pendingKey = '';
   var running = false, raf = 0;
@@ -208,10 +211,24 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 
     // The dial is columns, not pixels, so the portrait holds steady at any
-    // width... but there is a floor under the cell, because a mark cannot be
-    // drawn smaller than about five pixels and survive. The dial is a
-    // ceiling; the box has the last word.
-    cols = Math.max(8, Math.min(Math.round(D.cols), Math.floor(W / 5.5)));
+    // width... but there is a floor under the cell, and it depends on what
+    // is being drawn. The floor was only ever there to protect characters:
+    // a glyph below about five pixels is a smudge. A dot is a filled circle
+    // and is still a dot at two, so holding the dot modes to a character's
+    // floor was throwing away more than half the resolution the dial asks
+    // for. The dial is a ceiling; the box still has the last word.
+    var minCell = (D.mode === 'ascii' || D.mode === 'mixed') ? 5.5 : 2.2;
+    // And a ceiling on the total, which is the one that actually protects
+    // the frame. Measured on this page: 64,460 dots drawn as arcs cost
+    // 15.5ms a frame, which is the whole of a 60fps budget before any of
+    // the physics has run. The column dial and the cell floor between them
+    // say nothing about how many cells that comes to, because the count
+    // goes up with the square of the columns, so the budget is expressed as
+    // a count and the columns are solved back out of it:
+    //   cells = cols * rows,  rows = H * cols / (W * aspect)
+    //   => cols = sqrt(budget * W * aspect / H)
+    var byBudget = Math.floor(Math.sqrt(CELL_BUDGET * W * D.aspect / (H || 1)));
+    cols = Math.max(8, Math.min(Math.round(D.cols), Math.floor(W / minCell), byBudget));
     stepX = W / cols;
     rows = Math.max(4, Math.round(H / (stepX * D.aspect)));
     stepY = H / rows;
@@ -346,6 +363,7 @@
       ctx.textBaseline = 'middle';
     }
     var minStep = Math.min(stepX, stepY);
+    var squareDots = (minStep * 0.5) < 1.6;
 
     for (var i = 0; i < cells.length; i++) {
       var p = cells[i];
@@ -444,9 +462,19 @@
 
       if (asDot) {
         var rr = (minStep * 0.5) * (0.28 + 0.72 * p.d) * (1 - lost * 0.5);
-        ctx.beginPath();
-        ctx.arc(x, y, rr, 0, TAU);
-        ctx.fill();
+        // A square, once the dot is small enough that nobody can tell. At
+        // these sizes the largest dot is under three device pixels, where a
+        // circle and a square are the same handful of pixels, and the arc
+        // costs 2.3 times as much: 15.5ms against 6.7ms for 64,000 of them.
+        // The decision is made once a frame from the cell size, not per
+        // cell, so a portrait is never half one and half the other.
+        if (squareDots) {
+          ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, rr, 0, TAU);
+          ctx.fill();
+        }
       } else if (D.mode === 'blocks') {
         var bw = stepX * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);
         var bh = stepY * (0.38 + 0.62 * p.d) * (1 - lost * 0.4);
@@ -537,5 +565,12 @@
     start();
   }
 
-  window.aboutPortrait = { replay: replay, get dials() { return D; } };
+  // A handle for checking what it actually settled on from the console:
+  // the dial asks for one column count, the cell floor and the budget each
+  // cap it, and only this says which one won.
+  window.aboutPortrait = {
+    replay: replay,
+    get dials() { return D; },
+    get grid() { return { cols: cols, rows: rows, cells: cells.length }; }
+  };
 })();
