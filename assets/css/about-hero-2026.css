@@ -1,5 +1,10 @@
-/* The About hero: the colour wash out, the dot field in, and the
-   photograph replaced by the portrait drawn in dots.
+/* The About hero: the colour wash out, and the photograph replaced by the
+   portrait drawn in dots.
+
+   A field of dots was painted behind all of this for a while, borrowed from
+   the AI Projects hero. It has gone again: behind a paragraph it read as
+   interference rather than texture, and the portrait is already made of
+   dots, so the background was competing with the one thing it sat behind.
 
    Loaded after the Webflow stylesheet, so equal-specificity rules here win
    on order. That matters more than usual on this page: the wash was coming
@@ -23,23 +28,6 @@
 .section---about-hero .yellow-circle-hero,
 .section---about-hero .blue-circle {
   display: none;
-}
-
-/* ---------- the dot field, from the AI Projects hero -------------------- */
-
-/* The AI page paints this on a canvas, because there it also has to light up
-   along a travelling ring when the page is clicked. Here it is only texture,
-   so it is a background image: no canvas, no script, nothing per frame.
-   The numbers are that page's own, from assets/js/hero-ai.js: a 2px mark on
-   a 16px square grid at .17 alpha, which lands at about #d4d4d4, a texture
-   you can see without it reading as a grid. A 1px radial gradient draws the
-   same mark with a softer edge. */
-.section---about-hero {
-  background-image: radial-gradient(rgba(0, 0, 0, .17) 1px, transparent 1.3px);
-  background-size: 16px 16px;
-  background-position: 0 0;
-  background-repeat: repeat;
-  background-attachment: scroll;
 }
 
 /* ---------- the portrait ------------------------------------------------ */
