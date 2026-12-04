@@ -1,0 +1,35 @@
+/* The footer's social circles.
+
+   Four Webflow class names that stopped meaning what they say a long time
+   ago: .facebook is LinkedIn, .dribbble is her shop at irina.love, .behance
+   is Linktree. Each one carried a hover colour borrowed from the network it
+   was named after, so the row lit up navy, pink, red and, for the last one,
+   nothing at all.
+
+   That last one is the bug. .behance:hover resolves to var(--dark), which is
+   #161a2500 - a hex whose alpha byte is 00, so it is fully transparent. On
+   the white footer the circle did not darken, it disappeared, which is what
+   reads as the icon turning white.
+
+   All of them go to the site's pink instead. The icons are white already, so
+   pink is the one hover that holds up under every one of them, and a row
+   that lights up in a single colour reads as one set rather than four
+   borrowed brands.
+
+   Three classes deep so it clears Webflow's two-class .social-link.behance
+   :hover without !important. */
+.social-icons .social-link.facebook:hover,
+.social-icons .social-link.instagram:hover,
+.social-icons .social-link.dribbble:hover,
+.social-icons .social-link.behance:hover,
+.social-icons .social-link.twitter:hover {
+  background-color: var(--deep-pink);
+}
+
+/* Hover is a mouse-only state. Without this the same row gives a visitor
+   tabbing through the footer no sign of where they are. */
+.social-icons .social-link:focus-visible {
+  background-color: var(--deep-pink);
+  outline: 2px solid var(--midnight-blue);
+  outline-offset: 3px;
+}

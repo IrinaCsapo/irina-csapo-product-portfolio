@@ -1,0 +1,49 @@
+/* The Contact page's one screen.
+
+   .page-header is used on this page and nowhere else on the site, so these
+   overrides reach nothing but Contact.
+
+   What was wrong: the section carried 208px of padding above the heading and
+   100px below it. That split was inherited from a Webflow layout whose nav
+   sat on top of the content rather than above it, so the top padding was
+   partly clearance for a navigation bar that is now 87px tall and in the
+   flow in its own right. The two added up to 295px of empty page before
+   "Don't be shy," on a 1440 screen, and the asymmetry meant the block it was
+   padding sat high rather than centred: 208 above, 100 below.
+
+   What it is now: the same number top and bottom. The heading, the rule, the
+   paragraph and the buttons are one block with equal air on either side, so
+   centring it inside the section is the same thing as centring it between
+   the navigation and the footer.
+
+   96px is chosen rather than guessed. At 1440 the content block measures
+   398px, the nav 87 and the footer 224; 96 + 398 + 96 puts the last pixel of
+   the footer at 901, which is the whole page inside a 900px viewport with
+   nothing below the fold. Every other breakpoint keeps the same idea and
+   gives back the space its own content no longer needs. */
+.section---cv.page-header {
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
+@media screen and (max-width: 991px) {
+  /* 164 above and 10 below, which was the worst of the four. */
+  .section---cv.page-header {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .section---cv.page-header {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .section---cv.page-header {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+}

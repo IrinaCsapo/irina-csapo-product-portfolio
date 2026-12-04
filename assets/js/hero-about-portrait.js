@@ -77,6 +77,11 @@
   var fontCss = '';
   var mouse = { x: -9999, y: -9999, on: false, speed: 0 };
   var ripples = [], RIPPLE_LIFE = 1.45, RIPPLE_SPEED = 620, BAND = 32;
+  // A click sends a short train of rings rather than one, the way a dropped
+  // stone does. They start about a tenth of a second apart and each leaves
+  // less behind it than the one before, so the burst reads as a single event
+  // with a tail rather than as three separate clicks.
+  var RIPPLE_RINGS = 3, RIPPLE_STAGGER = 110, RIPPLE_MAX = 18;
   // Wall clock, not accumulated dt: dt is clamped so the physics cannot
   // explode after a stall, and feeding that clamped value into the entrance
   // made a slow device take four seconds to assemble her instead of one.
@@ -388,12 +393,14 @@
         for (var j = 0; j < ripples.length; j++) {
           var rp = ripples[j];
           var age = (now - rp.t0) / 1000;
+          if (age < 0) continue;            // a later ring of the same burst
           var rad = age * RIPPLE_SPEED;
           var ddx = p.hx - rp.x, ddy = p.hy - rp.y;
           var dist = Math.hypot(ddx, ddy);
           var off = Math.abs(dist - rad);
           if (off > BAND) continue;
-          var str = (1 - off / BAND) * (1 - age / RIPPLE_LIFE) * 900 * dt;
+          var str = (1 - off / BAND) * (1 - age / RIPPLE_LIFE) * 900 *
+                    (rp.gain || 1) * dt;
           p.vx += (ddx / (dist || 1)) * str;
           p.vy += (ddy / (dist || 1)) * str;
         }
@@ -493,13 +500,44 @@
       var r2 = ripples[k];
       var a2 = (now - r2.t0) / 1000;
       if (a2 > RIPPLE_LIFE) { ripples.splice(k, 1); continue; }
-      if (still) continue;
-      ctx.strokeStyle = 'rgba(255,0,145,' + (0.26 * (1 - a2 / RIPPLE_LIFE)).toFixed(3) + ')';
+      if (a2 < 0 || still) continue;
+      ctx.strokeStyle = 'rgba(255,0,145,' +
+        (0.26 * (1 - a2 / RIPPLE_LIFE) * (r2.gain || 1)).toFixed(3) + ')';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(r2.x, r2.y, a2 * RIPPLE_SPEED, 0, TAU);
       ctx.stroke();
     }
+  }
+
+  // ---------- what the portrait reports ------------------------------------
+
+  /* Two questions, two events.
+
+     portrait-play answers "did they find out it is alive". It fires once per
+     page view, and only after the pointer has actually travelled across the
+     portrait: a single stray crossing on the way down to the text would
+     otherwise count as playing with it, so it takes 120px of movement inside
+     the box before it counts. A click counts immediately, because a click is
+     not accidental.
+
+     portrait-click answers "did they push it", and carries the click number
+     so that the fall-off from the first to the fifth is readable.
+
+     Umami may not be there at all - it is a third-party script, it is
+     deferred, and an ad blocker will take it out entirely. None of that is
+     allowed to matter to the portrait, so every call goes through here. */
+  var played = false, clicks = 0, travel = 0, CLICK_CAP = 10, PLAY_PX = 120;
+
+  function report(name, props) {
+    if (!window.umami || typeof umami.track !== 'function') return;
+    try { umami.track(name, props); } catch (e) {}
+  }
+
+  function play(e) {
+    if (played) return;
+    played = true;
+    report('portrait-play', { how: (e && e.pointerType) || 'mouse' });
   }
 
   // ---------- input -------------------------------------------------------
@@ -510,8 +548,11 @@
     var nx = e.clientX - r.left, ny = e.clientY - r.top;
     var now = performance.now();
     if (mouse.on && now > lastMove) {
-      var sp = Math.hypot(nx - mouse.x, ny - mouse.y) / ((now - lastMove) / 1000);
+      var step = Math.hypot(nx - mouse.x, ny - mouse.y);
+      var sp = step / ((now - lastMove) / 1000);
       mouse.speed = Math.max(mouse.speed * 0.5, Math.min(2400, sp));
+      travel += step;
+      if (travel > PLAY_PX) play(e);
     }
     lastMove = now;
     mouse.x = nx; mouse.y = ny; mouse.on = true;
@@ -519,9 +560,24 @@
   box.addEventListener('pointerleave', function () { mouse.on = false; });
 
   box.addEventListener('pointerdown', function (e) {
+    clicks++;
+    // One visitor holding the mouse down is not a signal worth twenty rows
+    // in the dashboard, so the count is capped. It still carries which click
+    // this was, which is what shows the drop-off from the first to the
+    // fifth.
+    if (clicks <= CLICK_CAP) report('portrait-click', { n: clicks });
+    play(e);
+
     if (!D.ripple) return;
     var r = box.getBoundingClientRect();
-    ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t0: performance.now() });
+    var x = e.clientX - r.left, y = e.clientY - r.top, t0 = performance.now();
+    for (var i = 0; i < RIPPLE_RINGS; i++) {
+      ripples.push({ x: x, y: y, t0: t0 + i * RIPPLE_STAGGER, gain: 1 - i * 0.28 });
+    }
+    // Each live ring costs a pass over every cell, so a fast clicker could
+    // otherwise buy themselves a stutter. Six bursts in the air at once is
+    // already more than the eye separates.
+    if (ripples.length > RIPPLE_MAX) ripples.splice(0, ripples.length - RIPPLE_MAX);
   });
 
   function replay() {
