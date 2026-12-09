@@ -112,6 +112,9 @@
   th{text-align:left;font-weight:700;padding:12px 14px;border-bottom:2px solid var(--siphon);vertical-align:bottom}
   td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
   td:first-child{font-weight:500}
+  .as{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .as li{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.35}
+  .as b{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--purple);color:#fff;font-size:11.5px}
   .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .tbl table{min-width:640px}
 
@@ -250,14 +253,14 @@
 
     <h3>How I'd test them</h3>
     <div class="tbl"><table>
-      <thead><tr><th style="width:24%">Method</th><th>What it answers</th><th style="width:22%">Assumptions</th></tr></thead>
+      <thead><tr><th style="width:20%">Method</th><th>What it answers</th><th style="width:30%">Tests assumptions</th></tr></thead>
       <tbody>
-        <tr><td>Data we already have</td><td>Support tickets and app reviews mentioning range, stranding or "couldn't charge". Electroverse route planner usage before long weekends. If there's telematics, the gap between the car's predicted and actual consumption on trips over 50 miles.</td><td>1, 2, 8</td></tr>
-        <tr><td>Screener survey, around 200 drivers</td><td>Segments by car age, battery size, children, and how often they drive over 100 miles. One open question: "tell us about your last long trip". This also recruits for everything below.</td><td>1, 2, 4, 7</td></tr>
-        <tr><td>8 to 10 interviews, "show me how you planned it"</td><td>Screen-shared walkthrough of their last long trip, in their own tools (maps, Zapmap, ABRP, the car). Where did they hesitate, what did they double-check, what did they do when the number dropped faster than expected? Weighted towards families in older, smaller-battery EVs.</td><td>1, 2, 4, 6</td></tr>
-        <tr><td>Two-week diary with one long trip</td><td>Predicted versus actual arrival charge, and how they felt at the start, at the lowest point and on arrival. Captures the moment anxiety actually happens, which interviews tend to smooth over.</td><td>1, 3, 5</td></tr>
-        <tr><td>Concept test of three range formats</td><td>Single number, percentage, and band with margin. Comprehension ("would you set off?"), trust, and preference. Run unmoderated with 30 to 50 people so the result isn't one articulate participant.</td><td>3, 4, 5</td></tr>
-        <tr><td>Painted door in the Octopus EV app</td><td>A "Check a trip" entry point that leads to a "coming soon" sign-up. Tap-through and sign-up rate are honest demand signals, and cheap.</td><td>1, 8</td></tr>
+        <tr><td>Data we already have</td><td>Support tickets and app reviews mentioning range, stranding or "couldn't charge". Electroverse route planner usage before long weekends. If there's telematics, the gap between the car's predicted and actual consumption on trips over 50 miles.</td><td><ul class="as"><li><b>1</b>Worry starts before the trip</li><li><b>2</b>Distrust of the car's estimate</li><li><b>8</b>Drivers share car data</li></ul></td></tr>
+        <tr><td>Screener survey, around 200 drivers</td><td>Segments by car age, battery size, children, and how often they drive over 100 miles. One open question: "tell us about your last long trip". This also recruits for everything below.</td><td><ul class="as"><li><b>1</b>Worry starts before the trip</li><li><b>2</b>Distrust of the car's estimate</li><li><b>4</b>Margin rises with children</li><li><b>7</b>Comparison is low value</li></ul></td></tr>
+        <tr><td>8 to 10 interviews, "show me how you planned it"</td><td>Screen-shared walkthrough of their last long trip, in their own tools (maps, Zapmap, ABRP, the car). Where did they hesitate, what did they double-check, what did they do when the number dropped faster than expected? Weighted towards families in older, smaller-battery EVs.</td><td><ul class="as"><li><b>1</b>Worry starts before the trip</li><li><b>2</b>Distrust of the car's estimate</li><li><b>4</b>Margin rises with children</li><li><b>6</b>Where you stop matters</li></ul></td></tr>
+        <tr><td>Two-week diary with one long trip</td><td>Predicted versus actual arrival charge, and how they felt at the start, at the lowest point and on arrival. Captures the moment anxiety actually happens, which interviews tend to smooth over.</td><td><ul class="as"><li><b>1</b>Worry starts before the trip</li><li><b>3</b>Reliable beats precise</li><li><b>5</b>Only levers change behaviour</li></ul></td></tr>
+        <tr><td>Concept test of three range formats</td><td>Single number, percentage, and band with margin. Comprehension ("would you set off?"), trust, and preference. Run unmoderated with 30 to 50 people so the result isn't one articulate participant.</td><td><ul class="as"><li><b>3</b>Reliable beats precise</li><li><b>4</b>Margin rises with children</li><li><b>5</b>Only levers change behaviour</li></ul></td></tr>
+        <tr><td>Painted door in the Octopus EV app</td><td>A "Check a trip" entry point that leads to a "coming soon" sign-up. Tap-through and sign-up rate are honest demand signals, and cheap.</td><td><ul class="as"><li><b>1</b>Worry starts before the trip</li><li><b>8</b>Drivers share car data</li></ul></td></tr>
       </tbody>
     </table></div>
 
