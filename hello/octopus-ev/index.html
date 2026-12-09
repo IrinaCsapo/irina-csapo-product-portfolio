@@ -38,7 +38,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  body{margin:0;background:var(--paper);color:var(--siphon);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{margin:0;overflow-x:clip;background:var(--paper);color:var(--siphon);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--purple);text-underline-offset:3px}
   :focus-visible{outline:3px solid var(--purple);outline-offset:3px;border-radius:4px}
   .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
@@ -100,11 +100,14 @@
   .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .tbl table{min-width:640px}
 
-  .frame{margin-top:34px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(16,0,48,.14);background:#fff}
+  /* Full bleed: the frame breaks out of the 1180px column and runs edge to edge,
+     less a 24px gutter, so the prototype gets its desktop layout. The gutter also
+     keeps 100vw from overflowing where a scrollbar takes up width. */
+  .frame{width:calc(100vw - 48px);margin-left:calc(50% - 50vw + 24px);margin-top:34px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(16,0,48,.14);background:#fff}
   .frame-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--siphon);color:#C9BFEA;font-size:13px}
   .frame-bar i{width:10px;height:10px;border-radius:50%;background:#33207A;display:inline-block}
   .frame-bar a{margin-left:auto;color:var(--sky);font-weight:500}
-  .frame iframe{display:block;width:100%;height:920px;border:0}
+  .frame iframe{display:block;width:100%;height:min(1000px,88vh);min-height:680px;border:0}
   .caption{font-size:14.5px;color:var(--ink-soft);margin-top:14px}
 
   .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;background:var(--siphon);color:#fff;border-radius:14px;padding:20px 22px;line-height:1.7;overflow-x:auto;margin:20px 0}
@@ -133,6 +136,7 @@
   }
   @media (max-width:560px){
     .wrap{padding:0 16px}
+    .frame{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
     .hero{padding:52px 0 60px}
     .deliverables{grid-template-columns:1fr}
     section{padding:56px 0}
