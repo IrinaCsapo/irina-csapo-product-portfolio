@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<title>Irina Csapo for Octopus EV — Will I make it?</title>
+<meta name="description" content="A research proposal, one high fidelity screen, a working prototype and the rationale behind them, for the Octopus EV Smart EV dashboard task.">
+<link rel="shortcut icon" href="../../assets/images/5eb585a77fc0256e26aa1c03_favicon_32x32px_v3.png" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irinacsapo.co.uk/hello/octopus-ev/">
+<meta property="og:site_name" content="Irina Csapo">
+<meta property="og:title" content="Irina Csapo for Octopus EV — Will I make it?">
+<meta property="og:description" content="A Smart EV dashboard built around the question families actually ask before a long drive.">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://irinacsapo.co.uk/hello/octopus-ev/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font:'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --siphon:#100030;     /* 19.7:1 on white */
+    --hemo:#180048;
+    --ink-soft:#5A5370;   /*  7.2:1 on white */
+    --purple:#4907BB;     /* 10.3:1 on white */
+    --purple-light:#BAA7FF;
+    --purple-wash:#F2EEFF;
+    --sky:#58D9FA;        /* on Siphon only: 12:1 */
+    --sky-ink:#0B6E8A;    /*  5.8:1 on white */
+    --soho:#F050F8;       /* on Siphon only: 6.8:1 */
+    --line:#E4DEF2;
+    --paper:#FFFFFF;
+    --bg:#F7F5FC;
+    --measure:760px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--siphon);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--purple);text-underline-offset:3px}
+  :focus-visible{outline:3px solid var(--purple);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .col{max-width:var(--measure)}
+
+  .topbar{border-bottom:1px solid var(--line);font-size:14px}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .topbar nav{display:flex;gap:22px;flex-wrap:wrap}
+  .topbar nav a{color:var(--siphon);font-weight:500}
+  .topbar p{margin:0;color:var(--ink-soft)}
+
+  /* ---------- hero, on the brand's own dark ground ---------- */
+  .hero{background:var(--siphon);color:#fff;padding:72px 0 80px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-160px;top:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(124,63,255,.55),rgba(240,80,248,.12) 55%,transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .kicker{color:var(--sky);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 18px}
+  .hero h1{font-size:clamp(40px,6vw,72px);line-height:1.08;margin:0;letter-spacing:-.02em;max-width:17ch}
+  .hero h1 span{color:var(--sky)}
+  .hero .lead{font-size:20px;line-height:1.55;max-width:44ch;margin:24px 0 0;color:#E4DCFF}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:14px 24px;font-weight:700;text-decoration:none;font-size:16px}
+  .btn.primary{background:var(--sky);color:var(--siphon)}
+  .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+  .deliverables{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px;padding:0;list-style:none}
+  .deliverables a{display:block;height:100%;text-decoration:none;color:#fff;background:var(--hemo);border:1px solid #33207A;border-radius:16px;padding:16px 18px}
+  .deliverables a:hover{border-color:var(--sky)}
+  .deliverables b{display:block;color:var(--sky);font-size:13px;letter-spacing:.06em}
+  .deliverables span{display:block;font-weight:700;margin-top:4px}
+  .deliverables small{display:block;color:#C9BFEA;font-size:13.5px;margin-top:4px;line-height:1.45}
+
+  /* ---------- sections ---------- */
+  section{padding:76px 0;border-top:1px solid var(--line)}
+  section.tint{background:var(--bg)}
+  .num{font-weight:700;color:var(--purple);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+  h2{font-size:clamp(28px,3.4vw,40px);line-height:1.18;margin:0 0 20px;letter-spacing:-.01em;max-width:22ch}
+  h3{font-size:20px;line-height:1.35;margin:40px 0 10px}
+  p{margin:0 0 16px}
+  .lede{font-size:19px;color:var(--siphon)}
+  .soft{color:var(--ink-soft)}
+  blockquote{margin:28px 0;padding:22px 26px;border-left:4px solid var(--purple);background:var(--purple-wash);border-radius:0 14px 14px 0;font-size:19px;line-height:1.55}
+  blockquote cite{display:block;font-style:normal;font-size:14px;color:var(--ink-soft);margin-top:10px}
+  ul.clean{padding-left:20px;margin:0 0 16px} ul.clean li{margin-bottom:8px}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+  .cards.three{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+  .tint .card{background:#fff}
+  .card h4{margin:0 0 8px;font-size:17px}
+  .card p{font-size:15.5px;margin:0 0 10px;color:var(--ink-soft)}
+  .card p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--purple-wash);color:var(--purple);margin-bottom:10px}
+  .tag.risk{background:#FEF3C7;color:#92400E}    /* 7.1:1 */
+  .tag.sky{background:#E1F8FE;color:var(--sky-ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:20px}
+  th{text-align:left;font-weight:700;padding:12px 14px;border-bottom:2px solid var(--siphon);vertical-align:bottom}
+  td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{font-weight:500}
+  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbl table{min-width:640px}
+
+  .frame{margin-top:34px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(16,0,48,.14);background:#fff}
+  .frame-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--siphon);color:#C9BFEA;font-size:13px}
+  .frame-bar i{width:10px;height:10px;border-radius:50%;background:#33207A;display:inline-block}
+  .frame-bar a{margin-left:auto;color:var(--sky);font-weight:500}
+  .frame iframe{display:block;width:100%;height:920px;border:0}
+  .caption{font-size:14.5px;color:var(--ink-soft);margin-top:14px}
+
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;background:var(--siphon);color:#fff;border-radius:14px;padding:20px 22px;line-height:1.7;overflow-x:auto;margin:20px 0}
+  .formula b{color:var(--sky);font-weight:500}
+  .formula span{color:#C9BFEA}
+
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+  .sw{display:flex;align-items:center;gap:8px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;background:#fff}
+  .sw i{width:24px;height:24px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+
+  .metric{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .metric:last-child{border-bottom:0}
+  .metric dt{font-weight:700}
+  .metric dd{margin:0;color:var(--ink-soft)}
+  .metric dd b{color:var(--siphon)}
+
+  footer{background:var(--siphon);color:#C9BFEA;padding:56px 0;font-size:15px}
+  footer a{color:var(--sky)}
+  footer h2{color:#fff;font-size:28px}
+
+  @media (max-width:900px){
+    .deliverables{grid-template-columns:repeat(2,1fr)}
+    .cards,.cards.three{grid-template-columns:1fr}
+    .frame iframe{height:760px}
+    .metric{grid-template-columns:1fr;gap:4px}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .hero{padding:52px 0 60px}
+    .deliverables{grid-template-columns:1fr}
+    section{padding:56px 0}
+    body{font-size:16px}
+    .frame iframe{height:680px}
+  }
+</style>
+<link href="../../assets/css/underlines.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <nav aria-label="Irina Csapo elsewhere">
+      <a href="https://irinacsapo.co.uk" target="_blank" rel="noopener">Product portfolio</a>
+      <a href="../../assets/docs/irina-csapo-cv-ai-product-designer-oct-2026.pdf" target="_blank" rel="noopener" data-ev="cv-download" data-ev-place="page">Download CV</a>
+      <a href="mailto:hello@irinacsapo.co.uk?subject=Octopus%20EV%20design%20task" data-ev="email-click" data-ev-place="page">hello@irinacsapo.co.uk</a>
+    </nav>
+    <p>Digital Designer task, December 2026</p>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Hello Octopus EV</p>
+    <h1>Will I make it, <span>with the kids in the back?</span></h1>
+    <p class="lead">A Smart EV dashboard built around the one question that decides whether a long drive feels exciting or frightening. Research first, then one screen, then a prototype a driver can actually use.</p>
+    <div class="cta">
+      <a class="btn primary" href="prototype/#range" data-ev="prototype-open" data-ev-place="hero">Open the prototype</a>
+      <a class="btn ghost" href="#research">Start with the research</a>
+    </div>
+    <ul class="deliverables">
+      <li><a href="#research"><b>01</b><span>Research proposal</span><small>Assumptions, methods and the signals that would say go</small></a></li>
+      <li><a href="#screen"><b>02</b><span>The screen</span><small>Efficiency and real-world range, live and clickable</small></a></li>
+      <li><a href="#prototype"><b>03</b><span>The prototype</span><small>Seven controls, three trips, a whole dashboard around them</small></a></li>
+      <li><a href="#rationale"><b>04</b><span>Rationale</span><small>Range metrics, the maths, the brand, the tools and the AI</small></a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap"><div class="col">
+    <p class="num">The problem I chose</p>
+    <h2>Range is the only part of the hub that decides whether you go.</h2>
+    <p class="lede">Battery health, servicing, damage scans and lease details are things to check. Range is something to decide on. If a driver can't answer "will I make it?" before a long trip, the rest of the dashboard doesn't matter to them that day.</p>
+    <p>Of the three driver quotes in the brief, I started from Dan's:</p>
+    <blockquote>"When planning long trips, estimated range percentages aren't enough. I need accurate real-world range predictions based on elevation changes and route conditions so I don't get stuck."<cite>Dan, Reading. Frequent road trips across the UK. From the brief.</cite></blockquote>
+    <p>I chose it because of people I know. I have friends who drive cheaper, older EVs with smaller batteries, and the way they talk about long trips is consistent. They never mention consumption in the abstract, and they never compare themselves with other drivers. They plan the trip around the kids: where the chargers are, whether there's a toilet when they stop, and how much margin they need so they're not stuck on a hard shoulder with two children in the back.</p>
+    <p>That is a handful of conversations, not research, so I treat it as a hypothesis. It does sharpen Dan's quote, though. The job isn't "show me a more accurate number". It's <b>"tell me, with enough confidence to put my family in the car, whether this trip works and where we'll stop."</b></p>
+    <p>It also suits Octopus in a way it wouldn't suit a carmaker. Octopus knows the tariff that charged the car overnight, the public network through Electroverse, and the lease. Answering "will I make it?" draws on all three, which is exactly the brief's point about things sitting in separate apps.</p>
+    <h3>What I parked, on purpose</h3>
+    <p>I'd love a planner that tells anyone what range a given EV model gets where they live, before they choose a car. It's a strong acquisition tool for Octopus EV. But it's a different user (choosing, not driving) and a different moment, so I've left it as a next journey to test rather than diluting this one. Amara's peer comparison is parked too, and I explain why under research.</p>
+  </div></div>
+</section>
+
+<!-- ================= RESEARCH ================= -->
+<section id="research" class="tint">
+  <div class="wrap">
+    <div class="col">
+      <p class="num">01 · Research proposal</p>
+      <h2>Before designing anything: is this worth building?</h2>
+      <p class="lede">The question to answer is whether real-world range and efficiency insights change what drivers do or how they feel, enough to open a dashboard before a trip. Not whether they'd like it. Everyone likes more information.</p>
+    </div>
+
+    <h3>The assumptions, riskiest first</h3>
+    <p class="soft col">If the first two are wrong, the feature is wrong. The rest change the design, not the decision.</p>
+    <div class="cards">
+      <div class="card"><span class="tag risk">Make or break</span><h4>1. Anxiety peaks before the trip, not during it</h4><p>If drivers mostly worry mid-journey, the answer belongs in the car or on Android Auto and CarPlay, not in a dashboard. The design assumes planning is the moment.</p></div>
+      <div class="card"><span class="tag risk">Make or break</span><h4>2. Drivers don't trust the car's own estimate on long trips</h4><p>If they already trust it, a second number is noise. I'd expect distrust to rise with car age, cold weather and motorway share.</p></div>
+      <div class="card"><span class="tag">Shapes the design</span><h4>3. A range they can rely on beats a precise one</h4><p>Drivers would rather see "plan on 114, up to 133" than "125", provided the plan holds to the cautious end. False precision is what gets people stuck.</p></div>
+      <div class="card"><span class="tag">Shapes the design</span><h4>4. The safety margin is personal, and it rises with children</h4><p>Some drivers are happy arriving on 8%. A parent wants 20. The margin should be a setting the plan obeys, not a warning light.</p></div>
+      <div class="card"><span class="tag">Shapes the design</span><h4>5. Explaining what eats range only helps when there's a lever</h4><p>"Cold costs you 17 miles" is interesting once. "Heated seats instead of cabin heat gets 13 back" changes behaviour.</p></div>
+      <div class="card"><span class="tag">Shapes the design</span><h4>6. Where you stop matters as much as whether</h4><p>For families, a 26 minute stop with toilets and a play area is a break. The same stop in a car park is a problem. Amenities may matter more than charger speed.</p></div>
+      <div class="card"><span class="tag sky">Challenge the brief</span><h4>7. Peer comparison is low value for this group</h4><p>Amara's "is my mi/kWh good?" may be real for commuters and irrelevant to anxious long-trip drivers, or even make them feel worse. Worth testing, not assuming either way.</p></div>
+      <div class="card"><span class="tag sky">Feasibility</span><h4>8. Drivers will connect their car and trust us with the data</h4><p>Real-world range needs the car's real consumption. If consent rates are low, the model falls back to generic figures and loses its point.</p></div>
+    </div>
+
+    <h3>How I'd test them</h3>
+    <div class="tbl"><table>
+      <thead><tr><th style="width:24%">Method</th><th>What it answers</th><th style="width:22%">Assumptions</th></tr></thead>
+      <tbody>
+        <tr><td>Data we already have</td><td>Support tickets and app reviews mentioning range, stranding or "couldn't charge". Electroverse route planner usage before long weekends. If there's telematics, the gap between the car's predicted and actual consumption on trips over 50 miles.</td><td>1, 2, 8</td></tr>
+        <tr><td>Screener survey, around 200 drivers</td><td>Segments by car age, battery size, children, and how often they drive over 100 miles. One open question: "tell us about your last long trip". This also recruits for everything below.</td><td>1, 2, 4, 7</td></tr>
+        <tr><td>8 to 10 interviews, "show me how you planned it"</td><td>Screen-shared walkthrough of their last long trip, in their own tools (maps, Zapmap, ABRP, the car). Where did they hesitate, what did they double-check, what did they do when the number dropped faster than expected? Weighted towards families in older, smaller-battery EVs.</td><td>1, 2, 4, 6</td></tr>
+        <tr><td>Two-week diary with one long trip</td><td>Predicted versus actual arrival charge, and how they felt at the start, at the lowest point and on arrival. Captures the moment anxiety actually happens, which interviews tend to smooth over.</td><td>1, 3, 5</td></tr>
+        <tr><td>Concept test of three range formats</td><td>Single number, percentage, and band with margin. Comprehension ("would you set off?"), trust, and preference. Run unmoderated with 30 to 50 people so the result isn't one articulate participant.</td><td>3, 4, 5</td></tr>
+        <tr><td>Painted door in the Octopus EV app</td><td>A "Check a trip" entry point that leads to a "coming soon" sign-up. Tap-through and sign-up rate are honest demand signals, and cheap.</td><td>1, 8</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What would say "go"</h3>
+    <div class="cards three">
+      <div class="card"><h4>Behaviour, not opinion</h4><p>Most long-trip drivers check two or more tools before setting off, and at least one interviewee describes changing plans or turning back because of range.</p></div>
+      <div class="card"><h4>The gap is real</h4><p>The car's own estimate misses actual arrival charge by more than 10 percentage points on a meaningful share of winter motorway trips.</p></div>
+      <div class="card"><h4>The band is understood</h4><p>Around 8 in 10 concept testers correctly answer "would you set off?" from the band, and trust it more than the single number.</p></div>
+    </div>
+    <p class="soft col" style="margin-top:20px">And what would say "stop": if drivers trust their car, worry mid-trip rather than before, or won't connect their car's data, I'd move the effort to in-car alerts or to the parked model-and-location planner instead.</p>
+  </div>
+</section>
+
+<!-- ================= SCREEN ================= -->
+<section id="screen">
+  <div class="wrap">
+    <div class="col">
+      <p class="num">02 · The screen</p>
+      <h2>Efficiency and real-world range, as one answer.</h2>
+      <p class="lede">The screen leads with the verdict, not the data. "Yes, with two stops, 50 minutes charging" comes first, in words. Everything under it explains or adjusts that answer.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span>Range &amp; trips, live prototype</span><a href="prototype/#range" data-ev="prototype-open" data-ev-place="frame">Open full screen</a></div>
+      <iframe src="prototype/#range" title="Smart EV dashboard prototype, Range and trips screen" loading="lazy"></iframe>
+    </div>
+    <p class="caption">This is the prototype itself, not a picture of it. Try "Frosty" and 75 mph, then switch keeping warm to "Seats &amp; wheel".</p>
+
+    <div class="cards three" style="margin-top:40px">
+      <div class="card"><h4>The verdict</h4><p>Yes, yes with stops, or not on this charge. When the answer is no, it says what would make it yes: "leave with at least 50%".</p></div>
+      <div class="card"><h4>Battery along the way</h4><p>The likely line inside a cautious-to-best-case band, the hills underneath, chargers on the route, and the driver's margin shaded red. Hover or use the arrow keys to read any mile.</p></div>
+      <div class="card"><h4>Where to stop</h4><p>Named stops with time, cost, and what's there for a family. Alternatives along the route in case a charger is busy.</p></div>
+      <div class="card"><h4>What's using your range</h4><p>From the official 218 miles down to today's real figure, one cause at a time: battery health, speed, cold, heating, passengers, hills, drive mode. This is Priya's question, answered for this trip.</p></div>
+      <div class="card"><h4>One lever, not a lecture</h4><p>Under the breakdown, the single change worth the most miles, worked out live: slow to 65, use the seats, or switch to Eco.</p></div>
+      <div class="card"><h4>The controls</h4><p>Trip, starting charge, temperature, motorway speed, drive mode, heating, passengers and margin. Each one moves the answer straight away.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROTOTYPE ================= -->
+<section id="prototype" class="tint">
+  <div class="wrap"><div class="col">
+    <p class="num">03 · The prototype</p>
+    <h2>A working dashboard, with the range screen at its centre.</h2>
+    <p class="lede">The brief asked for at least one interaction on the range screen. It has seven, and the hub around it works too, so the range screen can be judged in context rather than alone.</p>
+    <ul class="clean">
+      <li><b>Range &amp; trips.</b> Toggle drive modes, temperature, speed, heating, passengers and margin across three real UK trips from Reading: Bath, St Ives and the Peak District.</li>
+      <li><b>Overview.</b> Range right now as a band, the next long trip already checked, this week's efficiency with one insight, December's charging, battery health, alerts, lease, and what going electric has saved.</li>
+      <li><b>Charging.</b> Home and public sessions in one list, costed the way they were paid for, against the same miles in petrol. Filter by home or public.</li>
+      <li><b>Car health.</b> Battery health over time with a projection to the end of the lease, servicing alerts, and a guided six-photo damage scan you can run.</li>
+      <li><b>Lease.</b> Contract, mileage against allowance with a projection, and what's coming up.</li>
+      <li><b>Light, Auto and Dark.</b> Auto follows the clock rather than the operating system, light from 7am to 7pm, because the brief is about day and night driving. The choice is remembered.</li>
+    </ul>
+    <p><a class="btn" style="background:var(--purple);color:#fff" href="prototype/" data-ev="prototype-open" data-ev-place="prototype">Open the whole dashboard</a></p>
+    <p class="soft">It works on a phone. On narrow screens the verdict moves above the controls, so the answer is the first thing you see.</p>
+  </div></div>
+</section>
+
+<!-- ================= RATIONALE ================= -->
+<section id="rationale">
+  <div class="wrap">
+    <div class="col">
+      <p class="num">04 · Rationale</p>
+      <h2>The decisions, and why.</h2>
+
+      <h3>Range metrics</h3>
+      <dl>
+        <div class="metric"><dt>Miles, not percent</dt><dd>People plan journeys in miles. Percent is kept for the battery itself and for the margin, which is how drivers already talk about "not going below 20".</dd></div>
+        <div class="metric"><dt>A band, planned to the cautious end</dt><dd>Every estimate shows a likely figure inside a range, and <b>stops are planned against the cautious case</b>, 10% worse than likely. That's the margin for wind, rain, traffic and detours. The promise is "you won't drop below your margin even on a bad day", which is a promise you can keep.</dd></div>
+        <div class="metric"><dt>Arrival charge is the headline</dt><dd>"Arrive with about 25%" answers the real question. A range figure makes the driver do the subtraction while anxious.</dd></div>
+        <div class="metric"><dt>The margin is a setting</dt><dd>10, 15, 20 or 25%. Default 15. It's drawn on the chart, obeyed by the planner and repeated in the verdict.</dd></div>
+        <div class="metric"><dt>WLTP only as a reference</dt><dd>The official figure appears once, at the top of the breakdown, to explain the gap rather than to be argued with. Showing why 218 becomes 145 is what turns frustration into understanding, and helps people feel good about the car they chose.</dd></div>
+        <div class="metric"><dt>Battery health is built in</dt><dd>Usable capacity is 51 kWh times 96% health, so estimates shrink with the battery rather than surprising the driver later.</dd></div>
+      </dl>
+
+      <h3>How efficiency is calculated</h3>
+      <p>The model works mile by mile along the route, so the hills, the motorway and the A-roads each count where they happen. For each mile:</p>
+      <div class="formula">
+        <b>energy per mile</b> = 1 ÷ (road efficiency at your speed × cold × drive mode × load)<br>
+        &nbsp;&nbsp;+ heating power ÷ speed<br>
+        &nbsp;&nbsp;+ mass × g × climb ÷ 88% drivetrain <span>(going up)</span><br>
+        &nbsp;&nbsp;− mass × g × drop × 60% regen <span>(coming down)</span><br><br>
+        <b>arrival charge</b> = start charge − Σ energy, plus whatever the planned stops add<br>
+        <b>cautious</b> = energy × 1.10 &nbsp;&nbsp; <b>best case</b> = energy × 0.94
+      </div>
+      <p>Heating sits outside the efficiency factor on purpose. It's power over time, so it costs more in slow traffic than at speed, which is why the seats-and-wheel lever is worth more on A-roads. The planner picks the furthest charger it can reach while staying above the margin in the cautious case, charges to what's needed plus 5%, and never past 80%, where charging slows down.</p>
+
+      <h3>Placeholder data and what I assumed</h3>
+      <p class="soft">None of this is measured. It's chosen to be plausible for a common lease car in a British winter, and every value lives in one block at the top of the prototype's script so it can be swapped for real data.</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th style="width:30%">Assumption</th><th>Value used</th></tr></thead>
+      <tbody>
+        <tr><td>Car</td><td>MG4 SE, 51 kWh usable, 218 miles WLTP, 1,685 kg, no heat pump. Chosen as an affordable, widely leased EV, close to what my friends drive.</td></tr>
+        <tr><td>Battery health</td><td>96% after 18 months, levelling off to about 93% at 36</td></tr>
+        <tr><td>Motorway efficiency at 20°C</td><td>4.9 mi/kWh at 50 mph, 4.3 at 60, 3.6 at 70, 3.0 at 80. A-roads 4.4, town 4.6</td></tr>
+        <tr><td>Cold</td><td>0.65% less efficient for each degree below 20°C, never worse than 80%</td></tr>
+        <tr><td>Heating</td><td>Cabin heat 0.3 kW plus 0.12 kW per degree below 18°C, up to 3.2 kW. Seats and wheel 0.25 kW. Air conditioning above 24°C</td></tr>
+        <tr><td>Drive mode and load</td><td>Eco +5%, Sport −7%. Family and bags adds 280 kg and costs 3.5%</td></tr>
+        <tr><td>Hills</td><td>88% drivetrain efficiency uphill, 60% recovered downhill. Route profiles are approximate, for example about 300 m where the A30 skirts Dartmoor and crosses Bodmin Moor</td></tr>
+        <tr><td>Uncertainty</td><td>Best case 6% less energy than likely, cautious 10% more</td></tr>
+        <tr><td>Charging</td><td>72 kW average up to 80%. Home 7p per kWh off-peak on Intelligent Octopus Go. Public 49p to 85p</td></tr>
+        <tr><td>Comparisons</td><td>Petrol at £1.38 a litre and 45 mpg. 165 g CO₂ per petrol kilometre, 200 g per kWh from the grid</td></tr>
+        <tr><td>Weather and place</td><td>Reading, 6°C and drizzle on a December evening. Charger names are real service areas on those routes; ports, speeds and prices are invented</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="col">
+      <h3>Where I stretched the brand guidelines</h3>
+      <p>The guidelines are built for dark: Siphon and Hemocyanin backgrounds, white text, Sky for emphasis. The dark theme follows that closely. Four stretches, each for a reason:</p>
+      <div class="swatches" aria-label="Brand colours used">
+        <span class="sw"><i style="background:#100030"></i>Siphon</span>
+        <span class="sw"><i style="background:#180048"></i>Hemocyanin</span>
+        <span class="sw"><i style="background:#4907BB"></i>Purple</span>
+        <span class="sw"><i style="background:#58D9FA"></i>Sky</span>
+        <span class="sw"><i style="background:#F050F8"></i>Soho lights</span>
+        <span class="sw"><i style="background:#0B6E8A"></i>Sky ink, added</span>
+        <span class="sw"><i style="background:#A3159F"></i>Soho ink, added</span>
+      </div>
+      <ul class="clean">
+        <li><b>Light first.</b> You asked for both, and data on dark backgrounds is harder to read in daylight, on a phone, in a car park. Light is the default. On white I followed the guideline's own advice, "reach for purple", so Purple main carries text and actions at 10.3:1.</li>
+        <li><b>Two darker inks.</b> Sky main is 1.65:1 on white and Soho lights is 2.91:1, which fails as text and as a chart line. In light mode I use darker versions, 5.8:1 and 6.6:1, and keep the originals for dark mode, where they pass comfortably.</li>
+        <li><b>Status colours.</b> Green, amber and red aren't in the palette, but a dashboard that says "tyre is low" needs them. They're only ever used for status, never decoration.</li>
+        <li><b>Montserrat, not Chromatophore.</b> Chromatophore isn't available to me, and the guidelines name Montserrat as the fallback. I kept to their three weights and their line height of 1.5 times the font size.</li>
+      </ul>
+      <p class="soft">The guidelines ask for the City lights gradient to be used sparingly. I kept a purple gradient to the single hero card, which felt like the same spirit.</p>
+
+      <h3>What I'd test first with real drivers</h3>
+      <p>The band. It's the riskiest design decision and the cheapest to test. Show five families the St Ives plan and ask three things: "would you set off?", "where would you stop?" and "what would make you change the plan?". If "plan on 114, up to 133" reads as vague rather than safe, the whole approach changes. Second, whether drivers understand the margin as theirs to set, or read the red zone as a warning from the car.</p>
+
+      <h3>Journeys I'd test next</h3>
+      <ul class="clean">
+        <li><b>The parked planner.</b> "What range would this model really get where I live?" for people choosing their next lease.</li>
+        <li><b>Live re-planning.</b> The forecast changes overnight, or a charger goes offline mid-trip. Does the plan update and tell you calmly?</li>
+        <li><b>Send to car.</b> Handing the plan to Android Auto or CarPlay, so the stop shows up in the sat nav.</li>
+        <li><b>Preconditioning.</b> Warming the cabin while still plugged in, then showing the miles it saved.</li>
+        <li><b>Amara's comparison.</b> Tested with commuters, where it might belong, rather than with the anxious long-trip group.</li>
+      </ul>
+
+      <h3>Success metrics, once it's live</h3>
+      <dl>
+        <div class="metric"><dt>North star</dt><dd>Share of long trips completed <b>without dropping below the driver's own margin</b>. It measures the promise, not the clicks.</dd></div>
+        <div class="metric"><dt>Accuracy</dt><dd>Gap between predicted and actual arrival charge, aiming for within 5 percentage points on the likely line, and the cautious line beaten 9 times in 10.</dd></div>
+        <div class="metric"><dt>Habit</dt><dd>Share of trips over 50 miles that were checked first. Repeat checks per driver per month.</dd></div>
+        <div class="metric"><dt>Confidence</dt><dd>One question after a trip: "how confident did you feel before setting off?", compared with drivers who didn't use it.</dd></div>
+        <div class="metric"><dt>Guardrails</dt><dd>No rise in breakdown callouts for flat batteries. Fewer support contacts about range. Time to answer under ten seconds.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS & AI ================= -->
+<section id="tools" class="tint">
+  <div class="wrap"><div class="col">
+    <p class="num">Tools and AI</p>
+    <h2>What I used, and where I overruled it.</h2>
+    <p><b>Claude Code</b> (Anthropic's Claude) did most of the building. I gave it the brief, the six reference dashboards I'd collected, the brand guidelines and my own framing: Dan's quote, my friends' experience, light first, and the model planner parked. It read the guidelines site, drafted the research plan with me, wrote the range model and the prototype in plain HTML, CSS and JavaScript, and checked contrast for every colour pair.</p>
+    <p><b>GitHub</b> hosts it as part of my portfolio, through GitHub Pages. There's no framework and no build step, so the prototype is one file anyone at Octopus can read.</p>
+    <h3>What I changed or rejected</h3>
+    <ul class="clean">
+      <li><b>The framing.</b> The brief's three quotes point three ways. I chose Dan's, reshaped by my friends' experience, and rejected the comparison angle for this audience.</li>
+      <li><b>The visual direction.</b> My references were mostly dark, neon dashboards. I kept their density and their "smart car" feel but made light the default, because they're beautiful and hard to read in daylight.</li>
+      <li><b>A claim the data couldn't back.</b> An early version said alternative chargers were "all reachable inside your margin". The code didn't check that, so I took it out.</li>
+      <li><b>The mobile order.</b> On a phone the first version put seven controls above the answer. The verdict now comes first.</li>
+      <li><b>The model planner.</b> Parked, deliberately, to keep this sprint on one job.</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ================= LIMITS ================= -->
+<section id="limits">
+  <div class="wrap"><div class="col">
+    <p class="num">Offered as seen</p>
+    <h2>What this isn't.</h2>
+    <ul class="clean">
+      <li><b>It isn't validated.</b> The research above is a proposal. No drivers have used this yet, and the friends I mention are a reason to look, not evidence.</li>
+      <li><b>The numbers are placeholders.</b> The model's shape is considered; its constants are educated guesses, listed above so they can be argued with.</li>
+      <li><b>It isn't an Octopus product.</b> No logo, no real accounts, no real chargers' live data.</li>
+      <li><b>Accessibility is designed in but not audited.</b> Contrast is checked, the tabs and the chart work from the keyboard, and the chart has a text description. It hasn't been tested with a screen reader user.</li>
+    </ul>
+  </div></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap"><div class="col">
+    <h2>Thank you for reading.</h2>
+    <p>I'd love to talk through any of it, especially the parts you'd do differently.</p>
+    <p><a href="mailto:hello@irinacsapo.co.uk?subject=Octopus%20EV%20design%20task" data-ev="email-click" data-ev-place="footer">hello@irinacsapo.co.uk</a> · <a href="https://irinacsapo.co.uk" target="_blank" rel="noopener">irinacsapo.co.uk</a></p>
+  </div></div>
+</footer>
+
+<script src="../../assets/js/events.js" defer></script>
+</body>
+</html>

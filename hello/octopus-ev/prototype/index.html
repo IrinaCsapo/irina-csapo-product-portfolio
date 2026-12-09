@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Smart EV Dashboard — a concept for Octopus EV | Irina Csapo</title>
+<meta name="description" content="An interactive prototype of a Smart EV dashboard, built around one question: will I make this trip without getting stuck?">
+<link rel="shortcut icon" href="../../../assets/images/5eb585a77fc0256e26aa1c03_favicon_32x32px_v3.png" type="image/x-icon">
+<script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<!-- Theme is set before first paint so the page never flashes the wrong one.
+     Light is the default on purpose (see the explainer). Auto follows the clock,
+     not the OS, because the brief is about day and night driving. -->
+<script>
+(function(){
+  var pref='light';
+  try{ pref=localStorage.getItem('sev-theme')||'light'; }catch(e){}
+  var h=new Date().getHours();
+  var t = pref==='auto' ? ((h>=7&&h<19)?'light':'dark') : pref;
+  document.documentElement.setAttribute('data-theme',t);
+  document.documentElement.setAttribute('data-theme-pref',pref);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Octopus EV's brand face is Chromatophore, which is proprietary. Their
+     guidelines name Montserrat as the fallback, in the three weights they use. -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r:18px; --r-sm:12px;
+  /* Brand constants (Octopus EV, Digital RGB) */
+  --siphon:#100030; --hemocyanin:#180048;
+  --sky-main:#58D9FA; --sky-med:#B2EEFD; --sky-light:#E1F8FE;
+  --purple-main:#4907BB; --purple-med:#7C3FFF; --purple-light:#BAA7FF;
+  --soho-main:#F050F8; --soho-med:#FAA8FF; --soho-light:#FDE7FF;
+}
+/* LIGHT. Contrast on white noted; on --bg it is about 10% lower and still passes. */
+:root, [data-theme="light"]{
+  --bg:#F5F3FA; --surface:#FFFFFF; --surface-2:#F3F0FB; --line:#E4DEF2;
+  --text:#100030;      /* 19.7:1 */
+  --muted:#5A5370;     /*  7.2:1 */
+  --accent:#4907BB;    /* 10.3:1, purple main: "on white, reach for purple" */
+  --on-accent:#FFFFFF;
+  --sky:#0B6E8A;       /*  5.8:1, stretch: a darker Sky for text and marks on light */
+  --soho:#A3159F;      /*  6.6:1, stretch: a darker Soho lights for the same reason */
+  --sky-fill:var(--sky-med); --sky-wash:var(--sky-light);
+  --soho-fill:var(--soho-med); --soho-wash:var(--soho-light);
+  --purple-fill:var(--purple-light); --purple-wash:#EFEAFF;
+  --good:#166534; --good-wash:#DCFCE7;
+  --warn:#B45309; --warn-wash:#FEF3C7;
+  --bad:#B91C1C;  --bad-wash:#FEE2E2;
+  --line-plan:#4907BB; --band:rgba(124,63,255,.16); --elev:#D9D2EE;
+  --hero-bg:linear-gradient(135deg,#4907BB 0%,#3A0596 100%);
+  --shadow:0 1px 2px rgba(16,0,48,.05), 0 8px 24px rgba(16,0,48,.06);
+  color-scheme:light;
+}
+/* DARK. Siphon and Hemocyanin as the brand intends; white text, Sky for emphasis. */
+[data-theme="dark"]{
+  --bg:#100030; --surface:#180048; --surface-2:#22105A; --line:#33207A;
+  --text:#FFFFFF;      /* 18.5:1 on surface */
+  --muted:#C9BFEA;     /* 10.7:1 */
+  --accent:#58D9FA;    /* 11.2:1 */
+  --on-accent:#100030;
+  --sky:#58D9FA; --soho:#F050F8;  /* 6.4:1 */
+  --sky-fill:#1B5A78; --sky-wash:#14306A;
+  --soho-fill:#6E1F86; --soho-wash:#33115F;
+  --purple-fill:#4A2AA8; --purple-wash:#251063;
+  --good:#4ADE80; --good-wash:#123A2C;
+  --warn:#FBBF24; --warn-wash:#3A2A12;
+  --bad:#F87171;  --bad-wash:#3E1530;
+  --line-plan:#58D9FA; --band:rgba(88,217,250,.16); --elev:#2E1B6E;
+  --hero-bg:linear-gradient(135deg,#4907BB 0%,#2A0A7A 55%,#180048 100%);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.concept{background:var(--siphon);color:#fff;font-size:12.5px;text-align:center;padding:7px 16px}
+.concept a{color:var(--sky-main)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.tabs{display:flex;gap:4px;margin:0 auto;background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:500;white-space:nowrap;color:var(--muted);display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.tab svg{width:16px;height:16px}
+.right{display:flex;align-items:center;gap:10px}
+.theme{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.theme button{border:0;background:none;border-radius:999px;padding:6px 10px;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500}
+.theme button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.theme svg{width:15px;height:15px}
+.carchip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;white-space:nowrap}
+.carchip .plate{background:#FFD400;color:#111;font-weight:700;border-radius:5px;padding:1px 6px;font-size:12px;letter-spacing:.04em}
+
+/* ---------- layout ---------- */
+main{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
+.view[hidden]{display:none}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:4px 0 20px}
+.hello h1{font-size:26px;line-height:1.25;margin:0;font-weight:700}
+.hello p{margin:4px 0 0;color:var(--muted)}
+.weather{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-h h2,.card-h h3{font-size:15px;margin:0;font-weight:700;display:flex;align-items:center;gap:9px}
+.ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--purple-wash);color:var(--accent);flex:none}
+.ico svg{width:17px;height:17px}
+.link{background:none;border:0;color:var(--accent);font-weight:500;cursor:pointer;padding:0;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.big{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.big small{font-size:15px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
+.muted{color:var(--muted)}
+.label{font-size:12.5px;color:var(--muted);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.good{background:var(--good-wash);color:var(--good)}
+.pill.warn{background:var(--warn-wash);color:var(--warn)}
+.pill.bad{background:var(--bad-wash);color:var(--bad)}
+.pill.sky{background:var(--sky-wash);color:var(--sky)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat .v{font-weight:700;font-size:20px}
+.stat .v small{font-size:12.5px;color:var(--muted);font-weight:500;margin-left:2px}
+.bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:14px}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn svg{width:16px;height:16px}
+
+/* ---------- hero (range now) ---------- */
+.hero{background:var(--hero-bg);color:#fff;border:0;position:relative;overflow:hidden}
+.hero .label,.hero .muted{color:#E4DCFF}
+.hero .ico{background:rgba(255,255,255,.14);color:#fff}
+.hero-range{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:6px 0 4px}
+.hero-range .n{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.hero-range .n small{font-size:20px;font-weight:500;margin-left:4px;letter-spacing:0}
+.hero .band{color:var(--sky-main);font-weight:500}
+.hero-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hero-foot .pill{background:rgba(255,255,255,.14);color:#fff}
+.hero .cmp{margin-top:14px;font-size:13.5px;color:#E4DCFF}
+.hero .cmp b{color:#fff}
+.ring{position:absolute;right:20px;top:20px;width:112px;height:112px}
+.ring text{fill:#fff;font-family:var(--font)}
+.hero .btn{background:#fff;color:var(--purple-main)}
+
+/* ---------- lists ---------- */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:2px}
+.row .t{font-weight:500}
+.row .s{font-size:13px;color:var(--muted)}
+.row .end{margin-left:auto;text-align:right;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+
+/* ---------- mini charts ---------- */
+.spark{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:10px}
+.spark div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.spark i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--purple-fill)}
+.spark i.hi{background:var(--accent)}
+.spark span{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ---------- range & trips ---------- */
+.trip-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.trip-layout>.card{grid-column:2;min-width:0}
+.trip-layout>.controls{grid-column:1;grid-row:1 / span 4;position:sticky;top:84px}
+.ctl{padding:14px 0;border-top:1px solid var(--line)}
+.ctl:first-of-type{border-top:0;padding-top:0}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ctl-h label,.ctl-h .lab{font-weight:500;font-size:14px}
+.ctl-h output{font-weight:700;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:7px 6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(16,0,48,.12),inset 0 0 0 1px var(--line)}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.trips{display:flex;flex-direction:column;gap:8px}
+.trip-opt{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;cursor:pointer}
+.trip-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--purple-wash)}
+.trip-opt .tt{font-weight:500;font-size:14px}
+.trip-opt .ts{font-size:12.5px;color:var(--muted)}
+.trip-opt .mi{margin-left:auto;font-weight:700;font-size:13px;white-space:nowrap}
+.verdict{display:flex;gap:16px;align-items:flex-start}
+.verdict .vi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
+.verdict .vi svg{width:28px;height:28px}
+.verdict.v-ok .vi{background:var(--good-wash);color:var(--good)}
+.verdict.v-stop .vi{background:var(--sky-wash);color:var(--sky)}
+.verdict.v-no .vi{background:var(--bad-wash);color:var(--bad)}
+.verdict h2{margin:0;font-size:24px;line-height:1.25}
+.verdict p{margin:4px 0 0;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.kpi{background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
+.chart-wrap{position:relative;margin-top:6px}
+.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-wrap svg text{font-family:var(--font);fill:var(--muted);font-size:11.5px}
+.tip{position:absolute;pointer-events:none;background:var(--siphon);color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+[data-theme="dark"] .tip{background:#fff;color:var(--siphon)}
+.tip.on{opacity:1}
+.stops{display:flex;flex-direction:column;gap:10px}
+.stop{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stop .pin{width:36px;height:36px;border-radius:11px;background:var(--sky-wash);color:var(--sky);display:grid;place-items:center}
+.stop .pin svg{width:18px;height:18px}
+.stop .nm{font-weight:700}
+.amen{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.wf{display:flex;flex-direction:column;gap:7px}
+.wf-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 74px;gap:12px;align-items:center;font-size:13.5px}
+.wf-track{position:relative;height:22px}
+.wf-track i{position:absolute;top:3px;height:16px;border-radius:5px}
+.wf-row .d{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.wf-row.total{font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+details.table summary{cursor:pointer;color:var(--accent);font-weight:500;font-size:13.5px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+.tbl-scroll{overflow-x:auto}
+
+/* ---------- inspection dialog ---------- */
+dialog{border:0;border-radius:22px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(16,0,48,.4)}
+dialog::backdrop{background:rgba(16,0,48,.55)}
+.dlg{padding:24px}
+.angles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.angle{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:12.5px;color:var(--muted)}
+.angle.done{border-style:solid;border-color:var(--good);color:var(--good);background:var(--good-wash)}
+.angle.now{border-color:var(--accent);color:var(--text);border-style:solid}
+.viewfinder{aspect-ratio:16/9;border-radius:14px;background:repeating-linear-gradient(45deg,var(--surface-2),var(--surface-2) 10px,var(--bg) 10px,var(--bg) 20px);display:grid;place-items:center;color:var(--muted);font-weight:500;border:1px solid var(--line)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1440px){ .theme .tx{display:none} .carchip{display:none} }
+@media (max-width:1100px){
+  .c3{grid-column:span 6}.c4{grid-column:span 6}.c5,.c7{grid-column:span 12}.c8{grid-column:span 12}
+  .trip-layout{grid-template-columns:minmax(0,1fr)}
+  .trip-layout>.card,.trip-layout>.controls{grid-column:1;grid-row:auto;position:static}
+  .trip-layout>.t-verdict{order:-1}
+  .carchip{display:none}
+}
+@media (max-width:760px){
+  .top-in{flex-wrap:wrap;padding:10px 16px;gap:10px}
+  .tabs{order:3;width:100%;margin:0}
+  .right{margin-left:auto}
+  .theme .tx{display:none}
+  main{padding:18px 16px 48px}
+  .grid{gap:14px}
+  .c3,.c4,.c6{grid-column:span 12}
+  .hero-range .n{font-size:52px}
+  .ring{width:84px;height:84px;right:14px;top:14px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .wf-row{grid-template-columns:110px 1fr 58px;gap:8px;font-size:12.5px}
+  .stop{grid-template-columns:auto 1fr}
+  .stop .end{grid-column:2}
+  .hello h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="concept">Concept prototype by Irina Csapo for an Octopus EV design task. Not an Octopus product; every figure is placeholder data. <a href="../" target="_top">Read the thinking behind it</a></div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <span>Smart EV<small>Octopus EV concept</small></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections" id="tabs"></nav>
+    <div class="right">
+      <div class="theme" role="group" aria-label="Colour theme" id="theme">
+        <button data-t="light" aria-pressed="false" title="Light, for daytime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tx">Light</span></button>
+        <button data-t="auto" aria-pressed="false" title="Auto: light from 7am to 7pm, dark after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tx">Auto</span></button>
+        <button data-t="dark" aria-pressed="false" title="Dark, for night driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="tx">Dark</span></button>
+      </div>
+      <div class="carchip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 2-1.4h10a2 2 0 0 1 2 1.4l2 5v4h-2M3 13v4h2M3 13h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg>MG4 SE <span class="plate">RG24 OEV</span></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= OVERVIEW ================= -->
+  <section class="view" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="hello">
+      <div><h1>Good evening, Sam</h1><p>Your car is parked at home in Reading, not plugged in.</p></div>
+      <div class="weather"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 16a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 10 3 3 0 0 1 18 16z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg> 6°C and drizzle in Reading</div>
+    </div>
+
+    <div class="grid">
+      <article class="card hero c7" aria-labelledby="h-range-now">
+        <div class="card-h"><h2 id="h-range-now"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Real-world range right now</h2></div>
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" id="ring"></svg>
+        <div class="hero-range"><div class="n num" id="rn-likely">0<small>miles</small></div></div>
+        <div class="band" id="rn-band">Somewhere between 0 and 0 miles</div>
+        <div class="cmp" id="rn-cmp"></div>
+        <div class="hero-foot" id="rn-cond"></div>
+        <div style="margin-top:18px"><button class="btn" data-go="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg>Check a trip</button></div>
+      </article>
+
+      <article class="card c5" aria-labelledby="h-next">
+        <div class="card-h"><h2 id="h-next"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Your next long trip</h2><span class="pill sky">Saturday</span></div>
+        <div id="next-trip"></div>
+      </article>
+
+      <article class="card c4" aria-labelledby="h-eff">
+        <div class="card-h"><h2 id="h-eff"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14l4-4"/><path d="M3.3 18a10 10 0 1 1 17.4 0"/></svg></span>Efficiency this week</h2></div>
+        <div class="big num">3.7<small>mi/kWh</small></div>
+        <div class="label">142 miles driven over 9 journeys</div>
+        <div class="spark" id="spark-eff" aria-label="Daily efficiency, Monday to Sunday"></div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="eff-insight"></p>
+      </article>
+
+      <article class="card c4" aria-labelledby="h-chg">
+        <div class="card-h"><h2 id="h-chg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v5M13 3v5M5 8h10v4a5 5 0 0 1-10 0z"/><path d="M10 17v4"/></svg></span>Charging in December</h2><button class="link" data-go="charging">History</button></div>
+        <div class="big num" id="ov-chg-total">£0</div>
+        <div class="label" id="ov-chg-sub"></div>
+        <div style="margin:14px 0 8px" class="bar" aria-hidden="true"><i id="ov-chg-bar" style="width:50%"></i></div>
+        <div class="legend"><span><b style="background:var(--accent)"></b>Home, Intelligent Octopus Go</span><span><b style="background:var(--purple-fill)"></b>Public</span></div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="ov-chg-insight"></p>
+      </article>
+
+      <article class="card c4" aria-labelledby="h-good">
+        <div class="card-h"><h2 id="h-good"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z"/><path d="M4 20c4-4 7-6 11-8"/></svg></span>Since you went electric</h2><span class="pill">18 months</span></div>
+        <div class="stats">
+          <div class="stat"><div class="v num" id="g-saved">£0</div><div class="label">saved on fuel</div></div>
+          <div class="stat"><div class="v num" id="g-co2">0<small>t</small></div><div class="label">CO₂ not emitted</div></div>
+          <div class="stat"><div class="v num" id="g-home">0<small>%</small></div><div class="label">charged at home</div></div>
+        </div>
+        <p class="muted" style="font-size:13.5px;margin:14px 0 0">Compared with a 45 mpg petrol car on the same 13,620 miles. Estimate, see assumptions.</p>
+      </article>
+
+      <article class="card c4" aria-labelledby="h-alerts">
+        <div class="card-h"><h2 id="h-alerts"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Looking after your car</h2><button class="link" data-go="health">Car health</button></div>
+        <div class="rows" id="ov-alerts"></div>
+      </article>
+
+      <article class="card c4" aria-labelledby="h-batt">
+        <div class="card-h"><h2 id="h-batt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg></span>Battery health</h2><span class="pill good">Healthy</span></div>
+        <div class="big num">96<small>%</small></div>
+        <div class="label">of its original capacity, 49.0 of 51 kWh</div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0">A small early dip is normal and usually levels off. Nothing here needs action.</p>
+      </article>
+
+      <article class="card c4" aria-labelledby="h-lease">
+        <div class="card-h"><h2 id="h-lease"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Your lease</h2><button class="link" data-go="lease">Details</button></div>
+        <div class="label">Mileage used, 13,620 of 30,000</div>
+        <div class="bar" style="margin:8px 0 6px"><i style="width:45.4%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>Month 18 of 36</span><span class="num" style="color:var(--good);font-weight:500">On track, 1,380 mi spare</span></div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0">Next payment £289 on 1 January, through salary sacrifice.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= RANGE & TRIPS ================= -->
+  <section class="view" id="view-range" role="tabpanel" aria-labelledby="tab-range" hidden>
+    <div class="hello">
+      <div><h1>Will I make it?</h1><p>Real-world range for a real journey, worked out from your car, your driving and the road ahead.</p></div>
+    </div>
+    <div class="trip-layout">
+      <aside class="card controls" aria-label="Trip and conditions">
+        <div class="ctl">
+          <div class="ctl-h"><span class="lab">Trip</span></div>
+          <div class="trips" id="trip-list"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><label for="in-start">Charge when you leave</label><output id="out-start" for="in-start"></output></div>
+          <input type="range" id="in-start" min="30" max="100" step="5">
+          <div class="hint">Intelligent Octopus can have it ready by 7am.</div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><label for="in-temp">Outside temperature</label><output id="out-temp" for="in-temp"></output></div>
+          <input type="range" id="in-temp" min="-5" max="30" step="1">
+          <div class="seg" id="seg-weather" role="group" aria-label="Weather presets" style="margin-top:6px">
+            <button data-v="-2">Frosty</button><button data-v="6">Saturday</button><button data-v="21">Summer</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><span class="lab" id="lab-speed">Motorway speed</span></div>
+          <div class="seg" id="seg-speed" role="group" aria-labelledby="lab-speed"><button data-v="60">60</button><button data-v="65">65</button><button data-v="70">70</button><button data-v="75">75 mph</button></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><span class="lab" id="lab-mode">Driving mode</span></div>
+          <div class="seg" id="seg-mode" role="group" aria-labelledby="lab-mode"><button data-v="eco">Eco</button><button data-v="normal">Normal</button><button data-v="sport">Sport</button></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><span class="lab" id="lab-climate">Keeping warm</span></div>
+          <div class="seg" id="seg-climate" role="group" aria-labelledby="lab-climate"><button data-v="full">Cabin heat</button><button data-v="seats">Seats &amp; wheel</button><button data-v="off">Off</button></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><span class="lab" id="lab-load">Who's coming</span></div>
+          <div class="seg" id="seg-load" role="group" aria-labelledby="lab-load"><button data-v="solo">Just me</button><button data-v="family">Family &amp; bags</button></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-h"><span class="lab" id="lab-buffer">Never let it drop below</span></div>
+          <div class="seg" id="seg-buffer" role="group" aria-labelledby="lab-buffer"><button data-v="10">10%</button><button data-v="15">15%</button><button data-v="20">20%</button><button data-v="25">25%</button></div>
+          <div class="hint">Your safety margin. Every plan keeps above it, even in the cautious case.</div>
+        </div>
+      </aside>
+
+        <article class="card t-verdict" aria-live="polite">
+          <div class="verdict" id="verdict"></div>
+          <div class="kpis" id="kpis"></div>
+        </article>
+
+        <article class="card" aria-labelledby="h-journey">
+          <div class="card-h"><h2 id="h-journey">Battery along the way</h2>
+            <div class="legend"><span><b style="background:var(--line-plan)"></b>Most likely</span><span><b style="background:var(--band);box-shadow:inset 0 0 0 1px var(--line-plan)"></b>Cautious to best case</span><span><b style="background:var(--elev)"></b>Hills</span></div>
+          </div>
+          <div class="chart-wrap" id="trip-chart-wrap">
+            <svg id="trip-chart" role="img" tabindex="0" aria-describedby="trip-chart-desc"></svg>
+            <div class="tip" id="trip-tip"></div>
+          </div>
+          <p class="sr" id="trip-chart-desc"></p>
+          <p class="hint" style="margin-top:2px">Hover or use the arrow keys on the chart to read any point.</p>
+        </article>
+
+        <article class="card" aria-labelledby="h-stops">
+          <div class="card-h"><h2 id="h-stops">Where to stop</h2><span class="pill" id="stops-pill"></span></div>
+          <div class="stops" id="stops"></div>
+        </article>
+
+        <article class="card" aria-labelledby="h-wf">
+          <div class="card-h"><h2 id="h-wf">What's using your range on this trip</h2><span class="label">Full battery, miles</span></div>
+          <div class="wf" id="wf"></div>
+          <p class="hint" style="margin-top:12px" id="wf-tip"></p>
+        </article>
+    </div>
+  </section>
+
+  <!-- ================= CHARGING ================= -->
+  <section class="view" id="view-charging" role="tabpanel" aria-labelledby="tab-charging" hidden>
+    <div class="hello"><div><h1>Charging, home and public</h1><p>Every session in one list, priced the way you paid for it.</p></div></div>
+    <div class="grid">
+      <article class="card c8" aria-labelledby="h-months">
+        <div class="card-h"><h2 id="h-months">Cost per month</h2><div class="legend"><span><b style="background:var(--accent)"></b>Home</span><span><b style="background:var(--purple-fill)"></b>Public</span><span><b style="background:transparent;box-shadow:inset 0 0 0 2px var(--soho)"></b>Same miles in petrol</span></div></div>
+        <div class="chart-wrap"><svg id="month-chart" role="img" aria-label="Monthly charging cost, home and public, compared with petrol"></svg></div>
+      </article>
+      <article class="card c4" aria-labelledby="h-split">
+        <div class="card-h"><h2 id="h-split">Since July</h2></div>
+        <div class="rows" id="split"></div>
+      </article>
+      <article class="card c12" aria-labelledby="h-sessions">
+        <div class="card-h"><h2 id="h-sessions">Recent sessions</h2>
+          <div class="seg" id="seg-where" role="group" aria-label="Filter sessions" style="width:auto"><button data-v="all">All</button><button data-v="home">Home</button><button data-v="public">Public</button></div>
+        </div>
+        <div class="tbl-scroll"><table><thead><tr><th>Date</th><th>Where</th><th class="r">Added</th><th class="r">Energy</th><th class="r">Rate</th><th class="r">Cost</th></tr></thead><tbody id="sessions"></tbody></table></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= CAR HEALTH ================= -->
+  <section class="view" id="view-health" role="tabpanel" aria-labelledby="tab-health" hidden>
+    <div class="hello"><div><h1>Car health</h1><p>Battery, servicing and damage scans, so nothing surprises you at the end of the lease.</p></div></div>
+    <div class="grid">
+      <article class="card c7" aria-labelledby="h-soh">
+        <div class="card-h"><h2 id="h-soh">Battery health over time</h2><span class="pill good">96%, healthy</span></div>
+        <div class="chart-wrap"><svg id="soh-chart" role="img" aria-label="Battery health from 100% in June 2025 to 96% in December 2026, levelling off"></svg></div>
+        <p class="muted" style="font-size:13.5px">Most of the dip happened in the first six months, which is typical. At this rate the battery would sit around 93% when the lease ends. Range figures across the dashboard already use 96%, so your estimates shrink with the battery, not after it.</p>
+      </article>
+      <article class="card c5" aria-labelledby="h-svc">
+        <div class="card-h"><h2 id="h-svc">Servicing alerts</h2></div>
+        <div class="rows" id="svc"></div>
+      </article>
+      <article class="card c12" aria-labelledby="h-scan">
+        <div class="card-h"><h2 id="h-scan">Damage scans</h2><button class="btn" id="start-scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Start a 5-minute scan</button></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Date</th><th>Photos</th><th>Found</th><th>Status</th></tr></thead><tbody id="scans"></tbody></table></div>
+        <p class="muted" style="font-size:13.5px;margin-bottom:0">A dated scan every few months is your evidence of what was fair wear and when it happened, before the end-of-lease inspection.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= LEASE ================= -->
+  <section class="view" id="view-lease" role="tabpanel" aria-labelledby="tab-lease" hidden>
+    <div class="hello"><div><h1>Your lease</h1><p>Salary sacrifice, all-inclusive. Here is where you stand.</p></div></div>
+    <div class="grid">
+      <article class="card c6" aria-labelledby="h-l1">
+        <div class="card-h"><h2 id="h-l1">Contract</h2><span class="pill">Month 18 of 36</span></div>
+        <div class="rows">
+          <div class="row"><div><div class="t">MG4 SE, 51 kWh</div><div class="s">RG24 OEV, Dover White</div></div></div>
+          <div class="row"><div class="t">Started</div><div class="end">14 June 2025</div></div>
+          <div class="row"><div class="t">Ends</div><div class="end">14 June 2028</div></div>
+          <div class="row"><div class="t">Monthly, before tax savings</div><div class="end num">£289</div></div>
+          <div class="row"><div class="t">Includes</div><div class="end" style="white-space:normal">Insurance, servicing, tyres, breakdown cover, home charger</div></div>
+        </div>
+      </article>
+      <article class="card c6" aria-labelledby="h-l2">
+        <div class="card-h"><h2 id="h-l2">Mileage allowance</h2><span class="pill good">On track</span></div>
+        <div class="chart-wrap"><svg id="miles-chart" role="img" aria-label="Mileage used against the allowance. 13,620 miles used by month 18, against 15,000 allowed by now. Projected 27,240 miles at the end, under the 30,000 limit."></svg></div>
+        <p class="muted" style="font-size:13.5px;margin-bottom:0">At your pace you'll finish around 27,240 miles, 2,760 under. Room for that Cornwall trip, and a few more.</p>
+      </article>
+      <article class="card c12" aria-labelledby="h-l3">
+        <div class="card-h"><h2 id="h-l3">Coming up</h2></div>
+        <div class="rows">
+          <div class="row"><span class="dot" style="background:var(--accent)"></span><div><div class="t">Payment, £289</div><div class="s">1 January 2027, from your salary</div></div></div>
+          <div class="row"><span class="dot" style="background:var(--sky)"></span><div><div class="t">Next damage scan suggested</div><div class="s">By 2 January 2027, three months after your last one</div></div></div>
+          <div class="row"><span class="dot" style="background:var(--muted)"></span><div><div class="t">End of lease choices open</div><div class="s">From December 2027: hand back, extend, or choose your next car</div></div></div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<dialog id="scan-dlg" aria-labelledby="scan-title">
+  <div class="dlg">
+    <h2 id="scan-title" style="margin:0;font-size:20px">Self-inspection</h2>
+    <p class="muted" style="margin:4px 0 0" id="scan-sub">Walk round the car. We'll guide each photo.</p>
+    <div class="angles" id="angles"></div>
+    <div class="viewfinder" id="viewfinder">Point at the front of the car</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn ghost" id="scan-cancel">Close</button>
+      <button class="btn" id="scan-shot">Take photo</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* =====================================================================
+   Placeholder model. Every number here is an assumption, listed on the
+   explainer page. The point is the shape of the calculation, not the
+   precision of the constants.
+   ===================================================================== */
+const CAR = { name:'MG4 SE', usable:51, soh:0.96, wltp:218, massKg:1685, driverKg:80 };
+const CAP = CAR.usable * CAR.soh; // 48.96 kWh usable today
+
+// Steady-speed motorway efficiency at 20°C, mi/kWh (rolling resistance + drag).
+const MOTORWAY = [[50,4.9],[55,4.6],[60,4.3],[65,3.95],[70,3.6],[75,3.3],[80,3.0]];
+const BASE = { aroad:4.4, urban:4.6 };
+const AVG_MPH = { aroad:45, urban:22 };
+const MODE = { eco:1.05, normal:1.0, sport:0.93 };
+const LOAD = { solo:{f:1, kg:0}, family:{f:0.965, kg:280} };
+const BAND = { best:0.94, cautious:1.10 }; // unknowns: wind, rain, traffic, detours
+
+const interp = (tbl,x)=>{ if(x<=tbl[0][0]) return tbl[0][1]; for(let i=1;i<tbl.length;i++){ if(x<=tbl[i][0]){ const [x0,y0]=tbl[i-1],[x1,y1]=tbl[i]; return y0+(y1-y0)*(x-x0)/(x1-x0);} } return tbl[tbl.length-1][1]; };
+// Cold thickens fluids, stiffens tyres and limits regen: ~0.65% per degree below 20°C.
+const tempFactor = T => T>=20 ? 1 : Math.max(0.8, 1-0.0065*(20-T));
+// The SE has no heat pump, so cabin heat is resistive and costs real power.
+function hvacKw(cfg){
+  const T=cfg.temp;
+  if(cfg.climate==='off') return 0;
+  if(T<18){ return cfg.climate==='full' ? Math.min(3.2, 0.3+0.12*(18-T)) : 0.25; }
+  if(T>24){ return cfg.climate==='full' ? 0.6 : 0.15; }
+  return 0.05;
+}
+function roadEff(type,cfg){
+  const b = type==='motorway' ? interp(MOTORWAY,cfg.speed) : BASE[type];
+  return b * tempFactor(cfg.temp) * MODE[cfg.mode] * LOAD[cfg.load].f;
+}
+const mph = (type,cfg)=> type==='motorway' ? cfg.speed : AVG_MPH[type];
+
+/* ---------------- routes (placeholder geography) ---------------- */
+const ROUTES = {
+  bath:{ id:'bath', name:"Gran's in Bath", sub:'Reading to Bath, M4', miles:72,
+    roads:[[0,3,'urban'],[3,64,'motorway'],[64,70,'aroad'],[70,72,'urban']],
+    ele:[[0,45],[10,60],[22,120],[33,185],[42,150],[52,120],[60,110],[66,150],[70,60],[72,30]],
+    chargers:[{mile:33,name:'Membury Services',kw:150,price:0.79,ports:8,amen:['Toilets','Café']},{mile:55,name:'Leigh Delamere Services',kw:120,price:0.79,ports:6,amen:['Toilets','Food']}]},
+  stives:{ id:'stives', name:'Half-term in St Ives', sub:'Reading to Cornwall, M4, M5, A30', miles:236,
+    roads:[[0,3,'urban'],[3,152,'motorway'],[152,231,'aroad'],[231,236,'urban']],
+    ele:[[0,45],[20,110],[33,185],[50,120],[74,60],[90,20],[110,40],[125,25],[140,60],[152,40],[165,150],[176,310],[184,230],[198,170],[210,290],[219,240],[226,130],[232,90],[236,20]],
+    chargers:[
+      {mile:55,name:'Leigh Delamere Services',kw:120,price:0.79,ports:6,amen:['Toilets','Food']},
+      {mile:86,name:'Gordano Services',kw:150,price:0.79,ports:12,amen:['Toilets','Food','Play area']},
+      {mile:121,name:'Taunton Deane Services',kw:150,price:0.75,ports:8,amen:['Toilets','Café']},
+      {mile:151,name:'Exeter Services',kw:350,price:0.79,ports:16,amen:['Toilets','Food','Play area']},
+      {mile:177,name:'Okehampton rapid hub',kw:50,price:0.69,ports:2,amen:['Toilets']},
+      {mile:205,name:'Bodmin charging hub',kw:150,price:0.75,ports:10,amen:['Toilets','Café']}]},
+  peak:{ id:'peak', name:'Peak District cabin', sub:'Reading to Castleton, M40, M42, A38', miles:165,
+    roads:[[0,3,'urban'],[3,8,'aroad'],[8,112,'motorway'],[112,165,'aroad']],
+    ele:[[0,45],[18,110],[32,200],[48,150],[70,110],[92,90],[112,70],[126,60],[140,110],[150,230],[157,390],[161,310],[165,190]],
+    chargers:[
+      {mile:42,name:'Cherwell Valley Services',kw:150,price:0.79,ports:12,amen:['Toilets','Food']},
+      {mile:72,name:'Warwick Services',kw:150,price:0.79,ports:8,amen:['Toilets','Food','Play area']},
+      {mile:106,name:'Tamworth Services',kw:120,price:0.75,ports:8,amen:['Toilets','Café']},
+      {mile:129,name:'Derby charging hub',kw:150,price:0.72,ports:10,amen:['Toilets','Café']},
+      {mile:146,name:'Ashbourne rapid',kw:50,price:0.65,ports:2,amen:['Café']}]}
+};
+function roadAt(r,m){ for(const [a,b,t] of r.roads) if(m>=a && m<b) return t; return r.roads[r.roads.length-1][2]; }
+// Elevation with a little deterministic texture between the key points.
+function eleAt(r,m){ return interp(r.ele,m) + 6*Math.sin(m*1.7) + 4*Math.sin(m*0.53+1); }
+
+/* Energy for each 1-mile step of a route, in kWh, before the uncertainty band. */
+function stepEnergy(r,cfg,opt={}){
+  const mass = CAR.massKg + CAR.driverKg + LOAD[cfg.load].kg;
+  const out=[];
+  for(let m=0;m<r.miles;m++){
+    const type=roadAt(r,m);
+    let e = 1/roadEff(type,cfg);
+    if(!opt.noHvac) e += hvacKw(cfg)/mph(type,cfg);
+    if(!opt.flat){
+      const dh = eleAt(r,m+1)-eleAt(r,m);
+      const pe = mass*9.81*Math.abs(dh)/3.6e6;          // kWh to lift or lower the car
+      e += dh>0 ? pe/0.88 : -pe*0.6;                      // 88% drivetrain up, ~60% back from regen
+    }
+    out.push(Math.max(0.05,e));
+  }
+  return out;
+}
+const sum = (a,i=0,j=a.length)=>{ let s=0; for(let k=i;k<j;k++) s+=a[k]; return s; };
+
+/* Plan stops against the CAUTIOUS case, so the buffer is real, not hoped for. */
+function planTrip(r,cfg,startPct,bufPct){
+  const e = stepEnergy(r,cfg).map(x=>x*BAND.cautious);
+  const floor = bufPct/100*CAP;
+  let soc = startPct/100*CAP, pos=0; const stops=[];
+  const chargers=[...r.chargers].sort((a,b)=>a.mile-b.mile);
+  for(let guard=0;guard<6;guard++){
+    if(soc - sum(e,pos,r.miles) >= floor) return {ok:true,stops};
+    const reach = chargers.filter(c=>c.mile>pos && soc - sum(e,pos,c.mile) >= floor);
+    if(!reach.length){
+      const first = chargers.find(c=>c.mile>pos);
+      const need = first ? (sum(e,pos,first.mile)+floor)/CAP*100 : 100;
+      return {ok:false, stops, needStart: pos===0 ? Math.min(100,Math.ceil(need/5)*5) : null};
+    }
+    const c = reach[reach.length-1];
+    soc -= sum(e,pos,c.mile); pos=c.mile;
+    const needed = sum(e,pos,r.miles) + floor + 0.05*CAP;
+    const target = Math.min(0.8*CAP, Math.max(soc, needed));
+    const kwh = target-soc;
+    const avgKw = Math.min(c.kw, 72);                     // the SE's average 10 to 80% rate
+    const mins = Math.round(kwh/avgKw*60)+3;
+    stops.push({c, arrive:soc/CAP*100, depart:target/CAP*100, kwh, mins, cost:kwh*c.price});
+    soc = target;
+  }
+  return {ok:false,stops};
+}
+function simulate(r,cfg,startPct,stops,mult){
+  const e = stepEnergy(r,cfg).map(x=>x*mult);
+  let soc=startPct/100*CAP; const pts=[[0,soc/CAP*100]]; let si=0;
+  for(let m=0;m<r.miles;m++){
+    soc -= e[m];
+    if(si<stops.length && stops[si].c.mile===m+1){
+      pts.push([m+1,soc/CAP*100]);
+      soc = Math.max(soc, stops[si].depart/100*CAP); si++;
+    }
+    pts.push([m+1,soc/CAP*100]);
+  }
+  return pts;
+}
+// A virtual "typical week" route for the range-right-now figure.
+const MIXED = { miles:100, roads:[[0,45,'motorway'],[45,80,'aroad'],[80,100,'urban']], ele:[[0,50],[100,50]], chargers:[] };
+function rangeFor(r,cfg,pct){ const e=stepEnergy(r,cfg); const per=sum(e)/r.miles; return pct/100*CAP/per; }
+
+/* ---------------- state ---------------- */
+const S = { trip:'stives', start:90, temp:6, speed:70, mode:'normal', climate:'full', load:'family', buffer:15, where:'all' };
+const TODAY = { temp:6, speed:70, mode:'normal', climate:'full', load:'solo' };
+const NOW_PCT = 82;
+
+/* ---------------- helpers ---------------- */
+const $ = s=>document.querySelector(s);
+const r0 = n=>Math.round(n).toLocaleString('en-GB');
+const money = (n,d=2)=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cssv = n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hm = mins=>{ const h=Math.floor(mins/60), m=Math.round(mins%60); return h? (m?`${h} h ${m} min`:`${h} h`) : `${m} min`; };
+const ICON = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+};
+
+/* ---------------- tabs & theme ---------------- */
+const TABS=[['overview','Overview','<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>'],['range','Range &amp; trips','<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/>'],['charging','Charging','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],['health','Car health','<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>'],['lease','Lease','<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>']];
+$('#tabs').innerHTML = TABS.map(([id,l,p])=>`<button class="tab" role="tab" id="tab-${id}" aria-controls="view-${id}" aria-selected="false" data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join('');
+function show(id,focus){
+  if(!TABS.some(t=>t[0]===id)) id='overview';
+  document.querySelectorAll('.tab').forEach(b=>{ const on=b.dataset.tab===id; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; });
+  document.querySelectorAll('.view').forEach(v=>v.hidden = v.id!=='view-'+id);
+  if(history.replaceState) history.replaceState(null,'','#'+id);
+  renderCharts();
+  if(focus) $('#tab-'+id).focus();
+  window.scrollTo({top:0});
+}
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) show(b.dataset.tab); });
+$('#tabs').addEventListener('keydown',e=>{
+  const ids=TABS.map(t=>t[0]); const cur=ids.indexOf(document.activeElement.dataset.tab); if(cur<0) return;
+  if(e.key==='ArrowRight'){ show(ids[(cur+1)%ids.length],true); e.preventDefault(); }
+  if(e.key==='ArrowLeft'){ show(ids[(cur-1+ids.length)%ids.length],true); e.preventDefault(); }
+});
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) show(g.dataset.go); });
+
+function applyTheme(pref){
+  const h=new Date().getHours();
+  const t = pref==='auto' ? ((h>=7&&h<19)?'light':'dark') : pref;
+  document.documentElement.dataset.theme=t; document.documentElement.dataset.themePref=pref;
+  try{ localStorage.setItem('sev-theme',pref); }catch(e){}
+  document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===pref));
+  renderCharts();
+}
+$('#theme').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) applyTheme(b.dataset.t); });
+document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===document.documentElement.dataset.themePref));
+
+/* ---------------- overview ---------------- */
+function renderOverview(){
+  const likely = rangeFor(MIXED,TODAY,NOW_PCT);
+  const lo = likely/BAND.cautious, hi = likely/BAND.best;
+  $('#rn-likely').innerHTML = `${r0(likely)}<small>miles</small>`;
+  $('#rn-band').textContent = `Plan on ${r0(lo)}. Up to ${r0(hi)} if the roads are kind.`;
+  const wltpNow = CAR.wltp*NOW_PCT/100;
+  $('#rn-cmp').innerHTML = `The official figure would say <b>${r0(wltpNow)} miles</b> at ${NOW_PCT}%. Tonight's cold, the heater and motorway speeds account for the difference.`;
+  $('#rn-cond').innerHTML = ['6°C outside','Cabin heat on','70 mph motorway','Battery health 96%'].map(t=>`<span class="pill">${t}</span>`).join('');
+  // battery ring
+  const R=50, C=2*Math.PI*R, f=NOW_PCT/100;
+  $('#ring').innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#58D9FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700">${NOW_PCT}%</text><text x="60" y="82" text-anchor="middle" font-size="11" opacity=".85">charged</text>`;
+
+  // next trip (uses the planner with the saved Saturday setup)
+  const r=ROUTES.stives, cfg={temp:6,speed:70,mode:'normal',climate:'full',load:'family'};
+  const p=planTrip(r,cfg,90,15);
+  const lk=simulate(r,cfg,90,p.stops,1); const arr=lk[lk.length-1][1];
+  $('#next-trip').innerHTML = `
+    <div style="font-weight:700;font-size:18px">Reading to St Ives</div>
+    <div class="muted" style="font-size:13.5px">236 miles, family and bags, leaving 8am at 90%</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span class="dot" style="background:var(--good)"></span><div><div class="t">You'll make it with ${p.stops.length===1?'one stop':p.stops.length+' stops'}</div><div class="s">Arrive with about ${r0(arr)}%, never below your 15% margin</div></div></div>
+      ${p.stops.map(st=>`<div class="row"><span class="dot" style="background:var(--sky)"></span><div><div class="t">${st.mins} min at ${st.c.name}</div><div class="s">Mile ${st.c.mile}. ${st.c.amen.join(', ')}.${st.c.amen.includes('Play area')?' Good for a break with the kids.':''}</div></div></div>`).join('')}
+      <div class="row"><span class="dot" style="background:var(--warn)"></span><div><div class="t">Colder than usual on the A30</div><div class="s">It skirts Dartmoor and crosses Bodmin Moor, up to about 300 m. Already counted.</div></div></div>
+    </div>
+    <button class="btn ghost" data-go="range" style="margin-top:8px">See the full plan</button>`;
+
+  // efficiency week
+  const week=[['Mon',3.9],['Tue',4.1],['Wed',3.8],['Thu',4.2],['Fri',3.3],['Sat',3.2],['Sun',4.0]];
+  const mx=4.4;
+  $('#spark-eff').innerHTML = week.map(([d,v])=>`<div title="${d}: ${v} mi/kWh"><i class="${v>=4?'hi':''}" style="height:${v/mx*78}%"></i><span>${d}</span></div>`).join('');
+  const at65 = rangeFor(MIXED,{...TODAY,speed:65},100), at75 = rangeFor(MIXED,{...TODAY,speed:75},100);
+  $('#eff-insight').innerHTML = `Friday and Saturday were your motorway days. Cruising at 65 rather than 75 mph adds about <b style="color:var(--text)">${r0(at65-at75)} miles</b> to a full charge in this weather.`;
+
+  // charging december
+  const dec = SESSIONS.filter(s=>s.date.getMonth()===11);
+  const home = dec.filter(s=>s.home).reduce((a,s)=>a+s.cost,0), pub = dec.filter(s=>!s.home).reduce((a,s)=>a+s.cost,0);
+  const kwhHome = dec.filter(s=>s.home).reduce((a,s)=>a+s.kwh,0), kwhAll = dec.reduce((a,s)=>a+s.kwh,0);
+  $('#ov-chg-total').textContent = money(home+pub);
+  $('#ov-chg-sub').textContent = `${r0(kwhAll)} kWh so far. Home ${money(home)}, public ${money(pub)}`;
+  $('#ov-chg-bar').style.width = (home/(home+pub)*100)+'%';
+  $('#ov-chg-insight').innerHTML = `Home gave you <b style="color:var(--text)">${r0(kwhHome/kwhAll*100)}%</b> of your energy for ${r0(home/(home+pub)*100)}% of the cost.`;
+
+  // since you went electric
+  const miles=13620, petrolPerMile = 1.38*4.546/45; // £/litre, litres per gallon, mpg
+  const homeShare = SESSIONS.filter(s=>s.home).reduce((a,s)=>a+s.kwh,0)/SESSIONS.reduce((a,s)=>a+s.kwh,0);
+  const pubRate = SESSIONS.filter(s=>!s.home).reduce((a,s)=>a+s.cost,0)/SESSIONS.filter(s=>!s.home).reduce((a,s)=>a+s.kwh,0);
+  const kwhLife = miles/3.7, evCost = kwhLife*(homeShare*0.07 + (1-homeShare)*pubRate);
+  $('#g-saved').textContent = '£'+r0(miles*petrolPerMile - evCost);
+  const co2 = (miles*1.609*0.165 - kwhLife*0.2)/1000;
+  $('#g-co2').innerHTML = co2.toFixed(1)+'<small>t</small>';
+  $('#g-home').innerHTML = r0(homeShare*100)+'<small>%</small>';
+
+  $('#ov-alerts').innerHTML = ALERTS.slice(0,3).map(alertRow).join('');
+}
+const ALERTS=[
+  {lvl:'warn',t:'Front left tyre is low',s:'30 psi, should be 36. Low tyres cost you around 3% of your range. Free air at most services.'},
+  {lvl:'sky',t:'Damage scan due in 3 weeks',s:'Your last one was 2 October. Takes five minutes.'},
+  {lvl:'good',t:'First service in 6 months',s:'Due by 14 June 2027 or in 2,380 miles. Included in your lease.'},
+  {lvl:'good',t:'No recalls for your car',s:'Checked against DVSA records last night.'},
+  {lvl:'muted',t:'Screen wash is low',s:'Worth a top-up before a winter motorway trip.'}
+];
+function alertRow(a){
+  const c = a.lvl==='muted'?'var(--muted)':`var(--${a.lvl})`;
+  return `<div class="row"><span class="dot" style="background:${c}"></span><div><div class="t">${a.t}</div><div class="s">${a.s}</div></div></div>`;
+}
+
+/* ---------------- range & trips ---------------- */
+function segBind(id,key,cast=String){
+  const el=$(id);
+  const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', cast(b.dataset.v)===S[key]));
+  el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S[key]=cast(b.dataset.v); sync(); if(key==='temp'){ $('#in-temp').value=S.temp; } renderTrip(); });
+  sync(); return sync;
+}
+const syncers={};
+function initTrip(){
+  $('#trip-list').innerHTML = Object.values(ROUTES).map(r=>`<button class="trip-opt" data-trip="${r.id}" aria-pressed="false"><div><div class="tt">${r.name}</div><div class="ts">${r.sub}</div></div><span class="mi">${r.miles} mi</span></button>`).join('');
+  $('#trip-list').addEventListener('click',e=>{ const b=e.target.closest('.trip-opt'); if(!b) return; S.trip=b.dataset.trip; renderTrip(); });
+  $('#in-start').value=S.start; $('#in-temp').value=S.temp;
+  $('#in-start').addEventListener('input',e=>{ S.start=+e.target.value; renderTrip(); });
+  $('#in-temp').addEventListener('input',e=>{ S.temp=+e.target.value; syncers.temp(); renderTrip(); });
+  syncers.temp = segBind('#seg-weather','temp',Number);
+  syncers.speed= segBind('#seg-speed','speed',Number);
+  syncers.mode = segBind('#seg-mode','mode');
+  syncers.climate=segBind('#seg-climate','climate');
+  syncers.load = segBind('#seg-load','load');
+  syncers.buffer=segBind('#seg-buffer','buffer',Number);
+}
+let TRIP=null;
+function renderTrip(){
+  const r=ROUTES[S.trip], cfg={temp:S.temp,speed:S.speed,mode:S.mode,climate:S.climate,load:S.load};
+  document.querySelectorAll('.trip-opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.trip===S.trip));
+  Object.values(syncers).forEach(f=>f());
+  $('#out-start').textContent=S.start+'%'; $('#out-temp').textContent=S.temp+'°C';
+  const p = planTrip(r,cfg,S.start,S.buffer);
+  const likely = simulate(r,cfg,S.start,p.stops,1), best=simulate(r,cfg,S.start,p.stops,BAND.best), caut=simulate(r,cfg,S.start,p.stops,BAND.cautious);
+  const arrL = likely[likely.length-1][1], arrC = caut[caut.length-1][1];
+  const e=stepEnergy(r,cfg); const kwh=sum(e);
+  let drive=0; for(let m=0;m<r.miles;m++) drive += 60/mph(roadAt(r,m),cfg);
+  const chargeMins = p.stops.reduce((a,s)=>a+s.mins,0);
+  TRIP={r,cfg,p,likely,best,caut};
+
+  // verdict
+  const v=$('#verdict');
+  if(!p.ok){
+    v.className='verdict v-no';
+    v.innerHTML = `<div class="vi">${ICON.alert}</div><div><h2>Not on this charge</h2><p>${p.needStart?`Leave with at least <b>${p.needStart}%</b> to reach the first charger with your ${S.buffer}% margin intact. Intelligent Octopus can top you up overnight.`:`Even with stops, this plan can't keep you above ${S.buffer}%. Try a lower motorway speed or seats instead of cabin heat.`}</p></div>`;
+  } else if(!p.stops.length){
+    v.className='verdict v-ok';
+    v.innerHTML = `<div class="vi">${ICON.check}</div><div><h2>Yes, no stop needed</h2><p>You'll arrive with about <b>${r0(arrL)}%</b>. Even on a bad day you'd have ${r0(arrC)}%, above your ${S.buffer}% margin.</p></div>`;
+  } else {
+    const s=p.stops;
+    v.className='verdict v-stop';
+    v.innerHTML = `<div class="vi">${ICON.plug}</div><div><h2>Yes, with ${s.length===1?'one':s.length} ${s.length===1?'stop':'stops'}, ${hm(chargeMins)} charging</h2><p>Stop at <b>${s.map(x=>x.c.name).join('</b> then <b>')}</b>. You'll arrive with about <b>${r0(arrL)}%</b> and never drop below ${S.buffer}%, even in the cautious case.</p></div>`;
+  }
+  const minL = Math.min(...caut.map(p=>p[1]));
+  $('#kpis').innerHTML = [
+    ['Arrive with', `${r0(Math.max(0,arrL))}<small>%</small>`],
+    ['Lowest point', `${r0(Math.max(0,minL))}<small>% cautious</small>`],
+    ['Journey time', `${hm(drive+chargeMins)}`.replace(' h ','<small>h</small> ').replace(' min','<small>min</small>')],
+    ['Energy, this trip', `${r0(kwh)}<small>kWh</small>`]
+  ].map(([l,v])=>`<div class="kpi"><div class="label">${l}</div><div class="v">${v}</div></div>`).join('');
+
+  // stops
+  $('#stops-pill').textContent = p.stops.length ? `${p.stops.length} planned, ${money(p.stops.reduce((a,s)=>a+s.cost,0))}` : 'None needed';
+  const backups = r.chargers.filter(c=>!p.stops.some(s=>s.c===c));
+  $('#stops').innerHTML = (p.stops.length? p.stops.map(s=>`
+    <div class="stop"><div class="pin">${ICON.plug}</div>
+      <div><div class="nm">${s.c.name}</div><div class="muted" style="font-size:13px">Mile ${s.c.mile} of ${r.miles}. ${s.c.ports} chargers up to ${s.c.kw} kW, ${Math.round(s.c.price*100)}p per kWh</div>
+        <div class="amen">${s.c.amen.map(a=>`<span class="pill">${a}</span>`).join('')}</div></div>
+      <div class="end" style="text-align:right"><div style="font-weight:700">${r0(s.arrive)}% to ${r0(s.depart)}%</div><div class="muted" style="font-size:13px">${s.mins} min, ${money(s.cost)}</div></div>
+    </div>`).join('') : `<p class="muted" style="margin:0">Nothing to plan. If you'd like a break anyway, ${r.chargers[0].name} is at mile ${r.chargers[0].mile}.</p>`)
+    + (backups.length && p.stops.length ? `<p class="muted" style="margin:4px 0 0;font-size:13.5px">Other chargers on the way, if one is busy: ${backups.slice(0,3).map(c=>`${c.name} (mile ${c.mile})`).join(', ')}.</p>`:'');
+
+  // waterfall
+  renderWaterfall(r,cfg);
+  renderTripChart();
+}
+
+function renderWaterfall(r,cfg){
+  const base = {temp:20,speed:60,mode:'normal',climate:'off',load:'solo'};
+  const full = (c,cap,opt)=>{ const e=stepEnergy(r,c,opt); return cap/(sum(e)/r.miles); };
+  const steps=[];
+  const rWltp = CAR.wltp;
+  const rRoads = full(base,CAR.usable,{flat:true,noHvac:true});
+  const rHealth = full(base,CAP,{flat:true,noHvac:true});
+  const c1={...base,speed:cfg.speed}; const rSpeed=full(c1,CAP,{flat:true,noHvac:true});
+  const c2={...c1,temp:cfg.temp}; const rCold=full(c2,CAP,{flat:true,noHvac:true});
+  const c3={...c2,climate:cfg.climate}; const rHeat=full(c3,CAP,{flat:true});
+  const c4={...c3,load:cfg.load}; const rLoad=full(c4,CAP,{flat:true});
+  const rHills=full(c4,CAP,{});
+  const c5={...c4,mode:cfg.mode}; const rMode=full(c5,CAP,{});
+  const label = cfg.temp>24 ? 'Air conditioning' : 'Keeping warm';
+  steps.push(['Official range (WLTP)', rWltp, null]);
+  steps.push(['These roads, mild day, 60 mph', rRoads, rRoads-rWltp]);
+  steps.push(['Battery health, 96%', rHealth, rHealth-rRoads]);
+  steps.push([`Cruising at ${cfg.speed} mph`, rSpeed, rSpeed-rHealth]);
+  steps.push([`${cfg.temp}°C outside`, rCold, rCold-rSpeed]);
+  steps.push([label, rHeat, rHeat-rCold]);
+  steps.push([cfg.load==='family'?'Family and bags':'Just you', rLoad, rLoad-rHeat]);
+  steps.push(['Hills on this route', rHills, rHills-rLoad]);
+  steps.push([`${cfg.mode[0].toUpperCase()+cfg.mode.slice(1)} mode`, rMode, rMode-rHills]);
+  const max = Math.max(rWltp, ...steps.map(s=>s[1]))*1.02;
+  const pct = v=>Math.max(0,v/max*100);
+  let html='';
+  steps.forEach(([l,v,d],i)=>{
+    if(d===null){
+      html+=`<div class="wf-row"><span>${l}</span><div class="wf-track"><i style="left:0;width:${pct(v)}%;background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--muted)"></i></div><span class="d">${r0(v)}</span></div>`;
+    } else {
+      const prev=steps[i-1][1]; const a=Math.min(prev,v), b=Math.max(prev,v);
+      const neg = d<0; const tiny=Math.abs(d)<0.5;
+      html+=`<div class="wf-row"><span>${l}</span><div class="wf-track"><i style="left:${pct(a)}%;width:${Math.max(0.6,pct(b)-pct(a))}%;background:${neg?'var(--soho)':'var(--good)'};opacity:${tiny?.35:1}"></i></div><span class="d" style="color:${tiny?'var(--muted)':neg?'var(--soho)':'var(--good)'}">${tiny?'0':(neg?'−':'+')+r0(Math.abs(d))}</span></div>`;
+    }
+  });
+  const fin=steps[steps.length-1][1];
+  html+=`<div class="wf-row total"><span>Your real range today</span><div class="wf-track"><i style="left:0;width:${pct(fin)}%;background:var(--accent)"></i></div><span class="d">${r0(fin)}</span></div>`;
+  $('#wf').innerHTML=html;
+  // the single most useful lever
+  const levers=[];
+  if(cfg.speed>60) levers.push([full({...c5,speed:cfg.speed-5},CAP,{})-fin, `cruise at ${cfg.speed-5} mph`]);
+  if(cfg.climate==='full' && cfg.temp<18) levers.push([full({...c5,climate:'seats'},CAP,{})-fin, 'use heated seats and wheel instead of cabin heat']);
+  if(cfg.mode!=='eco') levers.push([full({...c5,mode:'eco'},CAP,{})-fin, 'switch to Eco']);
+  levers.sort((a,b)=>b[0]-a[0]);
+  $('#wf-tip').innerHTML = levers.length ? `Biggest easy win: ${levers[0][1]}, worth about <b style="color:var(--text)">${r0(levers[0][0])} miles</b> on a full charge.` : 'You are already driving about as efficiently as this trip allows.';
+}
+
+function renderTripChart(){
+  if(!TRIP || $('#view-range').hidden) return;
+  const {r,likely,best,caut,p}=TRIP;
+  const svg=$('#trip-chart'), wrap=$('#trip-chart-wrap');
+  const W=Math.max(320,wrap.clientWidth), mobile=W<560;
+  const H = mobile?280:330, padL=36, padR=12, top=18, socH=mobile?170:210, gap=26, eleH=mobile?44:54;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('height',H);
+  const x=m=>padL+(W-padL-padR)*m/r.miles, y=p=>top+socH*(1-Math.max(0,Math.min(100,p))/100);
+  const eTop=top+socH+gap; const eles=[]; for(let m=0;m<=r.miles;m++) eles.push(eleAt(r,m));
+  const eMax=Math.max(400,...eles); const ey=v=>eTop+eleH*(1-v/eMax);
+  const path = pts=>pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+  const band = path(best)+' '+caut.slice().reverse().map(p=>'L'+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('')+'Z';
+  let g='';
+  // grid
+  [0,25,50,75,100].forEach(v=>{ g+=`<line x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`; });
+  // buffer zone
+  g+=`<rect x="${padL}" y="${y(S.buffer)}" width="${W-padL-padR}" height="${y(0)-y(S.buffer)}" fill="var(--bad-wash)" opacity=".8"/>`;
+  g+=`<line x1="${padL}" x2="${W-padR}" y1="${y(S.buffer)}" y2="${y(S.buffer)}" stroke="var(--bad)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  g+=`<text x="${W-padR}" y="${y(S.buffer)-6}" text-anchor="end" style="fill:var(--bad);font-weight:500">Your ${S.buffer}% margin</text>`;
+  // chargers
+  r.chargers.forEach(c=>{
+    const used=p.stops.some(s=>s.c===c);
+    g+=`<line x1="${x(c.mile)}" x2="${x(c.mile)}" y1="${top}" y2="${y(0)}" stroke="${used?'var(--sky)':'var(--line)'}" stroke-width="${used?1.5:1}" ${used?'':'stroke-dasharray="2 3"'}/>`;
+    g+=`<circle cx="${x(c.mile)}" cy="${y(0)}" r="${used?6:3.5}" fill="${used?'var(--sky)':'var(--surface)'}" stroke="var(--sky)" stroke-width="1.5"/>`;
+  });
+  // band and line
+  g+=`<path d="${band}" fill="var(--band)"/>`;
+  g+=`<path d="${path(likely)}" fill="none" stroke="var(--line-plan)" stroke-width="2.6" stroke-linejoin="round"/>`;
+  // stop labels
+  p.stops.forEach(s=>{ const lx=x(s.c.mile); const anchor = lx>W-140?'end':'start';
+    g+=`<text x="${lx+(anchor==='start'?8:-8)}" y="${top+12}" text-anchor="${anchor}" style="fill:var(--sky);font-weight:700">${s.mins} min charge</text>`; });
+  // elevation
+  const ep = eles.map((v,m)=>(m?'L':'M')+x(m).toFixed(1)+' '+ey(v).toFixed(1)).join('')+`L${x(r.miles)} ${eTop+eleH}L${x(0)} ${eTop+eleH}Z`;
+  g+=`<path d="${ep}" fill="var(--elev)"/>`;
+  g+=`<text x="${padL}" y="${eTop-8}">Elevation, up to ${r0(Math.max(...eles))} m</text>`;
+  // axis
+  const ticks = r.miles>150?[0,50,100,150,200]:[0,25,50,75,100,125,150];
+  ticks.filter(t=>t<r.miles-10).concat([r.miles]).forEach(t=>{ g+=`<text x="${x(t)}" y="${H-2}" text-anchor="${t===r.miles?'end':'middle'}">${t===r.miles?r.miles+' mi':t}</text>`; });
+  g+=`<text x="${padL}" y="${H-2}" text-anchor="start" opacity="0">.</text>`;
+  g+=`<line id="cursor" x1="0" x2="0" y1="${top}" y2="${eTop+eleH}" stroke="var(--text)" stroke-width="1" opacity="0"/><circle id="cdot" r="5" fill="var(--line-plan)" stroke="var(--surface)" stroke-width="2" opacity="0"/>`;
+  svg.innerHTML=g;
+  const arr=likely[likely.length-1][1];
+  svg.setAttribute('aria-label',`Battery level along the ${r.miles} mile trip to ${r.name}.`);
+  $('#trip-chart-desc').textContent = `Starts at ${S.start}%. ${p.stops.map(s=>`Charge at ${s.c.name}, mile ${s.c.mile}, from ${r0(s.arrive)}% to ${r0(s.depart)}%.`).join(' ')} Arrives with about ${r0(arr)}%. The highest point on the route is ${r0(Math.max(...eles))} metres.`;
+  svg._geo={x,y,ey,W,padL,padR,eles};
+}
+// chart cursor
+(function(){
+  let cur=null;
+  const svg=$('#trip-chart'), tip=$('#trip-tip');
+  function at(m){
+    if(!TRIP||!svg._geo) return; const {r,likely,caut,best}=TRIP; const {x,y,ey,eles}=svg._geo;
+    m=Math.max(0,Math.min(r.miles,Math.round(m))); cur=m;
+    const find=pts=>{ let v=pts[0][1]; for(const p of pts){ if(p[0]<=m) v=p[1]; else break;} return v; };
+    const L=find(likely), C=find(caut), B=find(best);
+    const c=$('#cursor'), d=$('#cdot');
+    c.setAttribute('x1',x(m)); c.setAttribute('x2',x(m)); c.setAttribute('opacity',.35);
+    d.setAttribute('cx',x(m)); d.setAttribute('cy',y(L)); d.setAttribute('opacity',1);
+    const road={motorway:'Motorway',aroad:'A-road',urban:'Town'}[roadAt(r,Math.min(m,r.miles-1))];
+    tip.innerHTML=`<b>Mile ${m}</b> · ${road}, ${r0(eles[m])} m<br>Battery about ${r0(L)}% <span style="opacity:.75">(${r0(C)} to ${r0(B)}%)</span>`;
+    const sx=svg.getBoundingClientRect().width/svg._geo.W;
+    tip.style.left=(x(m)*sx)+'px'; tip.style.top=(y(L)*sx)+'px'; tip.classList.add('on');
+  }
+  const off=()=>{ tip.classList.remove('on'); const c=$('#cursor'),d=$('#cdot'); if(c){c.setAttribute('opacity',0); d.setAttribute('opacity',0);} };
+  svg.addEventListener('pointermove',e=>{ if(!svg._geo) return; const b=svg.getBoundingClientRect(); const sx=b.width/svg._geo.W; const px=(e.clientX-b.left)/sx; const {padL,padR,W}=svg._geo; at((px-padL)/(W-padL-padR)*TRIP.r.miles); });
+  svg.addEventListener('pointerleave',off); svg.addEventListener('blur',off);
+  svg.addEventListener('focus',()=>at(cur??0));
+  svg.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){at((cur??0)+5);e.preventDefault();} if(e.key==='ArrowLeft'){at((cur??0)-5);e.preventDefault();} if(e.key==='Home'){at(0);e.preventDefault();} if(e.key==='End'){at(TRIP.r.miles);e.preventDefault();} });
+})();
+
+/* ---------------- charging ---------------- */
+const PUBLIC=[['Gridserve, Reading',0.79],['Instavolt, Theale',0.85],['Tesla Supercharger, Maidenhead',0.66],['Ionity, Membury',0.74],['Pod Point, Sainsbury\'s',0.49]];
+const SESSIONS=(function(){
+  // Home every two to four nights on the 7p off-peak rate; public only on longer days out.
+  const out=[]; let seed=11; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const PUB_DAYS=['2026-07-12','2026-07-26','2026-08-09','2026-08-10','2026-08-23','2026-09-13','2026-09-27','2026-10-11','2026-10-24','2026-11-08','2026-11-22','2026-12-06'];
+  const start=new Date(2026,6,1), end=new Date(2026,11,8); let next=0, i=0;
+  for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1), i++){
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(PUB_DAYS.includes(iso)){ const p=PUBLIC[Math.floor(rnd()*PUBLIC.length)]; const kwh=16+rnd()*20; out.push({date:new Date(d),home:false,where:p[0],kwh,rate:p[1],cost:kwh*p[1]}); }
+    if(i>=next){ const kwh=12+rnd()*16; out.push({date:new Date(d),home:true,where:'Home, overnight',kwh,rate:0.07,cost:kwh*0.07}); next=i+2+Math.floor(rnd()*3); }
+  }
+  return out.reverse();
+})();
+function renderCharging(){
+  const rows=SESSIONS.filter(s=>S.where==='all'||(S.where==='home')===s.home).slice(0,14);
+  $('#sessions').innerHTML=rows.map(s=>`<tr><td>${s.date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td><span class="pill ${s.home?'good':''}" style="margin-right:6px">${s.home?'Home':'Public'}</span>${s.where}</td><td class="r">${r0(s.kwh*3.7)} mi</td><td class="r">${s.kwh.toFixed(1)} kWh</td><td class="r">${Math.round(s.rate*100)}p</td><td class="r"><b>${money(s.cost)}</b></td></tr>`).join('');
+  const home=SESSIONS.filter(s=>s.home), pub=SESSIONS.filter(s=>!s.home);
+  const tk=a=>a.reduce((x,s)=>x+s.kwh,0), tc=a=>a.reduce((x,s)=>x+s.cost,0);
+  const miles=tk(SESSIONS)*3.7, petrol=miles*1.38*4.546/45;
+  $('#split').innerHTML=`
+    <div class="row"><span class="dot" style="background:var(--accent)"></span><div><div class="t">Home</div><div class="s">${home.length} sessions, ${r0(tk(home))} kWh, 7p off-peak</div></div><div class="end"><b>${money(tc(home))}</b></div></div>
+    <div class="row"><span class="dot" style="background:var(--purple-fill)"></span><div><div class="t">Public</div><div class="s">${pub.length} sessions, ${r0(tk(pub))} kWh, average ${Math.round(tc(pub)/tk(pub)*100)}p</div></div><div class="end"><b>${money(tc(pub))}</b></div></div>
+    <div class="row"><span class="dot" style="background:var(--soho)"></span><div><div class="t">The same ${r0(miles)} miles in petrol</div><div class="s">45 mpg at £1.38 a litre</div></div><div class="end"><b>${money(petrol,0)}</b></div></div>
+    <div class="row"><div class="t" style="color:var(--good)">You kept ${money(petrol-tc(SESSIONS),0)}</div><div class="end muted">${(tc(SESSIONS)/miles*100).toFixed(1)}p a mile</div></div>`;
+}
+$('#seg-where').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.where=b.dataset.v; syncWhere(); renderCharging(); });
+const syncWhere=()=>document.querySelectorAll('#seg-where button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.where));
+
+function renderMonthChart(){
+  const svg=$('#month-chart'); if($('#view-charging').hidden) return;
+  const W=Math.max(300,svg.parentNode.clientWidth), H=240, padL=40, padB=26, top=10;
+  const months=['Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data=months.map((m,i)=>{ const ss=SESSIONS.filter(s=>s.date.getMonth()===6+i); const h=ss.filter(s=>s.home).reduce((a,s)=>a+s.cost,0), p=ss.filter(s=>!s.home).reduce((a,s)=>a+s.cost,0); const kwh=ss.reduce((a,s)=>a+s.kwh,0); return {m,h,p,petrol:kwh*3.7*1.38*4.546/45}; });
+  const max=Math.ceil(Math.max(...data.map(d=>d.petrol))/40)*40;
+  const bw=(W-padL)/data.length; const y=v=>top+(H-top-padB)*(1-v/max);
+  let g='';
+  for(let v=0;v<=max;v+=max/4){ g+=`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL-8}" y="${y(v)+4}" text-anchor="end">£${v}</text>`; }
+  data.forEach((d,i)=>{ const cx=padL+bw*i+bw/2, w=Math.min(46,bw*.5);
+    g+=`<rect x="${cx-w/2-6}" y="${y(d.petrol)}" width="${w+12}" height="${y(0)-y(d.petrol)}" rx="8" fill="none" stroke="var(--soho)" stroke-width="2" stroke-dasharray="4 3"><title>${d.m}: petrol equivalent ${money(d.petrol,0)}</title></rect>`;
+    g+=`<rect x="${cx-w/2}" y="${y(d.h)}" width="${w}" height="${y(0)-y(d.h)}" rx="4" fill="var(--accent)"><title>${d.m}: home ${money(d.h)}</title></rect>`;
+    g+=`<rect x="${cx-w/2}" y="${y(d.h+d.p)}" width="${w}" height="${y(d.h)-y(d.h+d.p)}" rx="4" fill="var(--purple-fill)"><title>${d.m}: public ${money(d.p)}</title></rect>`;
+    g+=`<text x="${cx}" y="${y(d.h+d.p)-6}" text-anchor="middle" style="fill:var(--text);font-weight:700">£${Math.round(d.h+d.p)}</text>`;
+    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${d.m}${d.m==='Dec'?' so far':''}</text>`; });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=g;
+}
+
+/* ---------------- health ---------------- */
+function renderHealth(){
+  $('#svc').innerHTML=ALERTS.map(alertRow).join('');
+  $('#scans').innerHTML=SCANS.map(s=>`<tr><td>${s.d}</td><td>${s.n} photos</td><td>${s.f}</td><td><span class="pill ${s.ok?'good':'warn'}">${s.st}</span></td></tr>`).join('');
+}
+const SCANS=[{d:'2 Oct 2026',n:8,f:'Light scuff, rear bumper, 3 cm',ok:false,st:'Logged as fair wear'},{d:'4 Jul 2026',n:8,f:'Nothing new',ok:true,st:'Clear'},{d:'15 Mar 2026',n:8,f:'Stone chip, windscreen',ok:false,st:'Repaired 22 Mar'},{d:'14 Jun 2025',n:12,f:'Handover scan',ok:true,st:'Baseline'}];
+function renderSoh(){
+  const svg=$('#soh-chart'); if($('#view-health').hidden) return;
+  const W=Math.max(300,svg.parentNode.clientWidth), H=200, padL=40, padB=24, top=12;
+  const pts=[[0,100],[2,98.9],[4,98.0],[6,97.4],[8,97.0],[10,96.7],[12,96.5],[14,96.3],[16,96.1],[18,96.0]];
+  const proj=[[18,96],[27,94.6],[36,93.3]];
+  const x=m=>padL+(W-padL-10)*m/36, y=v=>top+(H-top-padB)*(1-(v-90)/10);
+  let g='';
+  [90,92,94,96,98,100].forEach(v=>{ g+=`<line x1="${padL}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`; });
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+x(p[0])+' '+y(p[1])).join('')}" fill="none" stroke="var(--line-plan)" stroke-width="2.6"/>`;
+  g+=`<path d="${proj.map((p,i)=>(i?'L':'M')+x(p[0])+' '+y(p[1])).join('')}" fill="none" stroke="var(--line-plan)" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>`;
+  g+=`<circle cx="${x(18)}" cy="${y(96)}" r="5" fill="var(--line-plan)" stroke="var(--surface)" stroke-width="2"/><text x="${x(18)}" y="${y(96)-12}" text-anchor="middle" style="fill:var(--text);font-weight:700">Today 96%</text>`;
+  g+=`<text x="${x(36)}" y="${y(93.3)+20}" text-anchor="end">Lease ends, about 93%</text>`;
+  [['Jun 25',0],['Dec 25',6],['Jun 26',12],['Dec 26',18],['Jun 27',24],['Jun 28',36]].forEach(([t,m])=>{ g+=`<text x="${x(m)}" y="${H-4}" text-anchor="middle">${t}</text>`; });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=g;
+}
+function renderMiles(){
+  const svg=$('#miles-chart'); if($('#view-lease').hidden) return;
+  const W=Math.max(300,svg.parentNode.clientWidth), H=200, padL=48, padB=24, top=12;
+  const x=m=>padL+(W-padL-10)*m/36, y=v=>top+(H-top-padB)*(1-v/32000);
+  let g='';
+  [0,10000,20000,30000].forEach(v=>{ g+=`<line x1="${padL}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL-8}" y="${y(v)+4}" text-anchor="end">${v/1000}k</text>`; });
+  g+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(36)}" y2="${y(30000)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${x(36)}" y="${y(30000)-8}" text-anchor="end">Allowance 30,000</text>`;
+  const used=[[0,0],[3,2100],[6,4300],[9,6600],[12,9000],[15,11300],[18,13620]];
+  g+=`<path d="${used.map((p,i)=>(i?'L':'M')+x(p[0])+' '+y(p[1])).join('')}" fill="none" stroke="var(--line-plan)" stroke-width="2.6"/>`;
+  g+=`<path d="M${x(18)} ${y(13620)}L${x(36)} ${y(27240)}" fill="none" stroke="var(--line-plan)" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>`;
+  g+=`<circle cx="${x(18)}" cy="${y(13620)}" r="5" fill="var(--line-plan)" stroke="var(--surface)" stroke-width="2"/><text x="${x(18)+8}" y="${y(13620)+18}" style="fill:var(--text);font-weight:700">13,620 today</text>`;
+  [['Start',0],['Month 18',18],['End',36]].forEach(([t,m],i)=>{ g+=`<text x="${x(m)}" y="${H-4}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${t}</text>`; });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=g;
+}
+
+/* ---------------- damage scan dialog ---------------- */
+const ANG=['Front','Driver side','Rear','Passenger side','Wheels','Interior'];
+let step=0;
+function drawScan(){
+  $('#angles').innerHTML=ANG.map((a,i)=>`<div class="angle ${i<step?'done':i===step?'now':''}">${i<step?'✓ ':''}${a}</div>`).join('');
+  if(step<ANG.length){ $('#viewfinder').textContent=`Line up the ${ANG[step].toLowerCase()} in the frame`; $('#scan-shot').textContent='Take photo'; $('#scan-sub').textContent=`Photo ${step+1} of ${ANG.length}. Stand about two metres back.`; }
+  else { $('#viewfinder').textContent='Comparing with your 2 October scan… no new damage found.'; $('#scan-shot').textContent='Save scan'; $('#scan-sub').textContent='All six angles done.'; }
+}
+$('#start-scan').addEventListener('click',()=>{ step=0; drawScan(); $('#scan-dlg').showModal(); });
+$('#scan-cancel').addEventListener('click',()=>$('#scan-dlg').close());
+$('#scan-shot').addEventListener('click',()=>{
+  if(step<ANG.length){ step++; drawScan(); return; }
+  SCANS.unshift({d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),n:6,f:'Nothing new',ok:true,st:'Clear'});
+  ALERTS.splice(1,1,{lvl:'good',t:'Damage scan done',s:'Saved today. Next one suggested in three months.'});
+  renderHealth(); renderOverview(); $('#scan-dlg').close();
+});
+
+/* ---------------- boot ---------------- */
+function renderCharts(){ renderTripChart(); renderMonthChart(); renderSoh(); renderMiles(); }
+renderOverview(); initTrip(); renderTrip(); renderCharging(); syncWhere(); renderHealth();
+show((location.hash||'#overview').slice(1));
+let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(renderCharts,120); });
+// Auto theme re-checks the clock every ten minutes, so a long session crosses dusk properly.
+setInterval(()=>{ if(document.documentElement.dataset.themePref==='auto') applyTheme('auto'); },600000);
+</script>
+</body>
+</html>
