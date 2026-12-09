@@ -82,6 +82,13 @@
   blockquote cite{display:block;font-style:normal;font-size:14px;color:var(--ink-soft);margin-top:10px}
   ul.clean{padding-left:20px;margin:0 0 16px} ul.clean li{margin-bottom:8px}
 
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .stat{background:var(--siphon);color:#fff;border-radius:18px;padding:22px 22px 18px;display:flex;flex-direction:column}
+  .stat .fig{font-size:40px;font-weight:700;line-height:1.05;color:var(--sky);letter-spacing:-.01em}
+  .stat p{margin:10px 0 14px;font-size:15.5px;line-height:1.5;color:#fff}
+  .stat p b{color:#fff}
+  .stat small{margin-top:auto;font-size:12.5px;line-height:1.45;color:#C9BFEA}
+  .sources{font-size:14px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
   .cards.three{grid-template-columns:repeat(3,1fr)}
   .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
@@ -130,12 +137,14 @@
 
   @media (max-width:900px){
     .deliverables{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:repeat(2,1fr)}
     .cards,.cards.three{grid-template-columns:1fr}
     .frame iframe{height:760px}
     .metric{grid-template-columns:1fr;gap:4px}
   }
   @media (max-width:560px){
     .wrap{padding:0 16px}
+    .stats{grid-template-columns:1fr}
     .frame{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
     .hero{padding:52px 0 60px}
     .deliverables{grid-template-columns:1fr}
@@ -185,10 +194,24 @@
     <p class="num">The problem I chose</p>
     <h2>Range is the only part of the hub that decides whether you go.</h2>
     <p class="lede">Battery health, servicing, damage scans and lease details are things to check. Range is something to decide on. If a driver can't answer "will I make it?" before a long trip, the rest of the dashboard doesn't matter to them that day.</p>
-    <p>Of the three driver quotes in the brief, I started from Dan's:</p>
+    <p>The brief gives three driver quotes: Priya on winter and motorway range, Amara on comparing her efficiency with other drivers, and Dan on long trips. Before choosing, I looked for evidence of which concern is most common among real EV drivers. <b>Dan's is, clearly, so that's the one I focused on.</b></p>
     <blockquote>"When planning long trips, estimated range percentages aren't enough. I need accurate real-world range predictions based on elevation changes and route conditions so I don't get stuck."<cite>Dan, Reading. Frequent road trips across the UK. From the brief.</cite></blockquote>
-    <p>I chose it because of people I know. I have friends who drive cheaper, older EVs with smaller batteries, and the way they talk about long trips is consistent. They never mention consumption in the abstract, and they never compare themselves with other drivers. They plan the trip around the kids: where the chargers are, whether there's a toilet when they stop, and how much margin they need so they're not stuck on a hard shoulder with two children in the back.</p>
-    <p>That is a handful of conversations, not research, so I treat it as a hypothesis. It does sharpen Dan's quote, though. The job isn't "show me a more accurate number". It's <b>"tell me, with enough confidence to put my family in the car, whether this trip works and where we'll stop."</b></p>
+  </div>
+
+    <h3>What the evidence says</h3>
+    <div class="stats">
+      <div class="stat"><span class="fig">58%</span><p>of UK battery EV drivers feel confident making long journeys, <b>down from 64%</b> a year earlier.</p><small>DfT EV driver tracker, Ipsos, Year 2 (2026)</small></div>
+      <div class="stat"><span class="fig">1 in 2</span><p>EV owners have <b>avoided a journey</b> because of charging availability. 58% have found a charger out of action.</p><small>HERE-SBD EV Index 2026, eight countries including the UK</small></div>
+      <div class="stat"><span class="fig">27.5%</span><p>of owners still worry about range after buying, down from 70.1% before. And it <b>rose compared with 2025</b>.</p><small>Plug In America, 3,809 US drivers, 2026</small></div>
+      <div class="stat"><span class="fig">23%</span><p>of current owners say running out of charge is their biggest worry, against 41% of people who've never owned an EV.</p><small>Censuswide for Dick Lovett, 1,000 UK motorists, 2026</small></div>
+    </div>
+
+  <div class="col">
+    <p style="margin-top:28px">The same DfT tracker shows what sits under that confidence gap. Drivers named unclear pricing (56%), too many chargers out of service (50%) and not enough chargers to meet demand (47%). What builds confidence on long trips is the car's range (29%), chargers along the route (21%) and being able to plan the route in advance (14%). Among owners in the Censuswide poll, broken or occupied chargers (21%) and the cost of rapid charging (20%) were the concerns that came up most.</p>
+    <p><b>The other two concerns are real, but less prevalent.</b> Priya's is the cause more than the problem: cold and speed cut range for almost everyone, and owners in the Plug In America survey worry slightly more about weather than a year ago. But it shows up as the reason a long trip fails, which is Dan's question. Amara's is the weakest. I found no survey that measures demand for comparing efficiency with other drivers, only hobbyist curiosity on forums. Nothing suggests it stops anyone making a journey.</p>
+    <p><b>The evidence also sharpens Dan's quote.</b> He asks for more accurate predictions. What drivers actually report is doubt about the stop: will the charger work, will it be free, what will it cost? So the design treats "where you'll stop, and what if it's busy" as part of the answer, not an afterthought.</p>
+    <p>It matches people I know. I have friends who drive cheaper, older EVs with smaller batteries, and the way they talk about long trips is consistent. They never mention consumption in the abstract, and they never compare themselves with other drivers. They plan the trip around the kids: where the chargers are, whether there's a toilet when they stop, and how much margin they need so they're not stuck on a hard shoulder with two children in the back. The job isn't "show me a more accurate number". It's <b>"tell me, with enough confidence to put my family in the car, whether this trip works and where we'll stop."</b></p>
+    <p class="sources">Sources: <a href="https://assets.publishing.service.gov.uk/media/6a3e513730b491f55b3c4adb/dft-ev-tracker-year-2.pdf" target="_blank" rel="noopener">DfT EV driver behaviours and attitudes tracker, Year 2</a> (Ipsos, final report April 2026); <a href="https://www.here.com/about/press-releases/uk-ranks-among-europes-most-ev-eager-markets-but-drivers-still-need-more-confidence-to-buy" target="_blank" rel="noopener">HERE-SBD EV Index 2026</a> (4,000+ drivers in eight countries, September 2026); <a href="https://pluginamerica.org/wp-content/uploads/2026/08/2026-Plug-In-America-EV-Driver-Annual-Survey-Report-Final.pdf" target="_blank" rel="noopener">Plug In America EV Driver Survey 2026</a>; <a href="https://www.dicklovett.co.uk/news/range-anxiety-why-the-fear-is-bigger-than-the-reality" target="_blank" rel="noopener">Censuswide for Dick Lovett</a> (September 2026). The surveys ask different questions of different samples, so the figures sit side by side rather than adding up.</p>
     <p>It also suits Octopus in a way it wouldn't suit a carmaker. Octopus knows the tariff that charged the car overnight, the public network through Electroverse, and the lease. Answering "will I make it?" draws on all three, which is exactly the brief's point about things sitting in separate apps.</p>
     <h3>What I parked, on purpose</h3>
     <p>I'd love a planner that tells anyone what range a given EV model gets where they live, before they choose a car. It's a strong acquisition tool for Octopus EV. But it's a different user (choosing, not driving) and a different moment, so I've left it as a next journey to test rather than diluting this one. Amara's peer comparison is parked too, and I explain why under research.</p>
