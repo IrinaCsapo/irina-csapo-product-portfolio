@@ -170,6 +170,26 @@ main{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
 .ring{position:absolute;right:20px;top:20px;width:112px;height:112px}
 .ring text{fill:#fff;font-family:var(--font)}
 .hero .btn{background:#fff;color:var(--purple-main)}
+/* Charging, live: the ring's arc breathes, and the panel shows energy and cost so far. */
+.ring .arc-live{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+.chg{margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px}
+.chg:empty{display:none}
+.chg-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.chg-h .bolt{width:22px;height:22px;border-radius:50%;background:#58D9FA;color:#100030;display:grid;place-items:center;flex:none}
+.chg-h .bolt svg{width:13px;height:13px}
+.chg-h .live{width:8px;height:8px;border-radius:50%;background:#58D9FA;box-shadow:0 0 0 0 rgba(88,217,250,.7);animation:ping 1.8s ease-out infinite;margin-left:2px}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(88,217,250,.6)}100%{box-shadow:0 0 0 9px rgba(88,217,250,0)}}
+.chg-h small{font-weight:500;color:#E4DCFF;margin-left:auto;font-size:12.5px}
+.chg-bar{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.16);margin:12px 0 6px;overflow:hidden}
+.chg-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.chg-bar .done{left:0;background:#fff;opacity:.85}
+.chg-bar .now{background:linear-gradient(90deg,#58D9FA,#B2EEFD,#58D9FA);background-size:200% 100%;animation:flow 2s linear infinite}
+@keyframes flow{from{background-position:200% 0}to{background-position:0 0}}
+.chg-scale{display:flex;justify-content:space-between;font-size:12px;color:#E4DCFF}
+.chg-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.chg-stats div{font-size:12.5px;color:#E4DCFF}
+.chg-stats b{display:block;color:#fff;font-size:18px;font-variant-numeric:tabular-nums}
 
 /* ---------- lists ---------- */
 .rows{display:flex;flex-direction:column}
@@ -291,6 +311,10 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
   .c3,.c4,.c6{grid-column:span 12}
   .hero-range .n{font-size:52px}
   .ring{width:84px;height:84px;right:14px;top:14px}
+  .chg-stats b{font-size:16px}
+  .chg-h{flex-wrap:wrap}
+  .chg-h small{margin-left:30px;flex-basis:100%;margin-top:-4px}
+  .chg-stats{gap:8px}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .wf-row{grid-template-columns:110px 1fr 58px;gap:8px;font-size:12.5px}
   .stop{grid-template-columns:auto 1fr}
@@ -338,6 +362,7 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
         <div class="band" id="rn-band">Somewhere between 0 and 0 miles</div>
         <div class="cmp" id="rn-cmp"></div>
         <div class="hero-foot" id="rn-cond"></div>
+        <div class="chg" id="rn-charge" aria-live="off"></div>
         <div style="margin-top:18px"><button class="btn" data-go="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg>Check a trip</button></div>
       </article>
 
@@ -599,8 +624,9 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
    the older Leaf, bought used, does the school run. Everything below reads CAR. */
 const CARS = {
   mg4:{ id:'mg4', name:'MG4 SE', short:'MG4', plate:'RG24 OEV', usable:51, soh:0.96, wltp:218, massKg:1685, driverKg:80,
-    effMul:1, avgKw:72, nowPct:82, leased:true,
-    status:'The MG4 is parked at home in Reading, not plugged in.',
+    effMul:1, avgKw:72, nowPct:54, leased:true,
+    status:'The MG4 is parked at home in Reading and charging right now.',
+    charge:{ state:'charging', kw:7.2, fromPct:48, target:80, ready:'7am', rate:0.07 },
     effAvg:3.7, effSub:'142 miles driven over 9 journeys',
     week:[['Mon',3.9],['Tue',4.1],['Wed',3.8],['Thu',4.2],['Fri',3.3],['Sat',3.2],['Sun',4.0]],
     effLead:'Friday and Saturday were your motorway days.',
@@ -623,7 +649,8 @@ const CARS = {
   },
   leaf:{ id:'leaf', name:'Nissan Leaf', short:'Leaf', plate:'RE19 LFE', usable:39, soh:0.86, wltp:168, massKg:1580, driverKg:80,
     effMul:0.96, avgKw:38, nowPct:64, leased:false,
-    status:'The Leaf is plugged in on the drive. It will reach 80% by 7am on the off-peak rate.',
+    status:'The Leaf is plugged in on the drive, queued to charge once the MG4 is done.',
+    charge:{ state:'queued', start:'11:40pm', target:80, ready:'7am', rate:0.07 },
     effAvg:4.1, effSub:'88 miles over 14 short journeys, mostly school runs',
     week:[['Mon',4.3],['Tue',4.2],['Wed',4.4],['Thu',4.1],['Fri',4.2],['Sat',3.6],['Sun',4.0]],
     effLead:'Town driving suits the Leaf.',
@@ -845,10 +872,13 @@ function renderOverview(){
   $('#rn-cmp').innerHTML = `The official figure would say <b>${r0(wltpNow)} miles</b> at ${NOW_PCT}%. Tonight's cold, the heater and motorway speeds account for the difference.`;
   $('#rn-cond').innerHTML = ['6°C outside','Cabin heat on','70 mph motorway',`Battery health ${Math.round(CAR.soh*100)}%`].map(t=>`<span class="pill">${t}</span>`).join('');
   // battery ring
-  const R=50, C=2*Math.PI*R, f=NOW_PCT/100;
+  const R=50, C=2*Math.PI*R, f=NOW_PCT/100, ch=CAR.charge, live=ch&&ch.state==='charging';
+  const tA=(ch?ch.target:80)/100*2*Math.PI-Math.PI/2; // target notch on the ring
   $('#ring').innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/>
-    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#58D9FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 60 60)"/>
-    <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700">${NOW_PCT}%</text><text x="60" y="82" text-anchor="middle" font-size="11" opacity=".85">charged</text>`;
+    <circle class="${live?'arc-live':''}" cx="60" cy="60" r="${R}" fill="none" stroke="#58D9FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 60 60)"/>
+    ${ch?`<line x1="${60+44*Math.cos(tA)}" y1="${60+44*Math.sin(tA)}" x2="${60+56*Math.cos(tA)}" y2="${60+56*Math.sin(tA)}" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`:''}
+    <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700">${NOW_PCT}%</text><text x="60" y="82" text-anchor="middle" font-size="11" opacity=".85">${live?'charging':ch?'plugged in':'charged'}</text>`;
+  renderCharge();
 
   // next trip (uses the planner with the saved Saturday setup)
   const r=ROUTES.stives, cfg={temp:6,speed:70,mode:'normal',climate:'full',load:'family'};
@@ -909,6 +939,31 @@ function renderOverview(){
   $('#g-home').innerHTML = r0(homeShare*100)+'<small>%</small>';
 
   $('#ov-alerts').innerHTML = CAR.alerts.slice(0,3).map(alertRow).join('');
+}
+/* Home charging panel in the hero card. Placeholder session: the numbers tick
+   up gently while you watch, so the card feels live without pretending to be. */
+let chgT=null, chgAdded=0;
+function renderCharge(){
+  const el=$('#rn-charge'), ch=CAR.charge; clearInterval(chgT);
+  if(!ch){ el.innerHTML=''; return; }
+  const BOLT='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+  if(ch.state==='queued'){
+    el.innerHTML = `<div class="chg-h"><span class="bolt">${BOLT}</span>Plugged in, waiting its turn<small>Starts ${ch.start}</small></div>
+      <div class="chg-stats"><div><b>${ch.target}%</b>by ${ch.ready}</div><div><b>${r0((ch.target-CAR.nowPct)/100*CAP)} kWh</b>to add</div><div><b>${money((ch.target-CAR.nowPct)/100*CAP*ch.rate)}</b>at ${Math.round(ch.rate*100)}p off-peak</div></div>`;
+    return;
+  }
+  chgAdded = (CAR.nowPct-ch.fromPct)/100*CAP;
+  const toGo=(ch.target-CAR.nowPct)/100*CAP, full=(ch.target-ch.fromPct)/100*CAP, mins=toGo/ch.kw*60;
+  el.innerHTML = `<div class="chg-h"><span class="bolt">${BOLT}</span>Charging at ${ch.kw} kW<span class="live" aria-hidden="true"></span><small>Intelligent Octopus Go</small></div>
+    <div class="chg-bar" aria-hidden="true"><i class="done" style="width:${ch.fromPct}%"></i><i class="now" style="left:${ch.fromPct}%;width:${CAR.nowPct-ch.fromPct}%"></i></div>
+    <div class="chg-scale"><span>From ${ch.fromPct}%</span><span>${ch.target}% by ${ch.ready}, ${hm(Math.round(mins))} left</span></div>
+    <div class="chg-stats">
+      <div><b id="chg-kwh">${chgAdded.toFixed(2)} kWh</b>added so far</div>
+      <div><b id="chg-cost">${money(chgAdded*ch.rate)}</b>so far, at ${Math.round(ch.rate*100)}p</div>
+      <div><b>${money(full*ch.rate)}</b>for the whole charge</div>
+    </div>`;
+  // 7.2 kW is 0.002 kWh a second: enough to see the figure move, honest to the rate.
+  chgT=setInterval(()=>{ chgAdded+=ch.kw/3600; const k=$('#chg-kwh'), c=$('#chg-cost'); if(!k) return; k.textContent=chgAdded.toFixed(2)+' kWh'; c.textContent=money(chgAdded*ch.rate); },1000);
 }
 function alertRow(a){
   const c = a.lvl==='muted'?'var(--muted)':`var(--${a.lvl})`;
