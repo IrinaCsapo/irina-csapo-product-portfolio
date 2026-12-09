@@ -176,9 +176,16 @@ main{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
 .chg{margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px}
 .chg:empty{display:none}
 .chg-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.chg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.chg-kw{font-size:38px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.chg-kw small{font-size:16px;font-weight:500;color:#E4DCFF;margin-left:3px;letter-spacing:0}
+.chg-sub{font-size:12.5px;color:#E4DCFF;margin-top:4px}
+.chg-live{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.chg-spark{display:block;width:100%;height:78px;margin-top:10px;border-bottom:1px solid rgba(255,255,255,.2)}
+.chg-note{font-size:12px;color:#E4DCFF;margin-top:6px}
 .chg-h .bolt{width:22px;height:22px;border-radius:50%;background:#58D9FA;color:#100030;display:grid;place-items:center;flex:none}
 .chg-h .bolt svg{width:13px;height:13px}
-.chg-h .live{width:8px;height:8px;border-radius:50%;background:#58D9FA;box-shadow:0 0 0 0 rgba(88,217,250,.7);animation:ping 1.8s ease-out infinite;margin-left:2px}
+.chg-live .live,.chg-h .live{width:8px;height:8px;border-radius:50%;background:#58D9FA;box-shadow:0 0 0 0 rgba(88,217,250,.7);animation:ping 1.8s ease-out infinite;margin-left:2px}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(88,217,250,.6)}100%{box-shadow:0 0 0 9px rgba(88,217,250,0)}}
 .chg-h small{font-weight:500;color:#E4DCFF;margin-left:auto;font-size:12.5px}
 .chg-bar{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.16);margin:12px 0 6px;overflow:hidden}
@@ -954,7 +961,9 @@ function renderCharge(){
   }
   chgAdded = (CAR.nowPct-ch.fromPct)/100*CAP;
   const toGo=(ch.target-CAR.nowPct)/100*CAP, full=(ch.target-ch.fromPct)/100*CAP, mins=toGo/ch.kw*60;
-  el.innerHTML = `<div class="chg-h"><span class="bolt">${BOLT}</span>Charging at ${ch.kw} kW<span class="live" aria-hidden="true"></span><small>Intelligent Octopus Go</small></div>
+  el.innerHTML = `<div class="chg-top"><div><div class="chg-kw"><span id="chg-now">${ch.kw.toFixed(1)}</span><small>kW</small></div><div class="chg-sub">On Intelligent Octopus Go</div></div><span class="chg-live"><span class="live" aria-hidden="true"></span>Live</span></div>
+    <svg class="chg-spark" id="chg-spark" viewBox="0 0 300 78" preserveAspectRatio="none" role="img" aria-label="Charging power over the last 30 minutes, steady at about 7.1 kW, with one dip to 3.6 kW"></svg>
+    <div class="chg-note">Dipped to 3.6 kW at 6:52pm while the oven was on, so the house stayed under its limit.</div>
     <div class="chg-bar" aria-hidden="true"><i class="done" style="width:${ch.fromPct}%"></i><i class="now" style="left:${ch.fromPct}%;width:${CAR.nowPct-ch.fromPct}%"></i></div>
     <div class="chg-scale"><span>From ${ch.fromPct}%</span><span>${ch.target}% by ${ch.ready}, ${hm(Math.round(mins))} left</span></div>
     <div class="chg-stats">
@@ -962,8 +971,23 @@ function renderCharge(){
       <div><b id="chg-cost">${money(chgAdded*ch.rate)}</b>so far, at ${Math.round(ch.rate*100)}p</div>
       <div><b>${money(full*ch.rate)}</b>for the whole charge</div>
     </div>`;
+  // Last 30 minutes of power, one point every 20 seconds: steady, with one dip
+  // when the house was busy. Deterministic so it looks the same every visit.
+  const pts=[]; let sd=7; const nz=()=>{ sd=(sd*9301+49297)%233280; return sd/233280-.5; };
+  // The dip: eases down over a minute, sits near 3.6 kW for about four, eases back up.
+  const ease=t=>t<=0?0:t>=1?1:(1-Math.cos(Math.PI*t))/2;
+  for(let i=0;i<90;i++){ const k=ease((i-52)/4)*(1-ease((i-68)/4)); pts.push(7.12+nz()*.08 - k*(3.52+nz()*.12)); }
+  const drawSpark=()=>{ const max=7.8, y=v=>4+70*(1-v/max), x=i=>i/(pts.length-1)*300;
+    const line=pts.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+    $('#chg-spark') && ($('#chg-spark').innerHTML=`<defs><linearGradient id="chg-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58D9FA" stop-opacity=".45"/><stop offset="1" stop-color="#58D9FA" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" x2="300" y1="${y(ch.kw)}" y2="${y(ch.kw)}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+      <path d="${line}L300 78L0 78Z" fill="url(#chg-g)"/>
+      <path d="${line}" fill="none" stroke="#58D9FA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); };
+  drawSpark();
   // 7.2 kW is 0.002 kWh a second: enough to see the figure move, honest to the rate.
-  chgT=setInterval(()=>{ chgAdded+=ch.kw/3600; const k=$('#chg-kwh'), c=$('#chg-cost'); if(!k) return; k.textContent=chgAdded.toFixed(2)+' kWh'; c.textContent=money(chgAdded*ch.rate); },1000);
+  let tick=0;
+  chgT=setInterval(()=>{ chgAdded+=ch.kw/3600;
+    if(++tick%2===0){ pts.shift(); pts.push(7.12+nz()*.08); drawSpark(); const n=$('#chg-now'); if(n) n.textContent=pts[pts.length-1].toFixed(1); } const k=$('#chg-kwh'), c=$('#chg-cost'); if(!k) return; k.textContent=chgAdded.toFixed(2)+' kWh'; c.textContent=money(chgAdded*ch.rate); },1000);
 }
 function alertRow(a){
   const c = a.lvl==='muted'?'var(--muted)':`var(--${a.lvl})`;
