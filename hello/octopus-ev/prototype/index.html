@@ -167,7 +167,10 @@ main{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
 .hero-foot .pill{background:rgba(255,255,255,.14);color:#fff}
 .hero .cmp{margin-top:14px;font-size:13.5px;color:#E4DCFF}
 .hero .cmp b{color:#fff}
-.ring{position:absolute;right:20px;top:20px;width:112px;height:112px}
+.ring{position:absolute;right:24px;top:20px;width:156px;height:156px}
+.explore{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.explore h2{margin:0 0 4px;font-size:18px}
+.explore p{margin:0}
 .ring text{fill:#fff;font-family:var(--font)}
 .hero .btn{background:#fff;color:var(--purple-main)}
 /* Charging, live: the ring's arc breathes, and the panel shows energy and cost so far. */
@@ -317,7 +320,8 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
   .grid{gap:14px}
   .c3,.c4,.c6{grid-column:span 12}
   .hero-range .n{font-size:52px}
-  .ring{width:84px;height:84px;right:14px;top:14px}
+  .ring{width:96px;height:96px;right:14px;top:14px}
+  .hero .card-h{padding-right:100px}
   .chg-stats b{font-size:16px}
   .chg-h{flex-wrap:wrap}
   .chg-h small{margin-left:30px;flex-basis:100%;margin-top:-4px}
@@ -602,6 +606,13 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
         </div>
       </article>
     </div>
+    </div>
+      <div class="grid" style="margin-top:20px">
+      <article class="card c12 explore" aria-labelledby="h-ex">
+        <div><h2 id="h-ex">Want to explore other cars?</h2>
+        <p class="muted">Here's what's currently available to you through Octopus EV.</p></div>
+        <a class="btn" href="https://octopusev.com/cars" target="_blank" rel="noopener" data-ev="cars-open">See available cars<span aria-hidden="true"> ↗</span></a>
+      </article>
     </div>
   </section>
 </main>
