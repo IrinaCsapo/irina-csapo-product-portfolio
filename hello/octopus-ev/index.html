@@ -23,7 +23,7 @@
     --font:'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --siphon:#100030;     /* 19.7:1 on white */
     --hemo:#180048;
-    --ink-soft:#5A5370;   /*  7.2:1 on white */
+    --ink-soft:#352E4D;   /* 12.7:1 on white, 11.8:1 on --bg */
     --purple:#4907BB;     /* 10.3:1 on white */
     --purple-light:#BAA7FF;
     --purple-wash:#F2EEFF;
@@ -33,7 +33,7 @@
     --line:#E4DEF2;
     --paper:#FFFFFF;
     --bg:#F7F5FC;
-    --measure:760px;
+    --measure:880px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -42,7 +42,10 @@
   a{color:var(--purple);text-underline-offset:3px}
   :focus-visible{outline:3px solid var(--purple);outline-offset:3px;border-radius:4px}
   .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
-  .col{max-width:var(--measure)}
+  /* The reading column is centred in the page, and so is any heading or paragraph
+     that sits straight in .wrap, so text never hugs the left with empty space
+     to its right. Cards, tables and stats keep the full 1180px, also centred. */
+  .col,.wrap>h3,.wrap>p{max-width:var(--measure);margin-left:auto;margin-right:auto}
 
   .topbar{border-bottom:1px solid var(--line);font-size:14px}
   .topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
@@ -54,7 +57,7 @@
   .hero{background:var(--siphon);color:#fff;padding:72px 0 80px;position:relative;overflow:hidden}
   .hero::after{content:"";position:absolute;right:-160px;top:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(124,63,255,.55),rgba(240,80,248,.12) 55%,transparent 70%);pointer-events:none}
   .hero .wrap{position:relative;z-index:1}
-  .kicker{color:var(--sky);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 18px}
+  .kicker{color:var(--sky);font-weight:700;font-size:17px;letter-spacing:.01em;margin:0 0 18px}
   .hero h1{font-size:clamp(40px,6vw,72px);line-height:1.08;margin:0;letter-spacing:-.02em;max-width:17ch}
   .hero h1 span{color:var(--sky)}
   .hero .lead{font-size:20px;line-height:1.55;max-width:44ch;margin:24px 0 0;color:#E4DCFF}
@@ -67,12 +70,12 @@
   .deliverables a:hover{border-color:var(--sky)}
   .deliverables b{display:block;color:var(--sky);font-size:13px;letter-spacing:.06em}
   .deliverables span{display:block;font-weight:700;margin-top:4px}
-  .deliverables small{display:block;color:#C9BFEA;font-size:13.5px;margin-top:4px;line-height:1.45}
+  .deliverables small{display:block;color:#E2DCF7;font-size:13.5px;margin-top:4px;line-height:1.45}
 
   /* ---------- sections ---------- */
   section{padding:76px 0;border-top:1px solid var(--line)}
   section.tint{background:var(--bg)}
-  .num{font-weight:700;color:var(--purple);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+  .num{font-weight:700;color:var(--purple);font-size:16px;letter-spacing:.01em;margin:0 0 10px}
   h2{font-size:clamp(28px,3.4vw,40px);line-height:1.18;margin:0 0 20px;letter-spacing:-.01em;max-width:22ch}
   h3{font-size:20px;line-height:1.35;margin:40px 0 10px}
   p{margin:0 0 16px}
@@ -87,7 +90,7 @@
   .stat .fig{font-size:40px;font-weight:700;line-height:1.05;color:var(--sky);letter-spacing:-.01em}
   .stat p{margin:10px 0 14px;font-size:15.5px;line-height:1.5;color:#fff}
   .stat p b{color:#fff}
-  .stat small{margin-top:auto;font-size:12.5px;line-height:1.45;color:#C9BFEA}
+  .stat small{margin-top:auto;font-size:12.5px;line-height:1.45;color:#E2DCF7}
   .sources{font-size:14px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
   .cards.three{grid-template-columns:repeat(3,1fr)}
@@ -111,7 +114,7 @@
      less a 24px gutter, so the prototype gets its desktop layout. The gutter also
      keeps 100vw from overflowing where a scrollbar takes up width. */
   .frame{width:calc(100vw - 48px);margin-left:calc(50% - 50vw + 24px);margin-top:34px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(16,0,48,.14);background:#fff}
-  .frame-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--siphon);color:#C9BFEA;font-size:13px}
+  .frame-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--siphon);color:#E2DCF7;font-size:13px}
   .frame-bar i{width:10px;height:10px;border-radius:50%;background:#33207A;display:inline-block}
   .frame-bar a{margin-left:auto;color:var(--sky);font-weight:500}
   .frame iframe{display:block;width:100%;height:min(1000px,88vh);min-height:680px;border:0}
@@ -119,7 +122,7 @@
 
   .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;background:var(--siphon);color:#fff;border-radius:14px;padding:20px 22px;line-height:1.7;overflow-x:auto;margin:20px 0}
   .formula b{color:var(--sky);font-weight:500}
-  .formula span{color:#C9BFEA}
+  .formula span{color:#E2DCF7}
 
   .swatches{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
   .sw{display:flex;align-items:center;gap:8px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;background:#fff}
@@ -131,7 +134,7 @@
   .metric dd{margin:0;color:var(--ink-soft)}
   .metric dd b{color:var(--siphon)}
 
-  footer{background:var(--siphon);color:#C9BFEA;padding:56px 0;font-size:15px}
+  footer{background:var(--siphon);color:#E2DCF7;padding:56px 0;font-size:15px}
   footer a{color:var(--sky)}
   footer h2{color:#fff;font-size:28px}
 
