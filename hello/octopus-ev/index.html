@@ -53,10 +53,20 @@
   .topbar nav a{color:var(--siphon);font-weight:500}
   .topbar p{margin:0;color:var(--ink-soft)}
 
-  /* ---------- hero, on the brand's own dark ground ---------- */
-  .hero{background:var(--siphon);color:#fff;padding:72px 0 80px;position:relative;overflow:hidden}
-  .hero::after{content:"";position:absolute;right:-160px;top:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(124,63,255,.55),rgba(240,80,248,.12) 55%,transparent 70%);pointer-events:none}
+  /* ---------- hero: the neon car on its own violet ground ---------- */
+  /* #160244 is sampled from the image's edges, so the picture melts into the hero. */
+  .hero{background:#160244 url(hero-ev-charging.webp) no-repeat right 8% / auto 100%;color:#fff;padding:72px 0 80px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#160244 0%,#160244 30%,rgba(22,2,68,.55) 52%,rgba(22,2,68,0) 70%);pointer-events:none}
   .hero .wrap{position:relative;z-index:1}
+  .hero-art{display:none}
+  .prompt-link{margin-top:-6px;font-size:15px}
+  .prompt-link a{font-weight:700}
+  @media (max-width:760px){
+    .hero{background-image:none}
+    .hero::before{display:none}
+    .hero-art{display:block;width:100vw;max-width:none;height:auto;margin:24px 0 -8px calc(50% - 50vw)}
+    .hero-art + .deliverables{margin-top:8px}
+  }
   .kicker{color:var(--sky);font-weight:700;font-size:17px;letter-spacing:.01em;margin:0 0 18px}
   .hero h1{font-size:clamp(40px,6vw,72px);line-height:1.08;margin:0;letter-spacing:-.02em;max-width:17ch}
   .hero h1 span{color:var(--sky)}
@@ -66,7 +76,7 @@
   .btn.primary{background:var(--sky);color:var(--siphon)}
   .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
   .deliverables{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px;padding:0;list-style:none}
-  .deliverables a{display:block;height:100%;text-decoration:none;color:#fff;background:var(--hemo);border:1px solid #33207A;border-radius:16px;padding:16px 18px}
+  .deliverables a{display:block;height:100%;text-decoration:none;color:#fff;background:rgba(22,2,68,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(178,238,253,.22);border-radius:16px;padding:16px 18px}
   .deliverables a:hover{border-color:var(--sky)}
   .deliverables b{display:block;color:var(--sky);font-size:13px;letter-spacing:.06em}
   .deliverables span{display:block;font-weight:700;margin-top:4px}
@@ -188,6 +198,7 @@
       <a class="btn primary" href="prototype/#range" data-ev="prototype-open" data-ev-place="hero">Open the prototype</a>
       <a class="btn ghost" href="#research">Start with the research</a>
     </div>
+    <img class="hero-art" src="hero-ev-charging.webp" width="1742" height="903" alt="" aria-hidden="true">
     <ul class="deliverables">
       <li><a href="#research"><b>01</b><span>Research proposal</span><small>Assumptions, methods and the signals that would say go</small></a></li>
       <li><a href="#screen"><b>02</b><span>The screen</span><small>Efficiency and real-world range, live and clickable</small></a></li>
@@ -419,6 +430,7 @@
     <p class="num">Tools and AI</p>
     <h2>What I used, and where I overruled it.</h2>
     <p><b>Claude Code</b> (Anthropic's Claude) did most of the building. I gave it the brief, the six reference dashboards I'd collected, the brand guidelines and my own framing: Dan's quote, my friends' experience, light first, and the model planner parked. It read the guidelines site, drafted the research plan with me, wrote the range model and the prototype in plain HTML, CSS and JavaScript, and checked contrast for every colour pair.</p>
+    <p class="prompt-link"><a href="https://docs.google.com/document/d/1b8soxebA2x3sp5ZKKQ-BKBCAm8IdyYFXBzBVEMc9EsA/edit?usp=sharing" target="_blank" rel="noopener" data-ev="prompt-open">View the original prompt<span aria-hidden="true"> ↗</span></a></p>
     <p><b>GitHub</b> hosts it as part of my portfolio, through GitHub Pages. There's no framework and no build step, so the prototype is one file anyone at Octopus can read.</p>
     <h3>What I changed or rejected</h3>
     <ul class="clean">
