@@ -308,6 +308,7 @@
       <li><b>Charging.</b> Home and public sessions in one list, costed the way they were paid for, against the same miles in petrol. Filter by home or public.</li>
       <li><b>Car health.</b> Battery health over time with a projection to the end of the lease, servicing alerts, and a guided six-photo damage scan you can run.</li>
       <li><b>Lease.</b> Contract, mileage against allowance with a projection, and what's coming up.</li>
+      <li><b>Two cars, one household.</b> Some households run two EVs, often a newer leased car alongside an older one bought used. A switcher in the header swaps the whole dashboard between the leased MG4 and a 2019 Nissan Leaf with a tired battery. For the Leaf, Lease becomes Ownership, with the MOT date in place of a contract. When the Leaf can't comfortably make a long trip, the answer says how the other car would do. On the St Ives run that's five stops in the Leaf against two in the MG4, which is the decision families actually make on a Saturday morning: which car do we take?</li>
       <li><b>Light and Dark.</b> Light is the default, dark is one tap away, and the choice is remembered.</li>
     </ul>
     <p><a class="btn" style="background:var(--purple);color:#fff" href="prototype/" data-ev="prototype-open" data-ev-place="prototype">Open the whole dashboard</a></p>
@@ -351,7 +352,8 @@
       <thead><tr><th style="width:30%">Assumption</th><th>Value used</th></tr></thead>
       <tbody>
         <tr><td>Car</td><td>MG4 SE, 51 kWh usable, 218 miles WLTP, 1,685 kg, no heat pump. Chosen as an affordable, widely leased EV, close to what my friends drive.</td></tr>
-        <tr><td>Battery health</td><td>96% after 18 months, levelling off to about 93% at 36</td></tr>
+        <tr><td>Second car</td><td>Nissan Leaf Acenta, 2019, 39 kWh usable, 168 miles WLTP, 1,580 kg. Bought used and owned outright. Modelled as 4% less efficient than the MG4, averaging 38 kW at a rapid charger</td></tr>
+        <tr><td>Battery health</td><td>MG4 96% after 18 months, levelling off to about 93% at 36. Leaf 86%, down from 89.5% when bought</td></tr>
         <tr><td>Motorway efficiency at 20°C</td><td>4.9 mi/kWh at 50 mph, 4.3 at 60, 3.6 at 70, 3.0 at 80. A-roads 4.4, town 4.6</td></tr>
         <tr><td>Cold</td><td>0.65% less efficient for each degree below 20°C, never worse than 80%</td></tr>
         <tr><td>Heating</td><td>Cabin heat 0.3 kW plus 0.12 kW per degree below 18°C, up to 3.2 kW. Seats and wheel 0.25 kW. Air conditioning above 24°C</td></tr>
