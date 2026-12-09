@@ -876,7 +876,7 @@ function renderOverview(){
   $('#rn-likely').innerHTML = `${r0(likely)}<small>miles</small>`;
   $('#rn-band').textContent = `Plan on ${r0(lo)}. Up to ${r0(hi)} if the roads are kind.`;
   const wltpNow = CAR.wltp*NOW_PCT/100;
-  $('#rn-cmp').innerHTML = `The official figure would say <b>${r0(wltpNow)} miles</b> at ${NOW_PCT}%. Tonight's cold, the heater and motorway speeds account for the difference.`;
+  $('#rn-cmp').innerHTML = `The official figure would say <b>${r0(wltpNow)} miles</b> at ${NOW_PCT}% charge. Tonight's cold, the heater and motorway speeds account for the difference.`;
   $('#rn-cond').innerHTML = ['6°C outside','Cabin heat on','70 mph motorway',`Battery health ${Math.round(CAR.soh*100)}%`].map(t=>`<span class="pill">${t}</span>`).join('');
   // battery ring
   const R=50, C=2*Math.PI*R, f=NOW_PCT/100, ch=CAR.charge, live=ch&&ch.state==='charging';
