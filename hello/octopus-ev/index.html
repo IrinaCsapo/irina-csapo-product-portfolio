@@ -78,6 +78,11 @@
   .num{font-weight:700;color:var(--purple);font-size:16px;letter-spacing:.01em;margin:0 0 10px}
   h2{font-size:clamp(28px,3.4vw,40px);line-height:1.18;margin:0 0 20px;letter-spacing:-.01em;max-width:22ch}
   h3{font-size:20px;line-height:1.35;margin:40px 0 10px}
+  h2.h-wide{max-width:none;font-size:clamp(24px,2.9vw,30px)}
+  /* No lonely last words anywhere: headings balance their lines, and
+     paragraphs, list items and quotes avoid a single word on the last line. */
+  h1,h2,h3,h4,.kicker,.num{text-wrap:balance}
+  p,li,blockquote,dd,td,small,figcaption{text-wrap:pretty}
   p{margin:0 0 16px}
   .lede{font-size:19px;color:var(--siphon)}
   .soft{color:var(--ink-soft)}
@@ -195,7 +200,7 @@
 <section id="problem">
   <div class="wrap"><div class="col">
     <p class="num">The problem I chose</p>
-    <h2>Range is the only part of the hub that decides whether you go.</h2>
+    <h2 class="h-wide">Range is the only part of the hub that decides whether you go on that long lovely trip you had planned on.</h2>
     <p class="lede">Battery health, servicing, damage scans and lease details are things to check. Range is something to decide on. If a driver can't answer "will I make it?" before a long trip, the rest of the dashboard doesn't matter to them that day.</p>
     <p>The brief gives three driver quotes: Priya on winter and motorway range, Amara on comparing her efficiency with other drivers, and Dan on long trips. Before choosing, I looked for evidence of which concern is most common among real EV drivers. <b>Dan's is, clearly, so that's the one I focused on.</b></p>
     <blockquote>"When planning long trips, estimated range percentages aren't enough. I need accurate real-world range predictions based on elevation changes and route conditions so I don't get stuck."<cite>Dan, Reading. Frequent road trips across the UK. From the brief.</cite></blockquote>
@@ -446,5 +451,18 @@
 </footer>
 
 <script src="../../assets/js/events.js" defer></script>
+<script>
+/* Belt and braces for text-wrap:pretty: tie the last two words of every
+   block together, so no paragraph, heading or table cell ends on one word. */
+(function(){
+  document.querySelectorAll('main h1,main h2,main h3,main h4,main p,main li,main blockquote,main dd,main td,main small,header h1,header p,footer p').forEach(function(el){
+    var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), n, last=null;
+    while((n=w.nextNode())){ if(n.parentNode.closest('cite')) continue; if(/\S/.test(n.data)) last=n; }
+    if(!last) return;
+    var t=last.data.replace(/\s+$/,''), i=t.lastIndexOf(' ');
+    if(i>0 && t.length-i<=16) last.data=t.slice(0,i)+'\u00a0'+t.slice(i+1)+last.data.slice(t.length);
+  });
+})();
+</script>
 </body>
 </html>
