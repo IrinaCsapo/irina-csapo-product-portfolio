@@ -8,6 +8,7 @@
 <meta name="description" content="An interactive prototype of a Smart EV dashboard, built around one question: will I make this trip without getting stuck?">
 <link rel="shortcut icon" href="../../../assets/images/5eb585a77fc0256e26aa1c03_favicon_32x32px_v3.png" type="image/x-icon">
 <script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<script defer src="https://irina-umami.vercel.app/recorder.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
 <!-- Theme is set before first paint so the page never flashes the wrong one.
      Light is the default on purpose (see the explainer). Dark is one tap away
      and remembered. An old "auto" preference falls back to light. -->
@@ -1333,5 +1334,6 @@ initTrip(); setCar(CAR.id); syncWhere();
 show((location.hash||'#overview').slice(1));
 let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(renderCharts,120); });
 </script>
+<script src="../../../assets/js/events.js" defer></script>
 </body>
 </html>
