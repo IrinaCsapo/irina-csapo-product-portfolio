@@ -365,69 +365,97 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
   <!-- ================= OVERVIEW ================= -->
   <section class="view" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
     <div class="hello">
-      <div><h1>Good evening, Sam</h1><p id="ov-status"></p></div>
+      <div><h1>Good evening, Sam</h1><p id="ov-status">The MG4 is parked at home in Reading and charging right now.</p></div>
       <div class="weather"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 16a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 10 3 3 0 0 1 18 16z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg> 6°C and drizzle in Reading</div>
     </div>
 
     <div class="grid">
       <article class="card hero c7" aria-labelledby="h-range-now">
         <div class="card-h"><h2 id="h-range-now"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Real-world range right now</h2></div>
-        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" id="ring"></svg>
-        <div class="hero-range"><div class="n num" id="rn-likely">0<small>miles</small></div></div>
-        <div class="band" id="rn-band">Somewhere between 0 and 0 miles</div>
-        <div class="cmp" id="rn-cmp"></div>
-        <div class="hero-foot" id="rn-cond"></div>
-        <div class="chg" id="rn-charge" aria-live="off"></div>
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" id="ring"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"></circle>
+    <circle class="arc-live" cx="60" cy="60" r="50" fill="none" stroke="#58D9FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="169.64600329384885 314.1592653589793" transform="rotate(-90 60 60)"></circle>
+    <line x1="18.15351328301324" y1="46.40325224750232" x2="6.740835087471396" y2="42.69504831500295" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></line>
+    <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700">54%</text><text x="60" y="82" text-anchor="middle" font-size="11" opacity=".85">charging</text></svg>
+        <div class="hero-range"><div class="n num" id="rn-likely">82<small>miles</small></div></div>
+        <div class="band" id="rn-band">Plan on 75. Up to 88 if the roads are kind.</div>
+        <div class="cmp" id="rn-cmp">The official figure would say <b>118 miles</b> at 54% charge. Tonight's cold, the heater and motorway speeds account for the difference.</div>
+        <div class="hero-foot" id="rn-cond"><span class="pill">6°C outside</span><span class="pill">Cabin heat on</span><span class="pill">70 mph motorway</span><span class="pill">Battery health 96%</span></div>
+        <div class="chg" id="rn-charge" aria-live="off"><div class="chg-top"><div><div class="chg-kw"><span id="chg-now">7.1</span><small>kW</small></div><div class="chg-sub">On Intelligent Octopus Go</div></div><span class="chg-live"><span class="live" aria-hidden="true"></span>Charging</span></div>
+    <svg class="chg-spark" id="chg-spark" viewBox="0 0 300 78" preserveAspectRatio="none" role="img" aria-label="Charging power over the last 30 minutes, steady at about 7.1 kW, with one dip to 3.6 kW"><defs><linearGradient id="chg-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58D9FA" stop-opacity=".45"></stop><stop offset="1" stop-color="#58D9FA" stop-opacity="0"></stop></linearGradient></defs>
+      <line x1="0" x2="300" y1="9.384615384615381" y2="9.384615384615381" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"></line>
+      <path d="M0.0 10.1L3.4 10.4L6.7 10.0L10.1 10.3L13.5 10.0L16.9 10.1L20.2 10.0L23.6 10.1L27.0 10.3L30.3 9.8L33.7 10.4L37.1 9.8L40.4 10.2L43.8 10.0L47.2 10.3L50.6 10.1L53.9 10.1L57.3 10.4L60.7 10.2L64.0 10.4L67.4 10.3L70.8 10.1L74.2 10.0L77.5 9.9L80.9 10.4L84.3 10.1L87.6 10.4L91.0 10.0L94.4 9.8L97.8 10.1L101.1 10.1L104.5 10.1L107.9 10.3L111.2 9.9L114.6 10.3L118.0 9.8L121.3 9.8L124.7 9.9L128.1 10.1L131.5 10.2L134.8 10.3L138.2 10.0L141.6 10.3L144.9 10.5L148.3 10.0L151.7 10.4L155.1 10.1L158.4 10.0L161.8 10.4L165.2 9.8L168.5 10.4L171.9 14.6L175.3 26.0L178.7 37.6L182.0 41.4L185.4 41.5L188.8 42.0L192.1 41.1L195.5 41.2L198.9 41.8L202.2 41.8L205.6 41.7L209.0 41.1L212.4 41.4L215.7 41.2L219.1 41.3L222.5 41.6L225.8 37.7L229.2 26.1L232.6 14.9L236.0 9.9L239.3 10.3L242.7 10.4L246.1 10.4L249.4 10.3L252.8 10.4L256.2 10.1L259.6 10.1L262.9 10.1L266.3 10.4L269.7 10.0L273.0 9.8L276.4 10.1L279.8 9.8L283.1 10.1L286.5 9.9L289.9 10.1L293.3 10.0L296.6 10.1L300.0 10.4L300 78L0 78Z" fill="url(#chg-g)"></path>
+      <path d="M0.0 10.1L3.4 10.4L6.7 10.0L10.1 10.3L13.5 10.0L16.9 10.1L20.2 10.0L23.6 10.1L27.0 10.3L30.3 9.8L33.7 10.4L37.1 9.8L40.4 10.2L43.8 10.0L47.2 10.3L50.6 10.1L53.9 10.1L57.3 10.4L60.7 10.2L64.0 10.4L67.4 10.3L70.8 10.1L74.2 10.0L77.5 9.9L80.9 10.4L84.3 10.1L87.6 10.4L91.0 10.0L94.4 9.8L97.8 10.1L101.1 10.1L104.5 10.1L107.9 10.3L111.2 9.9L114.6 10.3L118.0 9.8L121.3 9.8L124.7 9.9L128.1 10.1L131.5 10.2L134.8 10.3L138.2 10.0L141.6 10.3L144.9 10.5L148.3 10.0L151.7 10.4L155.1 10.1L158.4 10.0L161.8 10.4L165.2 9.8L168.5 10.4L171.9 14.6L175.3 26.0L178.7 37.6L182.0 41.4L185.4 41.5L188.8 42.0L192.1 41.1L195.5 41.2L198.9 41.8L202.2 41.8L205.6 41.7L209.0 41.1L212.4 41.4L215.7 41.2L219.1 41.3L222.5 41.6L225.8 37.7L229.2 26.1L232.6 14.9L236.0 9.9L239.3 10.3L242.7 10.4L246.1 10.4L249.4 10.3L252.8 10.4L256.2 10.1L259.6 10.1L262.9 10.1L266.3 10.4L269.7 10.0L273.0 9.8L276.4 10.1L279.8 9.8L283.1 10.1L286.5 9.9L289.9 10.1L293.3 10.0L296.6 10.1L300.0 10.4" fill="none" stroke="#58D9FA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+    <div class="chg-note">Dipped to 3.6 kW at 6:52pm while the oven was on, so the house stayed under its limit.</div>
+    <div class="chg-bar" aria-hidden="true"><i class="done" style="width:48%"></i><i class="now" style="left:48%;width:6%"></i></div>
+    <div class="chg-scale"><span>From 48%</span><span>80% by 7am, 1 h 46 min left</span></div>
+    <div class="chg-stats">
+      <div><b id="chg-kwh">2.95 kWh</b>added so far</div>
+      <div><b id="chg-cost">£0.21</b>so far, at 7p</div>
+      <div><b>£1.10</b>for the whole charge</div>
+    </div></div>
         <div style="margin-top:18px"><button class="btn" data-go="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg>Check a trip</button></div>
       </article>
 
       <article class="card c5" aria-labelledby="h-next">
         <div class="card-h"><h2 id="h-next"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Your next long trip</h2><span class="pill sky">Saturday</span></div>
-        <div id="next-trip"></div>
+        <div id="next-trip">
+    <div style="font-weight:700;font-size:18px">Reading to St Ives</div>
+    <div class="muted" style="font-size:13.5px">236 miles, family and bags, leaving 8am at 90%</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span class="dot" style="background:var(--good)"></span><div><div class="t">You'll make it with 2 stops, 50 min charging</div><div class="s">Arrive with about 25% in the MG4, never below your 15% margin</div></div></div>
+      
+      <div class="row"><span class="dot" style="background:var(--sky)"></span><div><div class="t">26 min at Gordano Services</div><div class="s">Mile 86. Toilets, Food, Play area. Good for a break with the kids.</div></div></div><div class="row"><span class="dot" style="background:var(--sky)"></span><div><div class="t">24 min at Exeter Services</div><div class="s">Mile 151. Toilets, Food, Play area. Good for a break with the kids.</div></div></div>
+      
+      <div class="row"><span class="dot" style="background:var(--warn)"></span><div><div class="t">Colder than usual on the A30</div><div class="s">It skirts Dartmoor and crosses Bodmin Moor, up to about 300 m. Already counted.</div></div></div>
+    </div>
+    <button class="btn ghost" data-go="range" style="margin-top:8px">See the full plan</button></div>
       </article>
 
       <article class="card c4" aria-labelledby="h-eff">
         <div class="card-h"><h2 id="h-eff"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14l4-4"/><path d="M3.3 18a10 10 0 1 1 17.4 0"/></svg></span>Efficiency this week</h2></div>
-        <div class="big num" id="ov-eff"></div>
-        <div class="label" id="ov-eff-sub"></div>
-        <div class="spark" id="spark-eff" aria-label="Daily efficiency, Monday to Sunday"></div>
-        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="eff-insight"></p>
+        <div class="big num" id="ov-eff">3.7<small>mi/kWh</small></div>
+        <div class="label" id="ov-eff-sub">142 miles driven over 9 journeys</div>
+        <div class="spark" id="spark-eff" aria-label="Daily efficiency, Monday to Sunday"><div title="Mon: 3.9 mi/kWh"><i class="" style="height:69.13636363636363%"></i><span>Mon</span></div><div title="Tue: 4.1 mi/kWh"><i class="hi" style="height:72.68181818181817%"></i><span>Tue</span></div><div title="Wed: 3.8 mi/kWh"><i class="" style="height:67.36363636363636%"></i><span>Wed</span></div><div title="Thu: 4.2 mi/kWh"><i class="hi" style="height:74.45454545454545%"></i><span>Thu</span></div><div title="Fri: 3.3 mi/kWh"><i class="" style="height:58.49999999999999%"></i><span>Fri</span></div><div title="Sat: 3.2 mi/kWh"><i class="" style="height:56.72727272727273%"></i><span>Sat</span></div><div title="Sun: 4 mi/kWh"><i class="hi" style="height:70.9090909090909%"></i><span>Sun</span></div></div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="eff-insight">Friday and Saturday were your motorway days. Cruising at 65 rather than 75 mph adds about <b style="color:var(--text)">11 miles</b> to a full charge in this weather.</p>
       </article>
 
       <article class="card c4" aria-labelledby="h-chg">
         <div class="card-h"><h2 id="h-chg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v5M13 3v5M5 8h10v4a5 5 0 0 1-10 0z"/><path d="M10 17v4"/></svg></span>Charging in December</h2><button class="link" data-go="charging">History</button></div>
-        <div class="big num" id="ov-chg-total">£0</div>
-        <div class="label" id="ov-chg-sub"></div>
+        <div class="big num" id="ov-chg-total">£19.37</div>
+        <div class="label" id="ov-chg-sub">79 kWh so far. Home £3.23, public £16.13</div>
         <div style="margin:14px 0 8px" class="bar" aria-hidden="true"><i id="ov-chg-bar" style="width:50%"></i></div>
         <div class="legend"><span><b style="background:var(--accent)"></b>Home, Intelligent Octopus Go</span><span><b style="background:var(--purple-fill)"></b>Public</span></div>
-        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="ov-chg-insight"></p>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="ov-chg-insight">Home gave you <b style="color:var(--text)">58%</b> of your energy for 17% of the cost.</p>
       </article>
 
       <article class="card c4" aria-labelledby="h-good">
-        <div class="card-h"><h2 id="h-good"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z"/><path d="M4 20c4-4 7-6 11-8"/></svg></span>Since you went electric</h2><span class="pill" id="g-months"></span></div>
+        <div class="card-h"><h2 id="h-good"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z"/><path d="M4 20c4-4 7-6 11-8"/></svg></span>Since you went electric</h2><span class="pill" id="g-months">18 months</span></div>
         <div class="stats">
-          <div class="stat"><div class="v num" id="g-saved">£0</div><div class="label">saved on fuel</div></div>
-          <div class="stat"><div class="v num" id="g-co2">0<small>t</small></div><div class="label">CO₂ not emitted</div></div>
-          <div class="stat"><div class="v num" id="g-home">0<small>%</small></div><div class="label">charged at home</div></div>
+          <div class="stat"><div class="v num" id="g-saved">£1,132</div><div class="label">saved on fuel</div></div>
+          <div class="stat"><div class="v num" id="g-co2">2.9<small>t</small></div><div class="label">CO₂ not emitted</div></div>
+          <div class="stat"><div class="v num" id="g-home">76<small>%</small></div><div class="label">charged at home</div></div>
         </div>
-        <p class="muted" style="font-size:13.5px;margin:14px 0 0" id="g-note"></p>
+        <p class="muted" style="font-size:13.5px;margin:14px 0 0" id="g-note">Compared with a 45 mpg petrol car on the same 13,620 miles. Estimate, see assumptions.</p>
       </article>
 
       <article class="card c4" aria-labelledby="h-alerts">
         <div class="card-h"><h2 id="h-alerts"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Looking after your car</h2><button class="link" data-go="health">Car health</button></div>
-        <div class="rows" id="ov-alerts"></div>
+        <div class="rows" id="ov-alerts"><div class="row"><span class="dot" style="background:var(--warn)"></span><div><div class="t">Front left tyre is low</div><div class="s">30 psi, should be 36. Low tyres cost you around 3% of your range. Free air at most services.</div></div></div><div class="row"><span class="dot" style="background:var(--sky)"></span><div><div class="t">Damage scan due in 3 weeks</div><div class="s">Your last one was 2 October. Takes five minutes.</div></div></div><div class="row"><span class="dot" style="background:var(--good)"></span><div><div class="t">First service in 6 months</div><div class="s">Due by 14 June 2027 or in 2,380 miles. Included in your lease.</div></div></div></div>
       </article>
 
       <article class="card c4" aria-labelledby="h-batt">
         <div class="card-h"><h2 id="h-batt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg></span>Battery health</h2><span class="pill good">Healthy</span></div>
-        <div class="big num" id="ov-batt"></div>
-        <div class="label" id="ov-batt-sub"></div>
-        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="ov-batt-note"></p>
+        <div class="big num" id="ov-batt">96<small>%</small></div>
+        <div class="label" id="ov-batt-sub">of its original capacity, 49.0 of 51 kWh</div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="ov-batt-note">A small early dip is normal and usually levels off. Nothing here needs action.</p>
       </article>
 
       <article class="card c4" aria-labelledby="h-lease">
         <div class="card-h"><h2 id="h-lease"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span id="ov-lease-h">Your lease</span></h2><button class="link" data-go="lease">Details</button></div>
-        <div id="ov-lease"></div>
+        <div id="ov-lease"><div class="label">Mileage used, 13,620 of 30,000</div>
+        <div class="bar" style="margin:8px 0 6px"><i style="width:45.4%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>Month 18 of 36</span><span class="num" style="color:var(--good);font-weight:500">On track, 1,380 mi spare</span></div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0">Next payment £289 on 1 January, through salary sacrifice.</p></div>
       </article>
     </div>
   </section>
@@ -499,6 +527,7 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
         <article class="card" aria-labelledby="h-stops">
           <div class="card-h"><h2 id="h-stops">Where to stop</h2><span class="pill" id="stops-pill"></span></div>
           <div class="stops" id="stops"></div>
+          <p class="hint" style="margin-top:12px">The service areas are real. Charger speeds, prices and availability are made up for this prototype.</p>
         </article>
 
         <article class="card" aria-labelledby="h-wf">
@@ -957,7 +986,7 @@ function renderOverview(){
         <div class="row"><span class="dot" style="background:var(--warn)"></span><div><div class="t">MOT due 14 March 2027</div><div class="s">Not included, so it's yours to book</div></div></div></div>`;
   const kwhLife = miles/CAR.effAvg, evCost = kwhLife*(homeShare*0.07 + (1-homeShare)*pubRate);
   $('#g-saved').textContent = '£'+r0(miles*petrolPerMile - evCost);
-  const co2 = (miles*1.609*0.165 - kwhLife*0.2)/1000;
+  const co2 = (miles*0.266 - kwhLife*0.2)/1000; // petrol 266 g a mile; grid 200 g a kWh
   $('#g-co2').innerHTML = co2.toFixed(1)+'<small>t</small>';
   $('#g-home').innerHTML = r0(homeShare*100)+'<small>%</small>';
 
