@@ -119,6 +119,7 @@
     .brief,.scale{grid-template-columns:1fr}
     .decision{grid-template-columns:1fr;gap:10px}
   }
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@
     <h1>What changed,<br>and <em>when?</em></h1>
     <p class="lead">An IP address doesn't stay the same. Its tunnel operator changes, proxy services come and go, and risks appear and clear. This concept shows two years of that at a glance, and lets an analyst step to any day to see the IP exactly as Spur saw it then.</p>
     <div class="btns">
-      <a class="btn primary" href="prototype/" data-ev="prototype-open" data-ev-place="hero">Open the prototype</a>
+      <a class="btn primary" href="prototype/" target="_blank" rel="noopener" data-ev="prototype-open" data-ev-place="hero">Open the prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       <a class="btn" href="#decisions">Read the decisions</a>
     </div>
   </div>
@@ -151,7 +152,7 @@
 
 <div class="wrap" aria-label="Live prototype">
   <div class="frame">
-    <div class="frame-bar"><i></i><i></i><i></i><span>IP timeline, live prototype</span><a href="prototype/" data-ev="prototype-open" data-ev-place="frame">Open full screen</a></div>
+    <div class="frame-bar"><i></i><i></i><i></i><span>IP timeline, live prototype</span><a href="prototype/" target="_blank" rel="noopener" data-ev="prototype-open" data-ev-place="frame">Open in a new tab <span aria-hidden="true">↗</span></a></div>
     <iframe src="prototype/" title="IP timeline prototype" loading="lazy"></iframe>
   </div>
 </div>

@@ -65,7 +65,12 @@
   .crumbs b{color:var(--ink);font-weight:500}
   .crumbs svg{width:14px;height:14px}
   .concept{font-size:13px;color:var(--ink3)}
-  .concept a{color:var(--ink2)}
+  .concept-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .back{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--lime);color:var(--lime-ink);font-size:13.5px;font-weight:500;text-decoration:none}
+  .back:hover{filter:brightness(1.08)}
+  .back:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .back svg{width:15px;height:15px}
+  .embedded .back{display:none}
 
   .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:30px 0 22px}
   .ip{font-size:clamp(34px,4.6vw,58px);font-weight:300;letter-spacing:-.02em;line-height:1;margin:0 0 12px}
@@ -238,7 +243,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         <b id="crumb-ip">203.0.113.42</b>
       </div>
-      <p class="concept">A concept by <a href="../" data-ev="concept-back" data-ev-place="prototype">Irina Csapo</a>. All data is fictional.</p>
+      <div class="concept-wrap">
+        <p class="concept">A concept by Irina Csapo. All data is fictional.</p>
+        <a class="back" href="../" target="_top" data-ev="concept-back" data-ev-place="prototype"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Read the case study</a>
+      </div>
     </div>
 
     <section class="hero" aria-labelledby="ip">
@@ -341,6 +349,7 @@
 <p class="sr" aria-live="polite" id="announce"></p>
 
 <script>
+try { if (window.self !== window.top) document.documentElement.classList.add('embedded'); } catch (e) { document.documentElement.classList.add('embedded'); }
 (function(){
 'use strict';
 
