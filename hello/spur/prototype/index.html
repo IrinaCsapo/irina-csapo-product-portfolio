@@ -323,6 +323,7 @@
                 <button data-mode="pin" id="pin-mode">Pinned</button>
               </div>
               <button class="btn" id="pin" data-ev="pin-date" data-ev-place="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>Pin this date</span></button>
+              <button class="btn" id="copy-link" data-ev="copy-link" data-ev-place="profile" title="Copy a link to this IP on this date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy link</span></button>
             </div>
           </div>
         </div>
@@ -1126,6 +1127,31 @@ document.addEventListener('click', function(ev){
 $('prev').addEventListener('click', function(){ stopReplay(); stepChange(-1); });
 $('next').addEventListener('click', function(){ stopReplay(); stepChange(1); });
 $('pin').addEventListener('click', function(){ S.pin = viewDay(); S.mode = 'pin'; schedule(); settle(); $('announce').textContent = 'Pinned ' + fmt(S.pin) + '. Move the playhead to compare.'; });
+var copyT = 0;
+function shareURL(){
+  return location.origin + location.pathname + '#ip=' + S.ds.key + '&date=' + iso(S.play) + (S.pin !== null ? '&pin=' + iso(S.pin) : '');
+}
+function copyText(t){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function legacyCopy(t){
+  return new Promise(function(ok, no){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done ? ok() : no();
+  });
+}
+$('copy-link').addEventListener('click', function(){
+  var b = this, lbl = b.querySelector('span'), url = shareURL(), day = fmt(S.play);
+  copyText(url).then(function(){
+    lbl.textContent = 'Link copied'; $('announce').textContent = 'Link to ' + S.ds.spec.ip + ' on ' + day + ' copied.';
+  }, function(){
+    lbl.textContent = 'Copy failed'; window.prompt('Copy this link', url);
+  });
+  clearTimeout(copyT); copyT = setTimeout(function(){ lbl.textContent = 'Copy link'; }, 2200);
+});
 $('jump').min = iso(0); $('jump').max = iso(LAST);
 $('jump').addEventListener('change', function(){
   if (!this.value) return;
