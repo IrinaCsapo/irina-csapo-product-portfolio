@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<script defer src="https://irina-umami.vercel.app/recorder.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<title>IP Timeline Prototype — Irina Csapo for Spur</title>
+<meta name="description" content="A concept for exploring how an IP address changes over time: two years at a glance, any date on demand.">
+<link rel="shortcut icon" href="../../../assets/images/5eb585a77fc0256e26aa1c03_favicon_32x32px_v3.png" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0B09;
+    --panel:#111310;
+    --panel2:#161914;
+    --raise:#1D2119;
+    --line:rgba(255,255,255,.07);
+    --line2:rgba(255,255,255,.13);
+    --ink:#F3F5EF;      /* 17.0:1 on --panel */
+    --ink2:#B0B5A9;     /*  8.9:1 on --panel */
+    --ink3:#8A9083;     /*  5.7:1 on --panel */
+    --lime:#CEFF00;     /* Spur's lime, sampled from spur.us. 15.9:1 on --panel */
+    --lime-ink:#0A0B09;
+    --risk:#FF6B57;     /*  6.7:1 on --panel */
+    --proxy:#3FD8C6;    /* 10.5:1 on --panel */
+    --loc:#B7AAFF;      /*  9.1:1 on --panel */
+    --tunnel:#FFC247;   /* 11.6:1 on --panel */
+    --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'Fragment Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 520px at 72% -8%, rgba(206,255,0,.075), transparent 62%),
+      radial-gradient(800px 500px at 0% 100%, rgba(63,216,198,.04), transparent 60%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1.2px) 0 0/22px 22px,
+      var(--bg);
+    min-height:100vh}
+  button,input{font:inherit;color:inherit}
+  a{color:var(--lime);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mono{font-family:var(--mono);letter-spacing:.02em}
+
+  /* ---------- shell ---------- */
+  .app{display:grid;grid-template-columns:76px 1fr;min-height:100vh}
+  .rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0;border-right:1px solid var(--line);background:rgba(10,11,9,.6);backdrop-filter:blur(8px)}
+  .mark{width:40px;height:40px;border-radius:12px;background:var(--lime);display:grid;place-items:center;margin-bottom:18px;box-shadow:0 0 30px rgba(206,255,0,.25)}
+  .mark span{font-family:var(--mono);font-size:15px;color:var(--lime-ink);font-weight:600}
+  .rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink3);border:1px solid transparent}
+  .rail a:hover{color:var(--ink);background:var(--panel2)}
+  .rail a[aria-current]{color:var(--lime);background:var(--lime-dim, rgba(206,255,0,.1));border-color:rgba(206,255,0,.25)}
+  .rail svg{width:20px;height:20px}
+  .rail .spacer{flex:1}
+
+  main{min-width:0;padding:0 32px 40px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .crumbs{display:flex;align-items:center;gap:10px;color:var(--ink3);font-size:14px}
+  .crumbs b{color:var(--ink);font-weight:500}
+  .crumbs svg{width:14px;height:14px}
+  .concept{font-size:13px;color:var(--ink3)}
+  .concept a{color:var(--ink2)}
+
+  .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:30px 0 22px}
+  .ip{font-size:clamp(34px,4.6vw,58px);font-weight:300;letter-spacing:-.02em;line-height:1;margin:0 0 12px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+  .tag{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:7px;border:1px solid var(--line2);color:var(--ink2)}
+  .tag.lime{color:var(--lime);border-color:rgba(206,255,0,.35);background:rgba(206,255,0,.06)}
+  .samples{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .samples>span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+
+  .seg{display:inline-flex;padding:4px;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;cursor:pointer;color:var(--ink2);font-size:13.5px;white-space:nowrap}
+  .seg button:hover{color:var(--ink);background:var(--panel2)}
+  .seg button[aria-pressed="true"]{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+  .seg button small{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-left:6px}
+  .seg.lime button[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);box-shadow:none}
+  .seg.lime button[aria-pressed="true"] small{color:#3b4a00}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-size:13.5px;color:var(--ink);white-space:nowrap}
+  .btn:hover{border-color:rgba(255,255,255,.25)}
+  .btn svg{width:16px;height:16px}
+  .btn.icon{width:38px;padding:0;justify-content:center}
+  .btn.primary{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);font-weight:500}
+  .btn[disabled]{opacity:.4;cursor:default}
+
+  /* ---------- stat tiles ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008)),var(--panel);border:1px solid var(--line);border-radius:var(--r);position:relative}
+  .stat{padding:16px 18px 16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .label{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0}
+  .stat .v{font-size:32px;font-weight:300;letter-spacing:-.02em;line-height:1.1}
+  .stat .v small{font-size:14px;color:var(--ink3);margin-left:6px;letter-spacing:0}
+  .stat .spark{display:block;width:100%;height:22px;margin-top:8px}
+  .stat .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
+  .stat .bar i{display:block;height:100%;background:var(--lime);border-radius:3px}
+
+  /* ---------- timeline ---------- */
+  .tl{padding:20px 22px 18px;margin-bottom:14px;box-shadow:0 30px 80px -40px rgba(206,255,0,.12)}
+  .tl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  h2{font-size:21px;font-weight:400;letter-spacing:-.01em;margin:0}
+  .sub{color:var(--ink3);font-size:13.5px;margin:4px 0 0}
+  .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .date-in{height:38px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);padding:0 10px;font-family:var(--mono);font-size:13px;color-scheme:dark}
+  .overview-wrap{border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;background:rgba(0,0,0,.18)}
+  .ov-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+  .ov-top p{margin:0;font-size:13px;color:var(--ink2)}
+  .ov-top p b{color:var(--ink);font-weight:500}
+  svg.ov{display:block;width:100%;height:104px;touch-action:none;cursor:pointer;user-select:none}
+  .bar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 10px;flex-wrap:wrap}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend svg{width:14px;height:14px}
+  .lanes-wrap{position:relative}
+  svg.lanes{display:block;width:100%;touch-action:pan-y;user-select:none;border-radius:10px}
+  svg.lanes:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+  .tip{position:absolute;pointer-events:none;background:rgba(22,25,20,.96);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:13px;min-width:180px;max-width:280px;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;z-index:5}
+  .tip.on{opacity:1}
+  .tip .d{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+  .tip ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .tip li{display:flex;gap:8px;align-items:baseline;color:var(--ink2)}
+  .tip li b{color:var(--ink);font-weight:500}
+  .tip i{flex:none;width:8px;height:8px;border-radius:50%;transform:translateY(-1px)}
+  .kbd{font-size:12px;color:var(--ink3);margin:10px 0 0}
+  kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink2)}
+
+  /* ---------- lower grid ---------- */
+  .lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+  .profile{padding:20px 22px 22px}
+  .p-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
+  .p-date{font-size:28px;font-weight:300;letter-spacing:-.015em;margin:2px 0 0}
+  .cmp{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .cmp .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .gap-note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed rgba(255,255,255,.22);background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;color:var(--ink2)}
+  .gap-note[hidden]{display:none}
+  .gap-note .row{display:flex;gap:6px}
+  .gap-note .btn{height:32px;font-size:12.5px}
+  .summary{border-radius:14px;padding:14px 16px;background:linear-gradient(90deg,rgba(206,255,0,.09),rgba(206,255,0,.02));border:1px solid rgba(206,255,0,.22);margin-bottom:16px}
+  .summary p{margin:0}
+  .summary .h{font-size:15.5px;color:var(--ink)}
+  .summary .h b{color:var(--lime);font-weight:500}
+  .summary ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .summary li{font-size:12.5px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line2);color:var(--ink2)}
+  .summary li b{color:var(--ink);font-weight:500}
+  .fields{display:grid;gap:0;border-top:1px solid var(--line)}
+  .field{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+  .field .label{padding-top:4px}
+  .val{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:28px}
+  .big{font-size:20px;font-weight:400;letter-spacing:-.01em}
+  .was{font-size:12.5px;color:var(--ink3);width:100%}
+  .was b{color:var(--ink2);font-weight:500}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:8px;font-size:13.5px;border:1px solid var(--line2);background:var(--panel2)}
+  .chip i{width:7px;height:7px;border-radius:50%}
+  .chip.risk{border-color:rgba(255,107,87,.4);background:rgba(255,107,87,.08)}
+  .chip.risk i{background:var(--risk)}
+  .chip.proxy{border-color:rgba(63,216,198,.35);background:rgba(63,216,198,.07)}
+  .chip.proxy i{background:var(--proxy)}
+  .chip.gone{opacity:.62;border-style:dashed;background:transparent}
+  .chip.gone span:first-of-type{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:var(--lime);color:var(--lime-ink)}
+  .badge.out{background:transparent;color:var(--ink2);border:1px solid var(--line2)}
+  .none{color:var(--ink3);font-size:14px}
+  .flag{font-family:var(--mono);font-size:11px;padding:2px 5px;border-radius:4px;border:1px solid var(--line2);color:var(--ink2)}
+  .transient{margin-top:14px;font-size:13px;color:var(--ink3)}
+  .transient b{color:var(--ink2);font-weight:500}
+
+  .log{padding:20px 0 0;display:flex;flex-direction:column;max-height:760px}
+  .log-head{padding:0 22px 12px;display:flex;flex-direction:column;gap:12px}
+  .log-head .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line2);background:transparent;border-radius:999px;height:30px;padding:0 11px;font-size:12.5px;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+  .filters button i{width:7px;height:7px;border-radius:50%}
+  .filters button[aria-pressed="true"]{background:var(--ink);color:var(--lime-ink);border-color:var(--ink)}
+  .filters button small{font-family:var(--mono);font-size:10.5px;opacity:.75}
+  .feed{overflow:auto;padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:#333 transparent;border-top:1px solid var(--line)}
+  .day{position:relative;padding:12px 10px 10px 24px;border-radius:12px;margin-top:4px;cursor:pointer}
+  .day::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:var(--line2)}
+  .day::after{content:"";position:absolute;left:6px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink3)}
+  .day:hover{background:rgba(255,255,255,.025)}
+  .day.inrange::after{border-color:var(--lime)}
+  .day.inrange .dh{color:var(--ink)}
+  .day.here{background:rgba(206,255,0,.07);box-shadow:inset 0 0 0 1px rgba(206,255,0,.28)}
+  .day.here::after{background:var(--lime);border-color:var(--lime)}
+  .dh{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 6px}
+  .day ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+  .day li{display:flex;gap:9px;align-items:baseline;font-size:14px;color:var(--ink2)}
+  .day li b{color:var(--ink);font-weight:500}
+  .day li svg{flex:none;width:10px;height:10px;transform:translateY(1px)}
+  .feed .empty{padding:30px 12px;color:var(--ink3);font-size:14px}
+  .day-btn{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+
+  footer.legal{font-size:12px;color:var(--ink3);padding:26px 0 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:1100px){
+    .lower{grid-template-columns:1fr}
+    .log{max-height:620px}
+  }
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr}
+    .rail{display:none}
+    main{padding:0 16px 32px}
+    .stats{grid-template-columns:1fr 1fr}
+    .samples{align-items:flex-start}
+    .field{grid-template-columns:1fr;gap:6px}
+    .cmp{align-items:flex-start}
+    .cmp .row{justify-content:flex-start}
+    .tl{padding:16px 14px}
+    .profile{padding:18px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Product">
+    <div class="mark" aria-hidden="true"><span>sp</span></div>
+    <a href="#" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <a href="#" aria-current="page" aria-label="IP search" title="IP search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <a href="#" aria-label="Monocle" title="Monocle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></a>
+    <a href="#" aria-label="Context API" title="Context API"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V4M9 20v-7M14 20V9M19 20v-4"/></svg></a>
+    <a href="#" aria-label="Data feeds" title="Data feeds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></a>
+    <div class="spacer"></div>
+    <a href="#" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+  </nav>
+
+  <main>
+    <div class="top">
+      <div class="crumbs" aria-label="Breadcrumb">
+        <span>Search</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        <span id="crumb-asn">AS64496</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        <b id="crumb-ip">203.0.113.42</b>
+      </div>
+      <p class="concept">A concept by <a href="../" data-ev="concept-back" data-ev-place="prototype">Irina Csapo</a>. All data is fictional.</p>
+    </div>
+
+    <section class="hero" aria-labelledby="ip">
+      <div>
+        <h1 class="ip mono" id="ip">203.0.113.42</h1>
+        <p class="meta" id="meta"></p>
+      </div>
+      <div class="samples">
+        <span id="samples-label">Sample IPs</span>
+        <div class="seg lime" role="group" aria-labelledby="samples-label" id="samples"></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="At a glance" id="stats"></section>
+
+    <section class="card tl" aria-labelledby="tl-title">
+      <div class="tl-head">
+        <div>
+          <h2 id="tl-title">Timeline</h2>
+          <p class="sub">Two years of observed changes. Drag the window to zoom in, drag the playhead to travel in time.</p>
+        </div>
+        <div class="tools">
+          <label class="sr" for="jump">Jump to date</label>
+          <input class="date-in" type="date" id="jump">
+          <button class="btn icon" id="prev" title="Previous change" aria-label="Previous change"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 9 12l9 6zM6 6v12"/></svg></button>
+          <button class="btn icon" id="next" title="Next change" aria-label="Next change"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 9 6-9 6zM18 6v12"/></svg></button>
+          <button class="btn" id="play" data-ev="replay" data-ev-place="timeline"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg><span>Replay</span></button>
+        </div>
+      </div>
+
+      <div class="overview-wrap">
+        <div class="ov-top">
+          <p id="ov-text"></p>
+          <p class="mono" style="font-size:11.5px;color:var(--ink3);letter-spacing:.06em">CHANGES PER WEEK</p>
+        </div>
+        <svg class="ov" id="ov" role="img" aria-label="Changes per week over two years, by type"></svg>
+      </div>
+
+      <div class="bar-row">
+        <div class="seg" role="group" aria-label="Zoom" id="zoom">
+          <button data-span="30">30D</button><button data-span="90">90D</button><button data-span="182">6M</button><button data-span="365">1Y</button><button data-span="731">2Y</button>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="#F3F5EF"/></svg>Added</span>
+          <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4" fill="none" stroke="#F3F5EF" stroke-width="1.6"/></svg>No longer seen</span>
+          <span><svg viewBox="0 0 14 14"><path d="M7 1.5 12.5 7 7 12.5 1.5 7z" fill="#F3F5EF"/></svg>Changed</span>
+          <span><svg viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="2" fill="url(#hatch-l)" stroke="rgba(255,255,255,.3)" stroke-dasharray="2 2"/><defs><pattern id="hatch-l" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.4" height="4" fill="rgba(255,255,255,.35)"/></pattern></defs></svg>No snapshot</span>
+        </div>
+      </div>
+
+      <div class="lanes-wrap">
+        <svg class="lanes" id="lanes" tabindex="0" role="slider" aria-label="Playhead: date to view the profile at" aria-valuemin="0" aria-valuemax="730"></svg>
+        <div class="tip" id="tip" aria-hidden="true"></div>
+      </div>
+      <p class="kbd">Focus the timeline, then <kbd>←</kbd> <kbd>→</kbd> a day, <kbd>Shift</kbd> + arrows a week, <kbd>Page Up</kbd> <kbd>Page Down</kbd> previous and next change.</p>
+    </section>
+
+    <div class="lower">
+      <section class="card profile" aria-labelledby="p-title">
+        <div class="p-head">
+          <div>
+            <p class="label" id="p-title">IP profile as seen on</p>
+            <p class="p-date" id="p-date"></p>
+          </div>
+          <div class="cmp">
+            <span class="label" id="cmp-label">Compare with</span>
+            <div class="row">
+              <div class="seg" role="group" aria-labelledby="cmp-label" id="cmp">
+                <button data-mode="prev">Previous snapshot</button>
+                <button data-mode="d30">30 days earlier</button>
+                <button data-mode="pin" id="pin-mode">Pinned</button>
+              </div>
+              <button class="btn" id="pin" data-ev="pin-date" data-ev-place="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>Pin this date</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="gap-note" id="gap-note" hidden></div>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        <div class="fields" id="fields"></div>
+        <p class="transient" id="transient" hidden></p>
+      </section>
+
+      <section class="card log" aria-labelledby="log-title">
+        <div class="log-head">
+          <div class="t"><h2 id="log-title">Change log</h2><span class="label" id="log-count"></span></div>
+          <div class="filters" role="group" aria-label="Filter changes" id="filters"></div>
+        </div>
+        <div class="feed" id="feed"></div>
+      </section>
+    </div>
+
+    <footer class="legal">
+      <span>© Irina Csapo 2026. A design concept shared for an application to Spur. Not licensed for use or reproduction.</span>
+      <span>Spur and the service names shown are used for illustration only. Every association here is fictional.</span>
+    </footer>
+  </main>
+</div>
+
+<p class="sr" aria-live="polite" id="announce"></p>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= time ================= */
+var DAY = 86400000;
+var END = Date.UTC(2026, 11, 10);          // latest snapshot in the brief: 10 December 2026
+var N = 731;                               // two years of days, END included
+var LAST = N - 1;
+var START = END - LAST * DAY;              // 10 December 2024
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dayOf(s){ return Math.round((Date.parse(s + 'T00:00:00Z') - START) / DAY); }
+function dt(d){ return new Date(START + d * DAY); }
+function fmt(d){ var x = dt(d); return x.getUTCDate() + ' ' + MON[x.getUTCMonth()] + ' ' + x.getUTCFullYear(); }
+function fmtS(d){ var x = dt(d); return x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
+function iso(d){ return dt(d).toISOString().slice(0, 10); }
+function wd(d){ return WD[dt(d).getUTCDay()]; }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+var C = { lime:'#CEFF00', risk:'#FF6B57', proxy:'#3FD8C6', tunnel:'#FFC247', location:'#B7AAFF', ink:'#F3F5EF', ink2:'#B0B5A9', ink3:'#8A9083', bg:'#111310' };
+var KIND_LABEL = { risk:'Risks', tunnel:'Tunnel operator', proxy:'Proxy services', location:'Location' };
+var TUNNEL_TYPE = { 'NordVPN':'Commercial VPN', 'ExpressVPN':'Commercial VPN', 'Mullvad':'Commercial VPN', 'ProtonVPN':'Commercial VPN', 'Surfshark':'Commercial VPN', 'Private Internet Access':'Commercial VPN', 'CyberGhost':'Commercial VPN', 'Hola VPN':'Peer to peer VPN' };
+var CC = { 'United Kingdom':'GB', 'Netherlands':'NL', 'Germany':'DE', 'Ireland':'IE' };
+
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ================= data =================
+   Events are written as "date kind op value". op is + (now observed),
+   - (no longer observed) or > (replaced: tunnel operator and location). */
+var SPECS = {
+  brief: {
+    ip:'203.0.113.42', asn:'AS64496', org:'Northwind Hosting Ltd', tags:['Commercial VPN exit','Datacenter'], label:'Brief IP',
+    init:{ tunnel:'Surfshark', location:'Amsterdam, Netherlands', proxies:[], risks:[] },
+    gaps:[['2025-03-10','2025-03-21'],['2025-08-02','2025-08-09'],['2026-02-01','2026-02-06'],['2026-07-01','2026-07-09'],['2026-11-28','2026-11-29']],
+    sporadic:0.03, seed:11,
+    events:[
+      '2025-01-14 proxy + Oxylabs',
+      '2025-02-03 risk + Geo Mismatch',
+      '2025-02-21 location > London, United Kingdom',
+      '2025-02-21 risk - Geo Mismatch',
+      '2025-03-30 proxy - Oxylabs',
+      '2025-04-18 tunnel > ProtonVPN',
+      '2025-05-06 risk + Automated Scraping',
+      '2025-05-29 risk - Automated Scraping',
+      '2025-06-12 proxy + SOAX',
+      '2025-07-02 risk + Callback Proxy',
+      '2025-07-25 proxy + Smartproxy',
+      '2025-08-19 risk - Callback Proxy',
+      '2025-09-04 proxy - SOAX',
+      '2025-10-10 proxy - Smartproxy',
+      '2025-11-03 risk + Brute Force',
+      '2025-11-27 risk - Brute Force',
+      '2026-01-08 tunnel - ProtonVPN',
+      '2026-01-22 tunnel + ProtonVPN',
+      '2026-02-16 proxy + NetNut',
+      '2026-03-09 risk + Geo Mismatch',
+      '2026-03-31 risk - Geo Mismatch',
+      '2026-04-20 proxy - NetNut',
+      '2026-06-02 tunnel > Mullvad',
+      '2026-07-15 proxy + Oxylabs',
+      '2026-08-26 proxy - Oxylabs',
+      '2026-09-18 risk + Automated Scraping',
+      '2026-10-05 risk - Automated Scraping',
+      /* the brief's own history, exactly as supplied */
+      '2026-11-12 tunnel > ExpressVPN',
+      '2026-11-15 risk + Automated Scraping',
+      '2026-11-20 proxy + Bright Data',
+      '2026-11-20 risk + Callback Proxy',
+      '2026-11-26 risk - Automated Scraping',
+      '2026-12-01 tunnel > NordVPN',
+      '2026-12-05 proxy + IPRoyal',
+      '2026-12-08 risk + Brute Force'
+    ]
+  },
+  busy: {
+    ip:'198.51.100.23', asn:'AS64511', org:'Lowfield Broadband', tags:['Residential','Proxy exit'], label:'Busy IP',
+    init:{ tunnel:null, location:'Manchester, United Kingdom', proxies:['Bright Data','IPRoyal','Honeygain'], risks:['Callback Proxy'] },
+    gaps:[['2025-09-14','2025-09-30'],['2026-05-03','2026-05-05']],
+    sporadic:0.02, seed:7, generate:true
+  },
+  quiet: {
+    ip:'192.0.2.88', asn:'AS64500', org:'Brightwater Cloud GmbH', tags:['Datacenter'], label:'Quiet IP',
+    init:{ tunnel:null, location:'Frankfurt, Germany', proxies:[], risks:[] },
+    gaps:[['2025-10-01','2026-01-15']],
+    sporadic:0.09, seed:3,
+    events:[
+      '2025-06-10 risk + Brute Force',
+      '2025-06-24 risk - Brute Force',
+      '2026-09-03 tunnel + Private Internet Access'
+    ]
+  }
+};
+
+function build(key){
+  var s = SPECS[key], rnd = mulberry32(s.seed), has = new Array(N).fill(true), i, d;
+  s.gaps.forEach(function(g){ for (d = dayOf(g[0]); d <= dayOf(g[1]); d++) has[d] = false; });
+  var fixed = {};
+  (s.events || []).forEach(function(e){ fixed[dayOf(e.slice(0, 10))] = 1; });
+  for (d = 1; d < LAST; d++) if (!fixed[d] && rnd() < s.sporadic) has[d] = false;
+  has[0] = has[LAST] = true;
+
+  var raw = [];
+  if (s.generate) raw = generate(s, has);
+  else s.events.forEach(function(e){
+    var m = e.match(/^(\S+) (\w+) ([+\->]) (.+)$/);
+    var dd = dayOf(m[1]);
+    while (!has[dd] && dd < LAST) dd++;           // a change can only be seen on a day we have data
+    raw.push({ d:dd, k:m[2], op:m[3], v:m[4] });
+  });
+  raw.sort(function(a, b){ return a.d - b.d; });
+
+  // replay to get a state for every day, and fill in what each change replaced
+  var cur = { tunnel:s.init.tunnel, location:s.init.location, proxies:s.init.proxies.slice(), risks:s.init.risks.slice() };
+  var states = [], events = [], byDay = {}, ei = 0;
+  for (d = 0; d < N; d++){
+    while (ei < raw.length && raw[ei].d === d){
+      var e = raw[ei++], ev = { d:d, k:e.k, v:e.v, a:null, from:null, id:events.length };
+      if (e.k === 'tunnel' || e.k === 'location'){
+        var prop = e.k;
+        if (e.op === '-'){ ev.a = 'remove'; ev.v = cur[prop]; cur[prop] = null; }
+        else { ev.from = cur[prop]; ev.a = cur[prop] ? 'change' : 'add'; cur[prop] = e.v; }
+      } else {
+        var list = e.k === 'risk' ? cur.risks : cur.proxies, at = list.indexOf(e.v);
+        if (e.op === '+'){ if (at > -1) continue; list.push(e.v); ev.a = 'add'; }
+        else { if (at < 0) continue; list.splice(at, 1); ev.a = 'remove'; }
+      }
+      events.push(ev);
+      (byDay[d] = byDay[d] || []).push(ev);
+    }
+    states.push({ tunnel:cur.tunnel, location:cur.location, proxies:cur.proxies.slice().sort(), risks:cur.risks.slice().sort() });
+  }
+
+  // presence intervals per lane, for drawing bars
+  var iv = { risk:{}, proxy:{}, tunnel:[], location:[] };
+  ['risk','proxy'].forEach(function(k){
+    var prop = k === 'risk' ? 'risks' : 'proxies', open = {};
+    for (d = 0; d <= N; d++){
+      var now = d < N ? states[d][prop] : [];
+      now.forEach(function(n){ if (open[n] === undefined) open[n] = d; });
+      Object.keys(open).forEach(function(n){ if (now.indexOf(n) < 0){ (iv[k][n] = iv[k][n] || []).push([open[n], d - 1]); delete open[n]; } });
+    }
+  });
+  ['tunnel','location'].forEach(function(k){
+    var st = 0;
+    for (d = 1; d <= N; d++){
+      if (d === N || states[d][k] !== states[st][k]){ iv[k].push([st, d - 1, states[st][k]]); st = d; }
+    }
+  });
+
+  var snaps = []; for (d = 0; d < N; d++) if (has[d]) snaps.push(d);
+  var changeDays = Object.keys(byDay).map(Number).sort(function(a, b){ return a - b; });
+  return { key:key, spec:s, has:has, states:states, events:events, byDay:byDay, iv:iv, snaps:snaps, changeDays:changeDays };
+}
+
+function generate(s, has){
+  var rnd = mulberry32(99), out = [], d;
+  var PROX = ['Bright Data','IPRoyal','Honeygain','Oxylabs','SOAX','Smartproxy','NetNut','Proxyrack','PacketStream','Infatica','Rayobyte','Webshare','Nimble','Live Proxies'];
+  var RISK = ['Callback Proxy','Automated Scraping','Brute Force','Geo Mismatch','Credential Stuffing','Spam'];
+  var TUN = ['Hola VPN','CyberGhost'];
+  var LOC = ['Manchester, United Kingdom','Salford, United Kingdom','Dublin, Ireland'];
+  var p = s.init.proxies.slice(), r = s.init.risks.slice(), t = s.init.tunnel, loc = s.init.location;
+  for (d = 1; d < N; d++){
+    if (!has[d]) continue;
+    PROX.forEach(function(n){
+      var on = p.indexOf(n) > -1;
+      if (on && rnd() < 0.034){ p.splice(p.indexOf(n), 1); out.push({ d:d, k:'proxy', op:'-', v:n }); }
+      else if (!on && rnd() < 0.011){ p.push(n); out.push({ d:d, k:'proxy', op:'+', v:n }); }
+    });
+    RISK.forEach(function(n){
+      var on = r.indexOf(n) > -1;
+      if (on && rnd() < 0.055){ r.splice(r.indexOf(n), 1); out.push({ d:d, k:'risk', op:'-', v:n }); }
+      else if (!on && rnd() < 0.007){ r.push(n); out.push({ d:d, k:'risk', op:'+', v:n }); }
+    });
+    if (rnd() < 0.005){
+      if (t){ out.push({ d:d, k:'tunnel', op:'-', v:t }); t = null; }
+      else { t = TUN[Math.floor(rnd() * TUN.length)]; out.push({ d:d, k:'tunnel', op:'+', v:t }); }
+    }
+    if (rnd() < 0.0035){
+      var nl = LOC.filter(function(x){ return x !== loc; })[Math.floor(rnd() * 2)];
+      out.push({ d:d, k:'location', op:'>', v:nl }); loc = nl;
+    }
+  }
+  return out;
+}
+
+var DATA = {};
+Object.keys(SPECS).forEach(function(k){ DATA[k] = build(k); });
+
+/* ================= state ================= */
+var S = { ds:DATA.brief, play:LAST, w0:LAST - 89, w1:LAST, mode:'d30', pin:null, filter:'all', hover:null };
+
+function viewDay(){
+  // the profile always comes from a real snapshot: the one on the day, or the last one before it
+  var h = S.ds.has, d = S.play;
+  while (d > 0 && !h[d]) d--;
+  if (!h[d]) { d = S.play; while (d < LAST && !h[d]) d++; }
+  return d;
+}
+function prevSnap(d){ var h = S.ds.has; d--; while (d >= 0 && !h[d]) d--; return d < 0 ? null : d; }
+function nextSnap(d){ var h = S.ds.has; d++; while (d <= LAST && !h[d]) d++; return d > LAST ? null : d; }
+function cmpDay(){
+  var v = viewDay();
+  if (S.mode === 'pin' && S.pin !== null) return S.pin;
+  if (S.mode === 'prev') { var p = prevSnap(v); return p === null ? v : p; }
+  var t = Math.max(0, v - 30); while (t > 0 && !S.ds.has[t]) t--; return t;
+}
+
+/* ================= describing changes ================= */
+function sentence(e){
+  var v = '<b>' + esc(e.v) + '</b>';
+  if (e.k === 'risk') return e.a === 'add' ? v + ' risk added' : v + ' risk no longer observed';
+  if (e.k === 'proxy') return e.a === 'add' ? v + ' proxy service observed' : v + ' proxy service no longer observed';
+  if (e.k === 'tunnel'){
+    if (e.a === 'change') return 'Tunnel operator changed from <b>' + esc(e.from) + '</b> to ' + v;
+    return e.a === 'add' ? 'Tunnel operator ' + v + ' observed' : 'Tunnel operator ' + v + ' no longer observed';
+  }
+  return 'Location moved from <b>' + esc(e.from) + '</b> to ' + v;
+}
+function plain(e){ return sentence(e).replace(/<[^>]+>/g, ''); }
+function glyph(e, size){
+  var c = C[e.k], s = size || 10, h = s / 2;
+  if (e.a === 'change') return '<svg viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true"><path d="M' + h + ' 0.5 ' + (s - .5) + ' ' + h + ' ' + h + ' ' + (s - .5) + ' .5 ' + h + 'z" fill="' + c + '"/></svg>';
+  if (e.a === 'remove') return '<svg viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true"><circle cx="' + h + '" cy="' + h + '" r="' + (h - 1.2) + '" fill="none" stroke="' + c + '" stroke-width="1.6"/></svg>';
+  return '<svg viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true"><circle cx="' + h + '" cy="' + h + '" r="' + h + '" fill="' + c + '"/></svg>';
+}
+
+function diff(a, b){
+  // what is different on day b compared with day a, plus what came and went in between
+  var ds = S.ds, A = ds.states[a], B = ds.states[b], lo = Math.min(a, b), hi = Math.max(a, b);
+  var inRange = ds.events.filter(function(e){ return e.d > lo && e.d <= hi; });
+  function sd(x, y){ return x.filter(function(n){ return y.indexOf(n) < 0; }); }
+  var out = {
+    events: inRange,
+    risksAdded: sd(B.risks, A.risks), risksGone: sd(A.risks, B.risks),
+    proxAdded: sd(B.proxies, A.proxies), proxGone: sd(A.proxies, B.proxies),
+    tunnel: A.tunnel !== B.tunnel ? [A.tunnel, B.tunnel] : null,
+    location: A.location !== B.location ? [A.location, B.location] : null,
+    transient: []
+  };
+  // came and went: touched inside the range but the same at both ends
+  var touched = {};
+  inRange.forEach(function(e){ if (e.k === 'risk' || e.k === 'proxy') touched[e.k + '|' + e.v] = e; });
+  Object.keys(touched).forEach(function(key){
+    var e = touched[key], prop = e.k === 'risk' ? 'risks' : 'proxies';
+    if ((A[prop].indexOf(e.v) > -1) === (B[prop].indexOf(e.v) > -1)) out.transient.push({ k:e.k, v:e.v });
+  });
+  if (a < b){
+    var path = [];
+    inRange.forEach(function(e){ if (e.k === 'tunnel' && e.v && path[path.length - 1] !== e.v) path.push(e.v); });
+    out.tunnelPath = path;
+  }
+  return out;
+}
+
+/* ================= header + stats ================= */
+var $ = function(id){ return document.getElementById(id); };
+
+function renderSamples(){
+  $('samples').innerHTML = Object.keys(DATA).map(function(k){
+    var d = DATA[k];
+    return '<button data-ds="' + k + '" aria-pressed="' + (S.ds.key === k) + '" data-ev="sample-ip" data-ev-ip="' + k + '">' + esc(d.spec.label) + '<small>' + d.events.length + ' changes</small></button>';
+  }).join('');
+}
+function renderHeader(){
+  var s = S.ds.spec;
+  $('ip').textContent = s.ip; $('crumb-ip').textContent = s.ip; $('crumb-asn').textContent = s.asn;
+  $('meta').innerHTML = '<span class="tag">' + s.asn + ' · ' + esc(s.org) + '</span>' + s.tags.map(function(t, i){ return '<span class="tag' + (i === 0 ? ' lime' : '') + '">' + esc(t) + '</span>'; }).join('');
+  document.title = 'IP Timeline Prototype — ' + s.ip + ' | Irina Csapo for Spur';
+}
+
+function renderStats(){
+  var ds = S.ds, v = viewDay();
+  var last30 = ds.events.filter(function(e){ return e.d > v - 30 && e.d <= v; }).length;
+  var lastChange = null; for (var i = ds.changeDays.length - 1; i >= 0; i--) if (ds.changeDays[i] <= v){ lastChange = ds.changeDays[i]; break; }
+  var cov = Math.round(ds.snaps.length / N * 100);
+
+  // monthly change counts for the sparkline
+  var months = [], m0 = dt(0).getUTCFullYear() * 12 + dt(0).getUTCMonth();
+  ds.events.forEach(function(e){ var x = dt(e.d), k = x.getUTCFullYear() * 12 + x.getUTCMonth() - m0; months[k] = (months[k] || 0) + 1; });
+  var mc = 25, mx = 1; for (i = 0; i < mc; i++){ months[i] = months[i] || 0; mx = Math.max(mx, months[i]); }
+  var bw = 100 / mc, bars = '';
+  var vm = dt(v).getUTCFullYear() * 12 + dt(v).getUTCMonth() - m0;
+  for (i = 0; i < mc; i++){
+    var h = months[i] ? Math.max(3, months[i] / mx * 38) : 1.5;
+    bars += '<rect x="' + (i * bw + bw * .18) + '" y="' + (40 - h) + '" width="' + (bw * .64) + '" height="' + h + '" rx="1" fill="' + (i === vm ? C.lime : 'rgba(255,255,255,.22)') + '"/>';
+  }
+
+  $('stats').innerHTML =
+    '<div class="card stat"><p class="label">Changes in two years</p><div class="v">' + ds.events.length + '<small>on ' + ds.changeDays.length + ' days</small></div><svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">' + bars + '</svg></div>' +
+    '<div class="card stat"><p class="label">30 days to ' + fmtS(v) + '</p><div class="v">' + last30 + '<small>' + (last30 === 1 ? 'change' : 'changes') + '</small></div></div>' +
+    '<div class="card stat"><p class="label">Last change</p><div class="v">' + (lastChange === null ? '<span class="none">None yet</span>' : fmtS(lastChange) + '<small>' + (v - lastChange === 0 ? 'on this day' : (v - lastChange) + (v - lastChange === 1 ? ' day' : ' days') + ' before') + '</small>') + '</div></div>' +
+    '<div class="card stat"><p class="label">Snapshot coverage</p><div class="v">' + cov + '%<small>' + ds.snaps.length + ' of ' + N + ' days</small></div><div class="bar"><i style="width:' + cov + '%"></i></div></div>';
+}
+
+/* ================= overview heat map ================= */
+var OV = { L:118, rows:['risk','tunnel','proxy','location'], ch:15, gap:4, weeks:105, off:4 };
+function ovGeom(){ var W = $('ov').clientWidth; var L = W < 600 ? 74 : OV.L; return { W:W, L:L, pw:W - L - 2 }; }
+function xo(g, d){ return g.L + (d + OV.off) / (OV.weeks * 7) * g.pw; }
+function dFromXo(g, x){ return (x - g.L) / g.pw * OV.weeks * 7 - OV.off; }
+
+function renderOverview(){
+  var ds = S.ds, g = ovGeom(), svg = $('ov'), out = '', r, w;
+  var counts = {}, cover = [], mx = 1;
+  OV.rows.forEach(function(k){ counts[k] = new Array(OV.weeks).fill(0); });
+  ds.events.forEach(function(e){ var wk = Math.floor((e.d + OV.off) / 7); counts[e.k][wk]++; });
+  for (w = 0; w < OV.weeks; w++){ var c = 0; for (var d = w * 7 - OV.off; d < w * 7 - OV.off + 7; d++) if (d >= 0 && d < N && ds.has[d]) c++; cover[w] = c; }
+  OV.rows.forEach(function(k){ counts[k].forEach(function(n){ mx = Math.max(mx, n); }); });
+  var cw = g.pw / OV.weeks, small = g.W < 600;
+
+  out += '<defs><pattern id="ovh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.3" height="4" fill="rgba(255,255,255,.16)"/></pattern></defs>';
+  OV.rows.forEach(function(k, ri){
+    var y = ri * (OV.ch + OV.gap);
+    var lbl = small ? { risk:'Risks', tunnel:'Tunnel', proxy:'Proxies', location:'Location' }[k] : KIND_LABEL[k];
+    out += '<circle cx="5" cy="' + (y + OV.ch / 2) + '" r="3.5" fill="' + C[k] + '"/>';
+    out += '<text x="14" y="' + (y + OV.ch / 2 + 4) + '" fill="' + C.ink2 + '" font-size="11.5" font-family="Geist, system-ui">' + lbl + '</text>';
+    for (w = 0; w < OV.weeks; w++){
+      var x = g.L + w * cw, n = counts[k][w];
+      var fill, op = 1;
+      if (!cover[w]) fill = 'url(#ovh)';
+      else if (!n) fill = 'rgba(255,255,255,.045)';
+      else { fill = C[k]; op = .28 + .72 * Math.min(1, Math.sqrt(n / mx)); }
+      out += '<rect x="' + (x + .8) + '" y="' + y + '" width="' + Math.max(1, cw - 1.6) + '" height="' + OV.ch + '" rx="2.5" fill="' + fill + '" fill-opacity="' + op + '"/>';
+    }
+  });
+  // month labels
+  var by = OV.rows.length * (OV.ch + OV.gap) + 14, every = g.pw / 24 > 40 ? 1 : (g.pw / 24 > 20 ? 3 : 6);
+  for (var m = 0; m < 26; m++){
+    var md = Date.UTC(2024, 11 + m, 1); var dd = Math.round((md - START) / DAY);
+    if (dd < 0 || dd > LAST) continue;
+    var mm = new Date(md).getUTCMonth(); if (mm % every) continue;
+    var lx = xo(g, dd), lab = mm === 0 ? String(new Date(md).getUTCFullYear()) : MON[mm];
+    out += '<line x1="' + lx + '" x2="' + lx + '" y1="' + (by - 10) + '" y2="' + (by - 6) + '" stroke="rgba(255,255,255,.25)"/>';
+    out += '<text x="' + (lx + 3) + '" y="' + (by + 2) + '" fill="' + (mm === 0 ? C.ink2 : C.ink3) + '" font-size="10.5" font-family="Fragment Mono, monospace">' + lab + '</text>';
+  }
+  // brush
+  var bx0 = xo(g, S.w0), bx1 = xo(g, S.w1 + 1), bh = OV.rows.length * (OV.ch + OV.gap) - OV.gap;
+  out += '<rect x="' + g.L + '" y="-3" width="' + Math.max(0, bx0 - g.L) + '" height="' + (bh + 6) + '" fill="rgba(10,11,9,.55)"/>';
+  out += '<rect x="' + bx1 + '" y="-3" width="' + Math.max(0, g.L + g.pw - bx1) + '" height="' + (bh + 6) + '" fill="rgba(10,11,9,.55)"/>';
+  out += '<rect class="brush" x="' + bx0 + '" y="-3" width="' + (bx1 - bx0) + '" height="' + (bh + 6) + '" rx="5" fill="rgba(206,255,0,.06)" stroke="' + C.lime + '" stroke-width="1.4" style="cursor:grab"/>';
+  [bx0, bx1].forEach(function(hx){ out += '<rect x="' + (hx - 3) + '" y="' + (bh / 2 - 11) + '" width="6" height="22" rx="3" fill="' + C.lime + '" style="cursor:ew-resize"/>'; });
+  // playhead
+  var px = xo(g, S.play + .5);
+  out += '<line x1="' + px + '" x2="' + px + '" y1="-3" y2="' + (bh + 3) + '" stroke="#fff" stroke-width="1.5"/>';
+  svg.setAttribute('viewBox', '0 -4 ' + g.W + ' 108');
+  svg.innerHTML = out;
+
+  var span = S.w1 - S.w0 + 1, inWin = ds.events.filter(function(e){ return e.d >= S.w0 && e.d <= S.w1; }).length;
+  $('ov-text').innerHTML = 'Showing <b>' + fmt(S.w0) + ' to ' + fmt(S.w1) + '</b> · ' + span + ' days · <b>' + inWin + '</b> ' + (inWin === 1 ? 'change' : 'changes');
+}
+
+// brush interaction
+(function(){
+  var svg = $('ov'), drag = null;
+  function pt(ev){ var r = svg.getBoundingClientRect(); return ev.clientX - r.left; }
+  svg.addEventListener('pointerdown', function(ev){
+    stopReplay();
+    var g = ovGeom(), x = pt(ev), bx0 = xo(g, S.w0), bx1 = xo(g, S.w1 + 1);
+    if (x < g.L - 4) return;
+    var mode;
+    if (Math.abs(x - bx0) < 9) mode = 'l';
+    else if (Math.abs(x - bx1) < 9) mode = 'r';
+    else if (x > bx0 && x < bx1) mode = 'm';
+    else {
+      // click outside the window: move the window there and the playhead with it
+      var span = S.w1 - S.w0, c = Math.round(dFromXo(g, x));
+      S.w0 = clamp(c - Math.round(span / 2), 0, LAST - span); S.w1 = S.w0 + span;
+      setPlay(snapTo(clamp(c, 0, LAST)), true);
+      mode = 'm';
+    }
+    drag = { mode:mode, x:x, w0:S.w0, w1:S.w1 };
+    svg.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  });
+  svg.addEventListener('pointermove', function(ev){
+    if (!drag) return;
+    var g = ovGeom(), dd = Math.round((pt(ev) - drag.x) / g.pw * OV.weeks * 7);
+    if (drag.mode === 'm'){ var span = drag.w1 - drag.w0; S.w0 = clamp(drag.w0 + dd, 0, LAST - span); S.w1 = S.w0 + span; }
+    else if (drag.mode === 'l') S.w0 = clamp(drag.w0 + dd, 0, drag.w1 - 6);
+    else S.w1 = clamp(drag.w1 + dd, drag.w0 + 6, LAST);
+    if (S.play < S.w0 || S.play > S.w1) S.play = clamp(S.play, S.w0, S.w1);
+    schedule();
+  });
+  function end(){ if (drag){ drag = null; S.play = snapTo(S.play); schedule(); settle(); } }
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+})();
+
+/* ================= lanes ================= */
+var LG = { axis:46, head:28, row:24, gapG:12 };
+function lanesGeom(){ var W = $('lanes').clientWidth; var L = W < 600 ? 104 : 204; return { W:W, L:L, pw:W - L - 14 }; }
+function xl(g, d){ return g.L + (d - S.w0) / (S.w1 - S.w0 + 1) * g.pw; }
+function dFromXl(g, x){ return Math.floor(S.w0 + (x - g.L) / g.pw * (S.w1 - S.w0 + 1)); }
+
+var lanesLayout = null;
+function renderLanes(){
+  var ds = S.ds, g = lanesGeom(), svg = $('lanes'), w0 = S.w0, w1 = S.w1, out = '', y = LG.axis + 8;
+  var rows = [], small = g.W < 600;
+  function trunc(t, n){ return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+  out += '<defs><pattern id="lh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="6" fill="rgba(255,255,255,.07)"/></pattern>' +
+         '<linearGradient id="phg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#CEFF00" stop-opacity=".9"/><stop offset="1" stop-color="#CEFF00" stop-opacity=".25"/></linearGradient></defs>';
+
+  var body = '', marks = '', sv = ds.states[viewDay()];
+  ['risk','tunnel','proxy','location'].forEach(function(k){
+    var col = C[k];
+    // group header
+    var activeN = k === 'risk' ? sv.risks.length : k === 'proxy' ? sv.proxies.length : (sv[k] ? 1 : 0);
+    body += '<circle cx="6" cy="' + (y + 13) + '" r="4" fill="' + col + '"/>';
+    body += '<text x="18" y="' + (y + 17) + '" fill="' + C.ink + '" font-size="13" font-family="Geist, system-ui" font-weight="500">' + KIND_LABEL[k] + '</text>';
+    if (!small && (k === 'risk' || k === 'proxy')) body += '<text x="' + (g.L - 12) + '" y="' + (y + 17) + '" text-anchor="end" fill="' + C.ink3 + '" font-size="11" font-family="Fragment Mono, monospace">' + activeN + ' ACTIVE</text>';
+    body += '<line x1="0" x2="' + g.W + '" y1="' + (y + LG.head - 2) + '" y2="' + (y + LG.head - 2) + '" stroke="rgba(255,255,255,.06)"/>';
+    y += LG.head;
+
+    if (k === 'risk' || k === 'proxy'){
+      var names = Object.keys(ds.iv[k]).filter(function(n){ return ds.iv[k][n].some(function(s){ return s[1] >= w0 && s[0] <= w1; }); });
+      names.sort(function(a, b){
+        var aa = sv[k === 'risk' ? 'risks' : 'proxies'].indexOf(a) > -1, bb = sv[k === 'risk' ? 'risks' : 'proxies'].indexOf(b) > -1;
+        if (aa !== bb) return aa ? -1 : 1;
+        return a < b ? -1 : 1;
+      });
+      if (!names.length){
+        body += '<text x="18" y="' + (y + 16) + '" fill="' + C.ink3 + '" font-size="12.5" font-family="Geist, system-ui" font-style="italic">None in this range</text>';
+        y += LG.row;
+      }
+      names.forEach(function(n){
+        var active = sv[k === 'risk' ? 'risks' : 'proxies'].indexOf(n) > -1;
+        rows.push({ k:k, n:n, y:y });
+        body += '<text x="18" y="' + (y + 16) + '" fill="' + (active ? C.ink : C.ink3) + '" font-size="12.5" font-family="Geist, system-ui">' + esc(trunc(n, small ? 11 : 22)) + '</text>';
+        ds.iv[k][n].forEach(function(s){
+          if (s[1] < w0 || s[0] > w1) return;
+          var a = Math.max(s[0], w0), b = Math.min(s[1], w1), x0 = xl(g, a), x1 = xl(g, b + 1);
+          body += '<rect x="' + x0 + '" y="' + (y + 7) + '" width="' + Math.max(2, x1 - x0) + '" height="10" rx="5" fill="' + col + '" fill-opacity="' + (active ? .85 : .5) + '"/>';
+        });
+        y += LG.row;
+      });
+    } else {
+      rows.push({ k:k, n:null, y:y });
+      var alt = 0;
+      ds.iv[k].forEach(function(s){
+        if (s[1] < w0 || s[0] > w1) return;
+        var a = Math.max(s[0], w0), b = Math.min(s[1], w1), x0 = xl(g, a), x1 = xl(g, b + 1), wdt = Math.max(2, x1 - x0 - 2);
+        if (!s[2]){
+          body += '<rect x="' + (x0 + 1) + '" y="' + (y + 3) + '" width="' + wdt + '" height="18" rx="5" fill="none" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>';
+          if (wdt > 90) body += '<text x="' + (x0 + 10) + '" y="' + (y + 16) + '" fill="' + C.ink3 + '" font-size="11.5" font-family="Geist, system-ui" font-style="italic">None observed</text>';
+        } else {
+          body += '<rect x="' + (x0 + 1) + '" y="' + (y + 3) + '" width="' + wdt + '" height="18" rx="5" fill="' + col + '" fill-opacity="' + (alt++ % 2 ? .16 : .26) + '" stroke="' + col + '" stroke-opacity=".5"/>';
+          var label = k === 'location' ? s[2].split(',')[0] : s[2], pad = s[0] >= w0 && s[0] > 0 ? 15 : 9;
+          if (wdt > label.length * 6.6 + pad + 8) body += '<text x="' + (x0 + pad) + '" y="' + (y + 16) + '" fill="' + C.ink + '" font-size="12" font-family="Geist, system-ui" font-weight="500">' + esc(label) + '</text>';
+        }
+      });
+      y += LG.row + 4;
+    }
+    y += LG.gapG;
+  });
+  var bottom = y - LG.gapG + 4;
+
+  // events as markers on their row
+  ds.events.forEach(function(e){
+    if (e.d < w0 || e.d > w1) return;
+    var r = rows.filter(function(rr){ return rr.k === e.k && (rr.n === null || rr.n === e.v); })[0];
+    if (!r) return;
+    var cx = xl(g, e.d + (e.a === 'remove' ? 1 : 0)), cy = r.y + 12, c = C[e.k];
+    if (e.a === 'remove') cx = xl(g, e.d);
+    if (e.a === 'change') marks += '<path d="M' + cx + ' ' + (cy - 6) + 'l6 6-6 6-6-6z" fill="' + c + '" stroke="' + C.bg + '" stroke-width="1.5"/>';
+    else if (e.a === 'remove') marks += '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="' + C.bg + '" stroke="' + c + '" stroke-width="1.8"/>';
+    else marks += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + c + '" stroke="' + C.bg + '" stroke-width="1.5"/>';
+  });
+
+  // snapshot gaps
+  var gaps = '', d = w0;
+  while (d <= w1){
+    if (!ds.has[d]){ var st = d; while (d <= w1 && !ds.has[d]) d++; var gx0 = xl(g, st), gx1 = xl(g, d); gaps += '<rect x="' + gx0 + '" y="' + LG.axis + '" width="' + Math.max(1.5, gx1 - gx0) + '" height="' + (bottom - LG.axis) + '" fill="url(#lh)"/><rect x="' + gx0 + '" y="' + LG.axis + '" width="' + Math.max(1.5, gx1 - gx0) + '" height="3" fill="rgba(255,255,255,.25)"/>'; }
+    else d++;
+  }
+
+  // axis ticks
+  var span = w1 - w0 + 1, axis = '', pxPerDay = g.pw / span;
+  axis += '<rect x="' + g.L + '" y="' + (LG.axis - 18) + '" width="' + g.pw + '" height="1" fill="rgba(255,255,255,.12)"/>';
+  var steps = [1, 2, 7, 14], step = null;
+  for (var si = 0; si < steps.length; si++) if (pxPerDay * steps[si] >= 46){ step = steps[si]; break; }
+  if (step){
+    for (d = w0; d <= w1; d++){
+      var x = xl(g, d + .5), isMon = dt(d).getUTCDay() === 1, major = step === 1 || (step === 2 ? d % 2 === 0 : isMon && (step === 7 || Math.floor(d / 7) % 2 === 0));
+      axis += '<line x1="' + x + '" x2="' + x + '" y1="' + (LG.axis - 18) + '" y2="' + (LG.axis - (major ? 12 : 15)) + '" stroke="rgba(255,255,255,' + (major ? .35 : .14) + ')"/>';
+      if (major) axis += '<text x="' + x + '" y="' + (LG.axis - 24) + '" text-anchor="middle" fill="' + C.ink3 + '" font-size="10.5" font-family="Fragment Mono, monospace">' + fmtS(d).toUpperCase() + '</text>';
+    }
+  } else {
+    var every = pxPerDay * 30 >= 50 ? 1 : pxPerDay * 30 >= 26 ? 2 : 3;
+    for (var m = 0; m < 26; m++){
+      var md = Date.UTC(2024, 11 + m, 1), dd = Math.round((md - START) / DAY), mo = new Date(md).getUTCMonth();
+      if (dd < w0 || dd > w1 || mo % every) continue;
+      var mx = xl(g, dd);
+      axis += '<line x1="' + mx + '" x2="' + mx + '" y1="' + (LG.axis - 18) + '" y2="' + (LG.axis - 11) + '" stroke="rgba(255,255,255,.35)"/>';
+      axis += '<text x="' + (mx + 4) + '" y="' + (LG.axis - 24) + '" fill="' + (mo === 0 ? C.ink2 : C.ink3) + '" font-size="10.5" font-family="Fragment Mono, monospace">' + (mo === 0 ? new Date(md).getUTCFullYear() : MON[mo].toUpperCase()) + '</text>';
+    }
+  }
+
+  // comparison band
+  var cd = cmpDay(), vd = viewDay(), band = '';
+  if (cd !== vd){
+    var lo = Math.min(cd, vd), hi = Math.max(cd, vd), bx0 = xl(g, clamp(lo + 1, w0, w1 + 1)), bx1 = xl(g, clamp(hi + 1, w0, w1 + 1));
+    if (bx1 > bx0) band += '<rect x="' + bx0 + '" y="' + LG.axis + '" width="' + (bx1 - bx0) + '" height="' + (bottom - LG.axis) + '" fill="rgba(206,255,0,.05)"/>';
+    if (cd >= w0 && cd <= w1){
+      var cx = xl(g, cd + .5);
+      band += '<line x1="' + cx + '" x2="' + cx + '" y1="' + LG.axis + '" y2="' + bottom + '" stroke="' + C.ink2 + '" stroke-dasharray="3 4" stroke-width="1.2"/>';
+      var ct = (S.mode === 'pin' ? 'PINNED ' : 'VS ') + fmtS(cd).toUpperCase(), ctw = ct.length * 6.6 + 14;
+      var cxl = clamp(cx - ctw / 2, g.L, g.L + g.pw - ctw);
+      band += '<rect x="' + cxl + '" y="' + (bottom + 4) + '" width="' + ctw + '" height="20" rx="6" fill="#2A2E26" stroke="rgba(255,255,255,.2)"/><text x="' + (cxl + ctw / 2) + '" y="' + (bottom + 18) + '" text-anchor="middle" fill="' + C.ink + '" font-size="10.5" font-family="Fragment Mono, monospace">' + ct + '</text>';
+    }
+  }
+
+  // hover guide
+  var hov = '';
+  if (S.hover !== null && S.hover >= w0 && S.hover <= w1 && S.hover !== S.play){
+    var hx = xl(g, S.hover + .5);
+    hov = '<line x1="' + hx + '" x2="' + hx + '" y1="' + (LG.axis - 18) + '" y2="' + bottom + '" stroke="rgba(255,255,255,.35)" stroke-width="1"/>';
+  }
+
+  // playhead
+  var ph = '', px = xl(g, S.play + .5);
+  if (S.play >= w0 && S.play <= w1){
+    var label = fmt(S.play).toUpperCase(), lw = label.length * 6.7 + 20, lx = clamp(px - lw / 2, g.L - 6, g.W - lw);
+    ph += '<rect x="' + (px - 1) + '" y="' + (LG.axis - 18) + '" width="2" height="' + (bottom - LG.axis + 18) + '" fill="url(#phg)"/>';
+    ph += '<rect x="' + (px - 14) + '" y="' + LG.axis + '" width="28" height="' + (bottom - LG.axis) + '" fill="rgba(206,255,0,.035)"/>';
+    ph += '<rect x="' + lx + '" y="2" width="' + lw + '" height="22" rx="7" fill="#CEFF00"/>';
+    ph += '<text x="' + (lx + lw / 2) + '" y="17" text-anchor="middle" fill="#0A0B09" font-size="11" font-family="Fragment Mono, monospace">' + label + '</text>';
+    ph += '<path d="M' + (px - 5) + ' 24 h10 l-5 5z" fill="#CEFF00"/>';
+  }
+
+  var H = bottom + 30;
+  svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + H);
+  svg.style.height = H + 'px';
+  svg.innerHTML = out + gaps + band + body + axis + hov + marks + ph;
+  lanesLayout = { g:g, bottom:bottom, rows:rows };
+
+  svg.setAttribute('aria-valuenow', S.play);
+  svg.setAttribute('aria-valuetext', valueText(S.play));
+}
+
+function valueText(d){
+  var evs = S.ds.byDay[d] || [];
+  var t = fmt(d) + (S.ds.has[d] ? '' : ', no snapshot');
+  if (evs.length) t += ', ' + evs.length + (evs.length === 1 ? ' change: ' : ' changes: ') + evs.map(plain).join('; ');
+  return t;
+}
+
+// lanes interaction
+(function(){
+  var svg = $('lanes'), tip = $('tip'), dragging = false;
+  function dayAt(ev){ var r = svg.getBoundingClientRect(), g = lanesLayout.g; return clamp(dFromXl(g, ev.clientX - r.left), S.w0, S.w1); }
+  svg.addEventListener('pointerdown', function(ev){
+    var r = svg.getBoundingClientRect();
+    if (ev.clientX - r.left < lanesLayout.g.L - 6) return;
+    stopReplay();
+    dragging = true; svg.setPointerCapture(ev.pointerId);
+    S.play = dayAt(ev); hideTip(); schedule();
+  });
+  svg.addEventListener('pointermove', function(ev){
+    var d = dayAt(ev), r = svg.getBoundingClientRect();
+    if (dragging){ S.play = d; schedule(); return; }
+    if (ev.clientX - r.left < lanesLayout.g.L - 6){ hideTip(); return; }
+    if (S.hover !== d){ S.hover = d; schedule(); showTip(d, ev.clientX - r.left, ev.clientY - r.top); }
+  });
+  svg.addEventListener('pointerleave', function(){ hideTip(); });
+  function up(){ if (dragging){ dragging = false; S.play = snapTo(S.play); schedule(); settle(); } }
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+
+  function showTip(d, x, y){
+    var evs = S.ds.byDay[d] || [], html = '<div class="d">' + wd(d) + ' ' + fmt(d) + '</div>';
+    if (!S.ds.has[d]) html += '<p style="margin:0;color:' + C.ink2 + '">No snapshot on this day. Click to see the last known profile.</p>';
+    else if (!evs.length) html += '<p style="margin:0;color:' + C.ink3 + '">No changes. Click to view this day.</p>';
+    else html += '<ul>' + evs.map(function(e){ return '<li><i style="background:' + C[e.k] + '"></i><span>' + sentence(e) + '</span></li>'; }).join('') + '</ul>';
+    tip.innerHTML = html;
+    var W = svg.clientWidth, tw = 260;
+    tip.style.left = clamp(x + 14, 0, W - tw) + 'px';
+    tip.style.top = Math.max(0, y - 20) + 'px';
+    tip.classList.add('on');
+  }
+  function hideTip(){ tip.classList.remove('on'); if (S.hover !== null){ S.hover = null; schedule(); } }
+
+  svg.addEventListener('keydown', function(ev){
+    var d = S.play, k = ev.key;
+    if (k === 'ArrowLeft' || k === 'ArrowDown') d -= ev.shiftKey ? 7 : 1;
+    else if (k === 'ArrowRight' || k === 'ArrowUp') d += ev.shiftKey ? 7 : 1;
+    else if (k === 'PageUp') { stepChange(-1); ev.preventDefault(); return; }
+    else if (k === 'PageDown') { stepChange(1); ev.preventDefault(); return; }
+    else if (k === 'Home') d = 0;
+    else if (k === 'End') d = LAST;
+    else return;
+    ev.preventDefault(); stopReplay();
+    setPlay(clamp(d, 0, LAST), false);
+    announceSoon();
+  });
+})();
+
+/* ================= profile ================= */
+function renderProfile(){
+  var ds = S.ds, v = viewDay(), cd = cmpDay(), st = ds.states[v], df = diff(cd, v), earlier = cd < v;
+  $('p-date').innerHTML = wd(v) + ' ' + fmt(v) + (v === LAST ? ' <span class="tag lime" style="vertical-align:middle;font-size:11px">Latest</span>' : '');
+
+  // compare control
+  [].forEach.call($('cmp').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)); });
+  $('pin-mode').textContent = S.pin === null ? 'Pinned' : 'Pinned ' + fmtS(S.pin);
+  $('pin-mode').disabled = S.pin === null;
+  $('pin-mode').title = S.pin === null ? 'Pin a date first' : '';
+
+  // missing snapshot
+  var gn = $('gap-note');
+  if (!ds.has[S.play]){
+    var p = prevSnap(S.play), n = nextSnap(S.play);
+    gn.hidden = false;
+    gn.innerHTML = '<span>No snapshot on <b style="color:var(--ink)">' + fmt(S.play) + '</b>. Showing the last known profile' + (p !== null ? ', from ' + fmtS(p) : '') + '.</span><span class="row">' +
+      (p !== null ? '<button class="btn" data-go="' + p + '">← ' + fmtS(p) + '</button>' : '') +
+      (n !== null ? '<button class="btn" data-go="' + n + '">' + fmtS(n) + ' →</button>' : '') + '</span>';
+  } else gn.hidden = true;
+
+  // summary: always told forwards in time, whichever end is pinned
+  var lo = Math.min(cd, v), hi = Math.max(cd, v), sd = diff(lo, hi), n2 = sd.events.length, chips = [];
+  function list(a){ return a.map(esc).join(', '); }
+  if (sd.tunnel) chips.push('Tunnel <b>' + [sd.tunnel[0] || 'none'].concat(sd.tunnelPath.length ? sd.tunnelPath : [sd.tunnel[1] || 'none']).map(esc).join(' → ') + '</b>');
+  if (sd.risksAdded.length) chips.push('Risk added <b>' + list(sd.risksAdded) + '</b>');
+  if (sd.risksGone.length) chips.push('Risk cleared <b>' + list(sd.risksGone) + '</b>');
+  if (sd.proxAdded.length) chips.push('New proxy <b>' + list(sd.proxAdded) + '</b>');
+  if (sd.proxGone.length) chips.push('Proxy gone <b>' + list(sd.proxGone) + '</b>');
+  if (sd.location) chips.push('Location <b>' + esc(sd.location[0].split(',')[0]) + ' → ' + esc(sd.location[1].split(',')[0]) + '</b>');
+  var head;
+  if (cd === v) head = 'This is the earliest snapshot, so there is nothing to compare it with.';
+  else if (!n2) head = 'No changes between <b>' + fmtS(lo) + '</b> and <b>' + fmt(hi) + '</b>. The profile was stable.';
+  else head = '<b>' + n2 + (n2 === 1 ? ' change' : ' changes') + '</b> between ' + fmtS(lo) + ' and ' + fmt(hi) + (chips.length ? '.' : ', but the profile ended where it started.');
+  $('summary').innerHTML = '<p class="label" style="margin-bottom:6px;color:var(--lime)">What changed</p><p class="h">' + head + '</p>' + (chips.length ? '<ul>' + chips.map(function(c){ return '<li>' + c + '</li>'; }).join('') + '</ul>' : '');
+
+  // fields
+  var cmpS = ds.states[cd], badgeNew = earlier ? 'New' : 'Gone by ' + fmtS(cd), badgeGone = earlier ? 'Gone' : 'Seen by ' + fmtS(cd);
+  function was(prop, label){
+    if (cmpS[prop] === st[prop]) return '';
+    return '<span class="was">' + (earlier ? 'Was' : 'Becomes') + ' <b>' + esc(cmpS[prop] || 'none') + '</b> on ' + fmtS(cd) + '</span>';
+  }
+  function chipsFor(kind, prop){
+    var now = st[prop], then = cmpS[prop], html = '';
+    now.forEach(function(n){ html += '<span class="chip ' + kind + '"><i></i><span>' + esc(n) + '</span>' + (then.indexOf(n) < 0 ? '<span class="badge">' + badgeNew + '</span>' : '') + '</span>'; });
+    then.forEach(function(n){ if (now.indexOf(n) < 0) html += '<span class="chip ' + kind + ' gone" title="Observed on ' + fmtS(cd) + ', not on ' + fmtS(v) + '"><i></i><span>' + esc(n) + '</span><span class="badge out">' + badgeGone + '</span></span>'; });
+    return html || '<span class="none">None observed</span>';
+  }
+  var loc = st.location || '', cc = CC[loc.split(', ')[1]] || '';
+  $('fields').innerHTML =
+    field('Tunnel operator', st.tunnel ? '<span class="big">' + esc(st.tunnel) + '</span>' + (df.tunnel ? '<span class="badge">Changed</span>' : '') : '<span class="none">None observed</span>' + (df.tunnel ? '<span class="badge">Changed</span>' : ''), was('tunnel')) +
+    field('Tunnel type', st.tunnel ? esc(TUNNEL_TYPE[st.tunnel] || 'VPN') : '<span class="none">Not applicable</span>', '') +
+    field('Location', '<span class="flag">' + cc + '</span><span class="big" style="font-size:17px">' + esc(loc) + '</span>' + (df.location ? '<span class="badge">Changed</span>' : ''), was('location')) +
+    field('Proxy services', chipsFor('proxy', 'proxies'), '') +
+    field('Risks', chipsFor('risk', 'risks'), '');
+
+  var tr = $('transient');
+  if (sd.transient.length){
+    tr.hidden = false;
+    tr.innerHTML = 'Came and went in this period: ' + sd.transient.map(function(t){ return '<b>' + esc(t.v) + '</b> (' + (t.k === 'risk' ? 'risk' : 'proxy') + ')'; }).join(', ') + '. Not in either snapshot, so it would be easy to miss.';
+  } else tr.hidden = true;
+}
+function field(label, val, extra){ return '<div class="field"><span class="label">' + label + '</span><div class="val">' + val + extra + '</div></div>'; }
+
+/* ================= change log ================= */
+function renderFilters(){
+  var ds = S.ds, n = { all:ds.events.length, risk:0, proxy:0, tunnel:0, location:0 };
+  ds.events.forEach(function(e){ n[e.k]++; });
+  $('filters').innerHTML = [['all','All'],['risk','Risks'],['proxy','Proxies'],['tunnel','Tunnel'],['location','Location']].map(function(f){
+    return '<button data-f="' + f[0] + '" aria-pressed="' + (S.filter === f[0]) + '">' + (f[0] !== 'all' ? '<i style="background:' + C[f[0]] + '"></i>' : '') + f[1] + ' <small>' + n[f[0]] + '</small></button>';
+  }).join('');
+}
+function renderFeed(){
+  var ds = S.ds, days = ds.changeDays.slice().reverse(), html = '', count = 0;
+  days.forEach(function(d){
+    var evs = ds.byDay[d].filter(function(e){ return S.filter === 'all' || e.k === S.filter; });
+    if (!evs.length) return;
+    count += evs.length;
+    html += '<div class="day" data-d="' + d + '"><button class="day-btn" data-go="' + d + '" aria-label="View ' + fmt(d) + '"><p class="dh"><span>' + wd(d) + ' ' + fmt(d) + '</span><span>' + evs.length + '</span></p></button><ul>' +
+      evs.map(function(e){ return '<li>' + glyph(e) + '<span>' + sentence(e) + '</span></li>'; }).join('') + '</ul></div>';
+  });
+  $('feed').innerHTML = html || '<p class="empty">No changes of this type in two years.</p>';
+  $('log-count').textContent = count + (count === 1 ? ' change' : ' changes');
+  markFeed(false);
+}
+function markFeed(scroll){
+  var v = viewDay(), cd = cmpDay(), lo = Math.min(cd, v), hi = Math.max(cd, v), here = null, nearest = null;
+  [].forEach.call($('feed').querySelectorAll('.day'), function(el){
+    var d = +el.dataset.d;
+    el.classList.toggle('inrange', d > lo && d <= hi);
+    el.classList.toggle('here', d === S.play);
+    if (d === S.play) here = el;
+    if (d <= S.play && nearest === null) nearest = el;
+  });
+  if (scroll){
+    var target = here || nearest, feed = $('feed');
+    if (target){
+      var top = target.offsetTop - feed.offsetTop - 8;
+      if (top < feed.scrollTop || top > feed.scrollTop + feed.clientHeight - 60) feed.scrollTo({ top:top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+}
+
+/* ================= control ================= */
+function snapTo(d){ return d; }               // the playhead may rest on a gap; the profile explains it
+function ensureVisible(){
+  var span = S.w1 - S.w0;
+  if (S.play < S.w0 || S.play > S.w1){
+    S.w0 = clamp(S.play - Math.round(span * .7), 0, LAST - span); S.w1 = S.w0 + span;
+  }
+}
+function setPlay(d, settleNow){
+  S.play = clamp(d, 0, LAST); ensureVisible(); schedule();
+  if (settleNow !== false) settle(); else settleSoon();
+}
+function stepChange(dir){
+  var days = S.ds.changeDays.filter(function(d){
+    return S.filter === 'all' || S.ds.byDay[d].some(function(e){ return e.k === S.filter; });
+  });
+  var t = null;
+  if (dir < 0){ for (var i = days.length - 1; i >= 0; i--) if (days[i] < S.play){ t = days[i]; break; } }
+  else { for (i = 0; i < days.length; i++) if (days[i] > S.play){ t = days[i]; break; } }
+  if (t !== null){ setPlay(t); announceSoon(); }
+}
+
+var raf = 0;
+function schedule(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; draw(); }); }
+function draw(){
+  renderOverview(); renderLanes(); renderProfile(); renderStats(); markFeed(false);
+  $('jump').value = iso(S.play);
+  $('prev').disabled = !S.ds.changeDays.some(function(d){ return d < S.play; });
+  $('next').disabled = !S.ds.changeDays.some(function(d){ return d > S.play; });
+  [].forEach.call($('zoom').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(+b.dataset.span === S.w1 - S.w0 + 1)); });
+}
+var settleT = 0;
+function settleSoon(){ clearTimeout(settleT); settleT = setTimeout(settle, 350); }
+function settle(){ markFeed(true); writeHash(); }
+
+var annT = 0;
+function announceSoon(){ clearTimeout(annT); annT = setTimeout(function(){ $('announce').textContent = 'Viewing ' + valueText(S.play) + '.'; }, 450); }
+
+/* replay: walk the playhead through every change inside the window */
+var replayT = 0;
+function stopReplay(){ if (replayT){ clearInterval(replayT); replayT = 0; $('play').querySelector('span').textContent = 'Replay'; $('play').querySelector('svg').innerHTML = '<path d="M7 5v14l12-7z"/>'; } }
+$('play').addEventListener('click', function(){
+  if (replayT){ stopReplay(); return; }
+  var days = S.ds.changeDays.filter(function(d){ return d >= S.w0 && d <= S.w1; });
+  if (!days.length) return;
+  if (S.mode === 'd30' || S.mode === 'prev') S.mode = 'prev';
+  var i = 0; setPlay(days[0]);
+  $('play').querySelector('span').textContent = 'Pause'; $('play').querySelector('svg').innerHTML = '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>';
+  replayT = setInterval(function(){
+    i++;
+    if (i >= days.length){ stopReplay(); return; }
+    setPlay(days[i]);
+  }, 900);
+});
+
+/* ================= wiring ================= */
+document.addEventListener('click', function(ev){
+  var t = ev.target.closest('[data-go]');
+  if (t){ stopReplay(); setPlay(+t.dataset.go); announceSoon(); return; }
+  t = ev.target.closest('[data-ds]');
+  if (t){ stopReplay(); loadDataset(t.dataset.ds); return; }
+  t = ev.target.closest('[data-span]');
+  if (t){
+    var span = +t.dataset.span;
+    S.w0 = clamp(S.play - Math.round(span * .7), 0, LAST - span + 1); S.w1 = Math.min(LAST, S.w0 + span - 1);
+    schedule(); return;
+  }
+  t = ev.target.closest('[data-mode]');
+  if (t && !t.disabled){ S.mode = t.dataset.mode; schedule(); settle(); return; }
+  t = ev.target.closest('[data-f]');
+  if (t){ S.filter = t.dataset.f; renderFilters(); renderFeed(); markFeed(true); return; }
+});
+$('prev').addEventListener('click', function(){ stopReplay(); stepChange(-1); });
+$('next').addEventListener('click', function(){ stopReplay(); stepChange(1); });
+$('pin').addEventListener('click', function(){ S.pin = viewDay(); S.mode = 'pin'; schedule(); settle(); $('announce').textContent = 'Pinned ' + fmt(S.pin) + '. Move the playhead to compare.'; });
+$('jump').min = iso(0); $('jump').max = iso(LAST);
+$('jump').addEventListener('change', function(){
+  if (!this.value) return;
+  var d = dayOf(this.value); if (isNaN(d)) return;
+  stopReplay(); setPlay(clamp(d, 0, LAST)); announceSoon();
+});
+
+function loadDataset(k){
+  S.ds = DATA[k]; S.play = LAST; S.w0 = LAST - 89; S.w1 = LAST; S.pin = null; S.mode = 'd30'; S.filter = 'all';
+  renderSamples(); renderHeader(); renderFilters(); renderFeed(); schedule(); settle();
+}
+
+function writeHash(){
+  var h = '#ip=' + S.ds.key + '&date=' + iso(S.play) + (S.pin !== null ? '&pin=' + iso(S.pin) : '');
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+function readHash(){
+  var q = {}; location.hash.slice(1).split('&').forEach(function(p){ var kv = p.split('='); if (kv[0]) q[kv[0]] = decodeURIComponent(kv[1] || ''); });
+  if (q.ip && DATA[q.ip]) S.ds = DATA[q.ip];
+  if (q.date){ var d = dayOf(q.date); if (!isNaN(d)) S.play = clamp(d, 0, LAST); }
+  if (q.pin){ var p = dayOf(q.pin); if (!isNaN(p)){ S.pin = clamp(p, 0, LAST); S.mode = 'pin'; } }
+  ensureVisible();
+}
+
+var rT = 0;
+window.addEventListener('resize', function(){ clearTimeout(rT); rT = setTimeout(schedule, 60); });
+
+readHash();
+renderSamples(); renderHeader(); renderFilters(); renderFeed();
+draw();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+})();
+</script>
+<script src="../../../assets/js/events.js" defer></script>
+</body>
+</html>

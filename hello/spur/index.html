@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script defer src="https://irina-umami.vercel.app/script.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<script defer src="https://irina-umami.vercel.app/recorder.js" data-website-id="30698fde-08a5-4b2d-aa88-848e842806e2"></script>
+<title>Irina Csapo for Spur — What Changed, and When?</title>
+<meta name="description" content="A timeline concept for Spur's IP profile: see two years of changes at a glance, and view any IP as it was on any day.">
+<link rel="shortcut icon" href="../../assets/images/5eb585a77fc0256e26aa1c03_favicon_32x32px_v3.png" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irinacsapo.co.uk/hello/spur/">
+<meta property="og:site_name" content="Irina Csapo">
+<meta property="og:title" content="Irina Csapo for Spur — What Changed, and When?">
+<meta property="og:description" content="A timeline concept for exploring how an IP address changes over time.">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://irinacsapo.co.uk/hello/spur/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0B09;
+    --panel:#111310;
+    --line:rgba(255,255,255,.09);
+    --ink:#F3F5EF;     /* 18.0:1 on --bg */
+    --ink2:#B0B5A9;    /*  9.4:1 on --bg */
+    --ink3:#8A9083;    /*  6.0:1 on --bg */
+    --lime:#CEFF00;    /* Spur's lime. 16.8:1 on --bg */
+    --risk:#FF6B57; --tunnel:#FFC247; --proxy:#3FD8C6; --loc:#B7AAFF;
+    --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'Fragment Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--bg)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(206,255,0,.08),transparent 60%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/22px 22px,var(--bg)}
+  a{color:var(--lime);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .col{max-width:760px}
+  p{text-wrap:pretty}
+
+  .topbar{border-bottom:1px solid var(--line);font-size:14px}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+  .topbar nav{display:flex;gap:22px;flex-wrap:wrap}
+  .topbar nav a{color:var(--ink2);text-decoration:none}
+  .topbar nav a:hover{color:var(--ink)}
+  .topbar p{margin:0;color:var(--ink3)}
+  .topbar p b{color:var(--ink);font-weight:500}
+
+  header.hero{padding:88px 0 56px}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
+  h1{font-size:clamp(44px,7vw,92px);font-weight:300;letter-spacing:-.035em;line-height:.98;margin:0 0 26px}
+  h1 em{font-style:normal;color:var(--lime)}
+  .lead{font-size:clamp(18px,2vw,22px);line-height:1.5;color:var(--ink2);max-width:720px;margin:0 0 32px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;text-decoration:none;font-size:15.5px;font-weight:500;border:1px solid rgba(255,255,255,.18);color:var(--ink)}
+  .btn.primary{background:var(--lime);color:#0A0B09;border-color:var(--lime)}
+  .btn:hover{filter:brightness(1.08)}
+
+  .frame{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 40px 120px -50px rgba(206,255,0,.25)}
+  .frame-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink3)}
+  .frame-bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
+  .frame-bar span{margin-left:8px}
+  .frame-bar a{margin-left:auto;font-size:13px}
+  .frame iframe{display:block;width:100%;height:1500px;border:0}
+  @media (max-width:820px){ .frame{display:none} }
+
+  section{padding:80px 0;border-top:1px solid var(--line)}
+  .num{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
+  h2{font-size:clamp(30px,3.6vw,44px);font-weight:300;letter-spacing:-.02em;line-height:1.1;margin:0 0 24px}
+  h3{font-size:20px;font-weight:500;letter-spacing:-.01em;margin:40px 0 10px}
+  .soft{color:var(--ink2)}
+  b,strong{font-weight:500;color:var(--ink)}
+
+  .brief{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+  .brief div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel)}
+  .brief p{margin:0}
+  .brief .k{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin-bottom:8px}
+
+  .parts{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .parts li{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel)}
+  .parts .k{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.08em}
+  .parts h3{margin:8px 0 8px;font-size:18px}
+  .parts p{margin:0;font-size:15.5px;color:var(--ink2)}
+
+  .decision{display:grid;grid-template-columns:240px 1fr;gap:28px;padding:30px 0;border-bottom:1px solid var(--line)}
+  .decision:first-of-type{border-top:1px solid var(--line);margin-top:28px}
+  .decision h3{margin:0;font-size:20px}
+  .decision p{margin:0 0 12px;color:var(--ink2)}
+  .decision p:last-child{margin-bottom:0}
+
+  .key{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 0;font-size:14.5px;color:var(--ink2)}
+  .key span{display:inline-flex;align-items:center;gap:8px}
+  .key i{width:10px;height:10px;border-radius:50%}
+
+  .scale{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  .scale div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel)}
+  .scale .n{font-size:48px;font-weight:300;letter-spacing:-.03em;line-height:1}
+  .scale .n small{font-size:15px;color:var(--ink3);letter-spacing:0;margin-left:6px}
+  .scale p{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+  .scale .ip{font-family:var(--mono);font-size:12.5px;color:var(--ink3);margin:0 0 10px}
+
+  ul.clean{padding-left:20px;margin:0}
+  ul.clean li{margin:0 0 12px;color:var(--ink2)}
+
+  footer{border-top:1px solid var(--line);padding:72px 0 60px}
+  footer h2{margin-bottom:12px}
+  footer p{color:var(--ink2)}
+  .legal{font-size:13px;color:var(--ink3)!important;margin-top:30px}
+
+  @media (max-width:820px){
+    .wrap{padding:0 20px}
+    header.hero{padding:56px 0 40px}
+    section{padding:60px 0}
+    .brief,.scale{grid-template-columns:1fr}
+    .decision{grid-template-columns:1fr;gap:10px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <p><b>Irina Csapo</b> for Spur</p>
+    <nav aria-label="On this page">
+      <a href="#concept">Concept</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#scale">Scale</a>
+      <a href="#next">Next</a>
+      <a href="#tools">Tools and AI</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Design task · IP profile timeline</p>
+    <h1>What changed,<br>and <em>when?</em></h1>
+    <p class="lead">An IP address doesn't stay the same. Its tunnel operator changes, proxy services come and go, and risks appear and clear. This concept shows two years of that at a glance, and lets an analyst step to any day to see the IP exactly as Spur saw it then.</p>
+    <div class="btns">
+      <a class="btn primary" href="prototype/" data-ev="prototype-open" data-ev-place="hero">Open the prototype</a>
+      <a class="btn" href="#decisions">Read the decisions</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" aria-label="Live prototype">
+  <div class="frame">
+    <div class="frame-bar"><i></i><i></i><i></i><span>IP timeline, live prototype</span><a href="prototype/" data-ev="prototype-open" data-ev-place="frame">Open full screen</a></div>
+    <iframe src="prototype/" title="IP timeline prototype" loading="lazy"></iframe>
+  </div>
+</div>
+
+<section id="concept" style="margin-top:80px">
+  <div class="wrap">
+    <div class="col">
+      <p class="num">01 · The brief</p>
+      <h2>Two jobs, one screen.</h2>
+      <p class="soft">The brief asks for two things that pull in different directions. One is a summary: tell me what changed without making me read everything. The other is precision: take me to one exact day. I wanted a single timeline that does both, so moving between them is one gesture rather than two tools.</p>
+    </div>
+    <div class="brief">
+      <div><p class="k">Spot the change</p><p>"Quickly identify key changes that have occurred on the IP over time." New risks, cleared risks, new proxy services, a different tunnel operator.</p></div>
+      <div><p class="k">Travel in time</p><p>"Navigate to any date within the past two years and view the IP profile as it appeared on that date." Knowing that some dates have no data.</p></div>
+    </div>
+
+    <ol class="parts">
+      <li><span class="k">01</span><h3>The two-year map</h3><p>A heat map of changes per week, one row per kind of intelligence. Busy weeks glow. Weeks with no data are hatched. The lime window on it is what the lanes below show.</p></li>
+      <li><span class="k">02</span><h3>The lanes</h3><p>Every risk, proxy service, tunnel operator and location drawn as a bar for as long as it was observed. Where a bar starts, something arrived. Where it ends, something left.</p></li>
+      <li><span class="k">03</span><h3>The playhead</h3><p>Drag it, click a day, use the keyboard or pick a date. The profile below always shows the IP as it was on that day.</p></li>
+      <li><span class="k">04</span><h3>The profile and its diff</h3><p>The profile is compared with another date, so anything new or gone is labelled on the field itself, with a one-line summary above.</p></li>
+      <li><span class="k">05</span><h3>The change log</h3><p>The same history as text, newest first and filterable. Clicking a day moves the playhead there. It also makes the chart's content available to screen readers.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="wrap">
+    <div class="col">
+      <p class="num">02 · Decisions</p>
+      <h2>Each choice, and why I made it.</h2>
+    </div>
+
+    <div class="decision">
+      <h3>Draw what was true, not only what happened.</h3>
+      <div>
+        <p>A list of events tells you that Automated Scraping was added on 15 November and removed on 26 November. You have to work out for yourself that it was active for eleven days, and that it overlapped with Callback Proxy. A bar shows both at once.</p>
+        <p>The events are still there. They're markers at the ends of the bars: a filled dot when something is first observed, a hollow ring when it's no longer seen, a diamond when one value replaces another.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <h3>Open on an answer, not a blank chart.</h3>
+      <div>
+        <p>The page loads comparing the latest snapshot with 30 days earlier, so the first thing you read is the brief's whole story: tunnel operator Mullvad, then ExpressVPN, then NordVPN, two new proxy services and two new risks.</p>
+        <p>You can compare with the previous snapshot instead, or pin any date and move the playhead away from it. The pinned date and the stretch between the two dates are drawn on the lanes, so it's always clear what is being compared.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <h3>Show what came and went.</h3>
+      <div>
+        <p>A diff between two dates misses anything that started and stopped in between. In the brief's data, Automated Scraping appeared and cleared inside the last month, so a straight before-and-after comparison would hide it completely.</p>
+        <p>The profile has a separate line for these: "came and went in this period". For fraud and abuse work, a risk that flared and stopped can be the most interesting thing on the page.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <h3>Draw missing data. Never smooth it over.</h3>
+      <div>
+        <p>Days without a snapshot are hatched on both the map and the lanes. The playhead can stop on one, and the profile then says plainly: no snapshot on this day, showing the last known profile and the date it comes from, with buttons to jump either side.</p>
+        <p>Coverage is also one of the four figures at the top. If an analyst is going to rely on "nothing changed", they should know whether that's because nothing did or because nobody looked.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <h3>Risks first, and one colour per kind.</h3>
+      <div>
+        <p>The lanes run risks, tunnel operator, proxy services, location. Risks come first because they're what an analyst acts on. Each kind keeps its colour on the map, the lanes, the profile and the log, so you can follow it across the page:</p>
+        <p class="key"><span><i style="background:var(--risk)"></i>Risks</span><span><i style="background:var(--tunnel)"></i>Tunnel operator</span><span><i style="background:var(--proxy)"></i>Proxy services</span><span><i style="background:var(--loc)"></i>Location</span></p>
+        <p style="margin-top:14px">Spur's lime is kept for one job: showing where you are. That means the playhead, the zoom window and the comparison. My first version also used lime for tunnel operators, and the playhead got lost among them, so I moved tunnels to amber.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <h3>Darker and more graphic than today's app.</h3>
+      <div>
+        <p>Spur's current product is light, quiet and tabular. You asked for something more visual, so this takes its direction from spur.us instead: near-black, lime, a monospace for labels and dates, and a dotted grid behind everything.</p>
+        <p>The type is Geist with Fragment Mono. Fragment Mono is what spur.us uses for labels. Its headings are set in KMR Apparat, a commercial typeface I don't have a licence for, so Geist stands in for it.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <h3>Works without a mouse.</h3>
+      <div>
+        <p>The timeline is a single slider for assistive technology. Arrow keys move a day, Shift and an arrow moves a week, and Page Up and Page Down jump to the previous or next change. Each move announces the date and what changed on it.</p>
+        <p>The URL keeps the IP, the date and any pinned date, so "look at this IP on 20 November" can be sent as a link. All text meets WCAG AA contrast against the dark panels, and colour is never the only cue: every bar sits in a named row.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scale">
+  <div class="wrap">
+    <div class="col">
+      <p class="num">03 · Scale</p>
+      <h2>From three changes to hundreds.</h2>
+      <p class="soft">The brief warns that some IPs have hundreds of changes in two years and others very few. I wanted to see the design hold at both ends, so the prototype has three sample IPs. The busy and quiet ones are generated, but they follow the same rules as the brief's data.</p>
+    </div>
+    <div class="scale">
+      <div><p class="ip">192.0.2.88</p><p class="n">3<small>changes</small></p><p>Quiet. A long gap in coverage matters more here than the changes do, and it's the first thing you see.</p></div>
+      <div><p class="ip">203.0.113.42</p><p class="n">35<small>changes</small></p><p>The brief's IP: its seven dated entries, plus two years of earlier history I made up to lead into them.</p></div>
+      <div><p class="ip">198.51.100.23</p><p class="n">227<small>changes</small></p><p>A residential proxy exit. The map shows where the activity is, and the window lets you zoom into a month without losing your place.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap"><div class="col">
+    <p class="num">04 · Next</p>
+    <h2>What I'd test first, and what I'd build next.</h2>
+    <h3>With analysts, before anything else</h3>
+    <ul class="clean">
+      <li><b>Do bars read as state?</b> Show the lanes to five analysts and ask what was true on a given date. If they read the bars as events, the core idea needs rethinking.</li>
+      <li><b>Is 30 days the right default comparison?</b> An analyst investigating a fraud spike might want "since the incident" instead, which is what pinning is for. Watching how often people pin would tell us.</li>
+      <li><b>Which changes are key?</b> The brief says "key changes". Right now every change has equal weight. I'd want to learn from analysts whether a new risk always matters more than a proxy service coming and going.</li>
+    </ul>
+    <h3>Next to design</h3>
+    <ul class="clean">
+      <li><b>Significance.</b> A "key changes only" filter, once we know what key means, so the busy IP's 227 changes become the twenty worth reading.</li>
+      <li><b>Collapsing quiet rows.</b> On the busy IP the proxy lane can grow to fourteen rows. Rows with nothing active in the window could fold into one summary row.</li>
+      <li><b>Watching an IP.</b> "Tell me when this changes" turns the timeline into an alert, which is probably how most analysts would meet it.</li>
+      <li><b>The same view for an ASN.</b> Whole ranges change together. Seeing a tunnel operator take over half an ASN in a week would be a strong signal.</li>
+    </ul>
+  </div></div>
+</section>
+
+<section id="tools">
+  <div class="wrap"><div class="col">
+    <p class="num">05 · Tools and AI</p>
+    <h2>What I used, and where I overruled it.</h2>
+    <p class="soft"><b>Claude Code</b> (Anthropic's Claude) did most of the building. I gave it the brief, screenshots of Spur's current product, the dashboards I'd collected for inspiration and the direction to break from the current app and use Spur's lime. It sampled the colours and type from spur.us, generated the sample data and wrote the prototype in plain HTML, CSS and JavaScript, then checked the contrast of every colour pair.</p>
+    <p class="soft"><b>GitHub</b> hosts it as part of my portfolio, through GitHub Pages. There's no framework and no build step, so the prototype is one file anyone at Spur can read.</p>
+    <h3>What I changed or rejected</h3>
+    <ul class="clean">
+      <li><b>Lime for everything.</b> The first version coloured tunnel operators lime too, and the playhead disappeared among them. Lime now means only "where you are".</li>
+      <li><b>A summary that read backwards.</b> With a pinned date later than the playhead, the summary said things like "proxy later lost". It now always tells the story forwards in time, whichever end is pinned.</li>
+    </ul>
+  </div></div>
+</section>
+
+<section id="limits">
+  <div class="wrap"><div class="col">
+    <p class="num">Offered as seen</p>
+    <h2>What this isn't.</h2>
+    <ul class="clean">
+      <li><b>It isn't validated.</b> No analysts have used it yet. The questions above are where I'd start.</li>
+      <li><b>The data is fictional.</b> The IPs are from ranges reserved for documentation, and the service and risk names are illustrative. Every association between them is invented, as the brief asks.</li>
+      <li><b>It isn't Spur's product.</b> It borrows Spur's colour and tone for the pitch, but it isn't built on Spur's taxonomy or API, and it doesn't use Spur's logo.</li>
+      <li><b>Accessibility is designed in but not audited.</b> Contrast is checked and the timeline works from the keyboard. It hasn't been tested with a screen reader user.</li>
+    </ul>
+  </div></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><div class="col">
+    <h2>Thank you for reading.</h2>
+    <p>I'd love to talk it through, especially the parts you'd do differently.</p>
+    <p><a href="mailto:hello@irinacsapo.co.uk?subject=Spur%20design%20task" data-ev="email-click" data-ev-place="footer">hello@irinacsapo.co.uk</a> · <a href="https://irinacsapo.co.uk" target="_blank" rel="noopener">irinacsapo.co.uk</a></p>
+    <p class="legal">© Irina Csapo 2026. Shared for an application to Spur. Not licensed for use or reproduction.</p>
+  </div></div>
+</footer>
+
+<script src="../../assets/js/events.js" defer></script>
+</body>
+</html>
