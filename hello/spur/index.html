@@ -61,6 +61,7 @@
   .btn.primary{background:var(--lime);color:#0A0B09;border-color:var(--lime)}
   .btn:hover{filter:brightness(1.08)}
 
+  .wide{padding:0 24px}
   .frame{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 40px 120px -50px rgba(206,255,0,.25)}
   .frame-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink3)}
   .frame-bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
@@ -150,10 +151,10 @@
   </div>
 </header>
 
-<div class="wrap" aria-label="Live prototype">
+<div class="wide" aria-label="Live prototype">
   <div class="frame">
     <div class="frame-bar"><i></i><i></i><i></i><span>IP timeline, live prototype</span><a href="prototype/" target="_blank" rel="noopener" data-ev="prototype-open" data-ev-place="frame">Open in a new tab <span aria-hidden="true">↗</span></a></div>
-    <iframe src="prototype/" title="IP timeline prototype" loading="lazy"></iframe>
+    <iframe id="proto" src="prototype/" title="IP timeline prototype" loading="lazy"></iframe>
   </div>
 </div>
 
@@ -318,5 +319,19 @@
 </footer>
 
 <script src="../../assets/js/events.js" defer></script>
+<script>
+/* Size the embedded prototype to its own content, so it never scrolls inside the page. */
+(function () {
+  var f = document.getElementById('proto'); if (!f) return;
+  function fit() {
+    try { var app = f.contentDocument.querySelector('.app'); var h = app ? Math.ceil(app.getBoundingClientRect().height) : 0; if (h > 200) f.style.height = h + 'px'; } catch (e) {}
+  }
+  f.addEventListener('load', function () {
+    fit();
+    try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {}
+  });
+  window.addEventListener('resize', fit);
+})();
+</script>
 </body>
 </html>
