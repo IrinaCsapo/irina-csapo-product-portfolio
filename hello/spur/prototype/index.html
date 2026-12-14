@@ -143,6 +143,9 @@
   .profile{padding:20px 22px 22px}
   .p-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
   .p-date{font-size:28px;font-weight:300;letter-spacing:-.015em;margin:2px 0 0}
+  .p-date-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .btn.sm{height:32px;padding:0 11px;font-size:12.5px;gap:6px}
+  .btn.sm svg{width:15px;height:15px}
   .cmp{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
   .cmp .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
   .gap-note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed rgba(255,255,255,.22);background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;color:var(--ink2)}
@@ -312,7 +315,10 @@
         <div class="p-head">
           <div>
             <p class="label" id="p-title">IP profile as seen on</p>
-            <p class="p-date" id="p-date"></p>
+            <div class="p-date-row">
+              <p class="p-date" id="p-date"></p>
+              <button class="btn sm" id="copy-link" data-ev="copy-link" data-ev-place="profile" title="Copy a link to this IP on this date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy link</span></button>
+            </div>
           </div>
           <div class="cmp">
             <span class="label" id="cmp-label">Compare with</span>
@@ -323,7 +329,6 @@
                 <button data-mode="pin" id="pin-mode">Pinned</button>
               </div>
               <button class="btn" id="pin" data-ev="pin-date" data-ev-place="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>Pin this date</span></button>
-              <button class="btn" id="copy-link" data-ev="copy-link" data-ev-place="profile" title="Copy a link to this IP on this date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy link</span></button>
             </div>
           </div>
         </div>
