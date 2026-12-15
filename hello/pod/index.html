@@ -253,7 +253,6 @@
     <div class="col">
       <div class="decision"><h3>Answer the worries first</h3><p>Before any form: what they'll see, whose login it is, and how to take it back.</p></div>
       <div class="decision"><h3>One question: Household or Guest</h3><p>Guest access ends on its own, so nobody has to remember last March's visitor.</p></div>
-      <div class="decision"><h3>Email or mobile, one field</h3><p>Type what you know. It never reveals whether someone already uses Pod.</p></div>
       <div class="decision"><h3>A note for the house rules</h3><p>"Plug in after 9pm" is the most useful thing an owner can say. No setting captures it.</p></div>
     </div>
   </div>
@@ -275,9 +274,7 @@
     <div class="col">
       <div class="decision"><h3>Ask for the car, don't assume it</h3><p>Nothing is pre-ticked. A one-night guest can skip it, and the plan says it's an estimate.</p></div>
       <div class="decision"><h3>Honest about whose electricity</h3><p>Sun can see how much is used. The recipient never sees Sun's tariff.</p></div>
-      <div class="decision"><h3>A smaller app for a smaller role</h3><p>Three tabs, nothing greyed out. Made for them, not borrowed.</p></div>
       <div class="decision"><h3>Their schedule, not Sun's</h3><p>"It won't change anything for Sun." One line removes the fear of breaking someone's morning.</p></div>
-      <div class="decision"><h3>One charger, two cars</h3><p>See whose car is on it, until when, and get told when it's free.</p></div>
     </div>
   </div>
 </section>
@@ -287,7 +284,7 @@
     <div class="col">
       <p class="num">04 · The predicted schedule</p>
       <h2>"Will I be ready?" at a glance.</h2>
-      <p class="soft">A recipient didn't choose smart charging. The first thing they see is a car plugged in and not charging. So the plan leads with one bar, and the detail waits until asked.</p>
+      <p class="soft">A recipient didn't choose smart charging. They see a car plugged in and not charging. So the plan leads with one bar.</p>
     </div>
     <figure class="fig" aria-label="The charging plan, recreated from the prototype">
       <p class="cap">Tonight's plan · Kia Niro EV · ready by 07:00 at 80%</p>
@@ -308,7 +305,6 @@
     </figure>
     <div class="col">
       <div class="decision"><h3>Lead with the margin</h3><p>"50 min to spare" is what a nervous first-timer needs to read.</p></div>
-      <div class="decision"><h3>Plain words</h3><p>"Waiting for cheaper energy." "Paused for the grid." No jargon.</p></div>
       <div class="decision"><h3>Always a way out</h3><p>Unplug any time and keep what's charged.</p></div>
     </div>
     <div class="strip" tabindex="0" role="region" aria-label="The plan, expanded">
@@ -330,10 +326,8 @@
       <figure><img src="img/o-revoke.webp" width="780" height="1688" loading="lazy" alt="Remove Alex's access confirmation sheet with a switch, on by default, to let tonight's charge finish."><figcaption><b>Removing access</b>Tonight's charge still finishes.</figcaption></figure>
     </div>
     <div class="col">
-      <div class="decision"><h3>Show the cost to whoever pays</h3><p>Each person's energy, priced on the owner's own rate.</p></div>
       <div class="decision"><h3>Never strand someone</h3><p>If they're charging, tonight's charge finishes by default.</p></div>
       <div class="decision"><h3>Say it ended, not why</h3><p>Some removals aren't friendly. I'd check the wording with safeguarding.</p></div>
-      <div class="decision"><h3>Undo, not a second confirm</h3><p>Removal is instant, with Undo for a few seconds.</p></div>
     </div>
   </div>
 </section>
@@ -343,25 +337,16 @@
     <div class="col">
       <p class="num">06 · Delight</p>
       <h2>Small moments that feel like Pod.</h2>
-      <p class="soft">Pod's brand is playful, and the app barely uses it. Sharing is a warm feature, so it's a good place to start.</p>
+      <p class="soft">Pod's brand is playful, and the app barely uses it. Sharing is a good place to start.</p>
       <div class="delight">
         <p class="k">In the prototype</p>
         <ul>
           <li><b>The key card</b> flies off and lands stamped "Sent".</li>
-          <li><b>The taped note</b> carries the owner's house rules.</li>
           <li><b>Expressive headlines</b>, four words or fewer, ending in a full stop.</li>
           <li><b>Cut-paper confetti</b> on the first plug-in only, and never with reduced motion on.</li>
         </ul>
       </div>
-      <div class="delight" style="background:#DFF1F2">
-        <p class="k" style="color:var(--navy)">What I'd suggest next</p>
-        <ul>
-          <li><b>Tell the owner</b> when the first charge works.</li>
-          <li><b>A household week</b>: miles charged together, not a bill.</li>
-          <li><b>A QR code on the charger</b> for the visitor in the driveway.</li>
-          <li><b>A wallet pass</b> for weekend guests, instead of an app.</li>
-        </ul>
-      </div>
+</div>
     </div>
   </div>
 </section>
@@ -386,7 +371,6 @@
       <div>
         <h3>Questions I'd ask</h3>
         <ul>
-          <li>Who's really asking: couples, families, housemates, visitors?</li>
           <li>What does each side fear: a bill, losing control, being unwelcome?</li>
           <li>Who is the customer once two people share a charger?</li>
         </ul>
@@ -396,14 +380,12 @@
         <ul>
           <li>How many support contacts come from shared households.</li>
           <li>Whether the charger can tell which car is plugged in.</li>
-          <li>How smart charging and solar behave for someone else's session.</li>
         </ul>
       </div>
       <div>
         <h3>Working with PMs</h3>
         <ul>
-          <li>Success measures before designs: invites accepted, first charge within 7 days, fewer shared-login calls.</li>
-          <li>One shared list of open questions.</li>
+          <li>Agree success measures before designs.</li>
           <li>Ship Household and Guest first. Add permissions only if needed.</li>
         </ul>
       </div>
@@ -411,7 +393,6 @@
         <h3>Working with developers</h3>
         <ul>
           <li>In at the start, not at handoff. Who owns a session shapes the UI.</li>
-          <li>Components named to match the code.</li>
           <li>Pair on edge states, and review on device each week.</li>
         </ul>
       </div>
@@ -430,10 +411,8 @@
       <thead><tr><th scope="col">When</th><th scope="col">Method</th><th scope="col">What it answers</th></tr></thead>
       <tbody>
         <tr><td><b>Before design</b></td><td>Interviews with 5 to 8 multi-driver households</td><td>How sharing works today</td></tr>
-        <tr><td><b>Early concepts</b></td><td>Low-fidelity tests of Household or Guest</td><td>Is one choice enough?</td></tr>
         <tr><td><b>Prototype</b></td><td>Owner and recipient tested together</td><td>Does the handover work?</td></tr>
         <tr><td><b>Prototype</b></td><td>Comprehension test of the plan</td><td>Can a first-timer say when they'll be ready?</td></tr>
-        <tr><td><b>Beta</b></td><td>Two-week diary study, ten households</td><td>What happens on night three?</td></tr>
         <tr><td><b>After launch</b></td><td>Funnel, support tags, one in-app question</td><td>Did shared-login calls fall?</td></tr>
       </tbody>
     </table>
@@ -451,7 +430,6 @@
         <li><b>Secondary text is Gun metal</b> (6.1:1), not the app's #8B8B8F (3.0:1).</li>
         <li><b>Lime never carries text on white</b>, where it reaches only 1.6:1.</li>
         <li><b>The fonts are used by name, not hosted</b>, because they're licensed to Pod. Elsewhere, Figtree stands in.</li>
-        <li><b>The illustrations are mine</b>, in the cut-paper style. Production would use Pod's library.</li>
       </ul>
     </div>
     <div class="tokens" aria-label="Colour tokens used">
@@ -470,9 +448,7 @@
       <h3>How I'd structure the Figma file</h3>
       <ul class="clean">
         <li><b>Pages in reading order:</b> Cover, Research, Flows, Screens, Components, Prototype, Handoff.</li>
-        <li><b>Owner and recipient flows</b> in two lanes, so the handover shows.</li>
         <li><b>New components only where none exist:</b> Key card, Person row, Schedule bar, Note.</li>
-        <li><b>Library variables throughout</b>, with notes beside each screen.</li>
       </ul>
     </div>
   </div>
@@ -485,10 +461,8 @@
       <h2>What I'd add next.</h2>
       <ul class="clean">
         <li><b>Turn-taking.</b> The app decides who charges first.</li>
-        <li><b>Cost sharing.</b> A monthly summary per person.</li>
         <li><b>Accessibility on device.</b> VoiceOver, TalkBack and large text.</li>
         <li><b>Safety review.</b> Charger access reveals when someone is home.</li>
-        <li><b>Two Pod homes.</b> A switcher for people with both.</li>
       </ul>
     </div>
   </div>
@@ -500,7 +474,7 @@
       <p class="num">11 · Tools and AI</p>
       <h2>What I used, and where I overruled it.</h2>
       <p class="soft">I read the brief and app screens in Figma, and Pod's guidelines in Lingo. I used Claude Code to pull the Figma variables, check contrast and build the clickable prototype.</p>
-      <p class="soft">The decisions are mine: the three moments, one Household-or-Guest question, letting tonight's charge finish. Where drafts used the low-contrast grey, or gave recipients the owner's full app, I overruled them.</p>
+      <p class="soft">The decisions are mine. Where drafts used the low-contrast grey, or gave recipients the owner's full app, I overruled them.</p>
     </div>
   </div>
 </section>
