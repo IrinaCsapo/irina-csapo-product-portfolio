@@ -96,9 +96,10 @@
   .tag{display:inline-block;background:var(--lime);color:#000;font-size:13px;font-weight:800;letter-spacing:.06em;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:3px}
 
   /* Screen strips */
-  .strip{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 18px;margin-top:28px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  .strip figure{margin:0;flex:0 0 270px;scroll-snap-align:start}
-  .strip img{display:block;width:270px;height:auto;filter:drop-shadow(0 18px 30px rgba(22,62,76,.18))}
+  /* Phones share the row instead of overflowing it; extra padding keeps the shadows from being clipped */
+  .strip{display:flex;gap:22px;overflow-x:auto;padding:12px 28px 44px;margin:28px -28px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .strip figure{margin:0;flex:1 1 0;min-width:220px;max-width:300px;scroll-snap-align:start}
+  .strip img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(22,62,76,.18))}
   .strip figcaption{font-size:17px;line-height:1.45;color:var(--ink2);margin-top:14px}
   .strip figcaption b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
 
