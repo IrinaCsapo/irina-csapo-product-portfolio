@@ -210,6 +210,8 @@ button{font:inherit;color:inherit}
 .busy{background:var(--container);border-radius:var(--r-md);box-shadow:inset 0 0 0 2px var(--gold);padding:16px;margin-bottom:16px}
 
 /* Sheet */
+/* Redraws of something already on screen must not replay its entrance */
+.still{animation:none!important}
 .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20;animation:fade .2s ease}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:20px 20px 0 0;padding:10px 16px 34px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
 .sheet .grab{width:36px;height:5px;border-radius:3px;background:#BDB6AD;margin:0 auto 14px}
@@ -639,7 +641,11 @@ let lastScreen = null;
 function render(focusSel) {
   // Keep the scroll position when redrawing the same screen, so taps don't jump to the top.
   const prev = $screen.querySelector('.scroll');
-  const keepTop = prev && lastScreen === S.screen ? prev.scrollTop : 0;
+  const sameScreen = lastScreen === S.screen;
+  const keepTop = prev && sameScreen ? prev.scrollTop : 0;
+  const hadSheet = !!$screen.querySelector('.sheet');
+  const sheetTop = hadSheet ? $screen.querySelector('.sheet').scrollTop : 0;
+  const hadToast = $screen.querySelector('.toast')?.textContent || null;
   lastScreen = S.screen;
   $screen.innerHTML = screens[S.screen]() + (S.sheet ? sheets[S.sheet]() : '') +
     (S.toast ? `<div class="toast" role="status"><span>${S.toast.text}</span>${S.toast.undo ? '<button data-act="undo">Undo</button>' : ''}</div>` : '') +
@@ -648,6 +654,10 @@ function render(focusSel) {
   document.querySelectorAll('#scenes button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.scene === S.scene)));
   renderStates();
   const next = $screen.querySelector('.scroll'); if (next) next.scrollTop = keepTop;
+  if (sameScreen) $screen.querySelectorAll('.land').forEach(el => el.classList.add('still'));
+  if (hadSheet && S.sheet) $screen.querySelectorAll('.sheet,.backdrop').forEach(el => el.classList.add('still'));
+  if (hadSheet && S.sheet) $screen.querySelector('.sheet').scrollTop = sheetTop;
+  const toastEl = $screen.querySelector('.toast'); if (toastEl && hadToast !== null && toastEl.textContent === hadToast) toastEl.classList.add('still');
   if (focusSel) { const el = $screen.querySelector(focusSel); if (el) { el.focus({ preventScroll: true }); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
 }
 function renderStates() {
