@@ -22,7 +22,7 @@
   --r-xs:4px; --r-md:8px; --r-lg:12px; --r-full:9999px;
   --shadow:0 1px 2px #0a0d120d, inset 0 -2px 0 #0a0d120d, inset 0 0 0 1px #0a0d122e;
   --card-shadow:0 1px 2px rgba(10,13,18,.06);
-  --font:'Figtree','TT Commons Pro',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font:'TT Commons Pro','Figtree',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -75,8 +75,10 @@ button{font:inherit;color:inherit}
 .t-xs{font-size:12px;line-height:18px;font-weight:500;margin:0}
 .muted{color:var(--variant)}
 .bold{font-weight:700}
-/* Expressive headline: Poster Cut Neue in the brand, four words or fewer, always a full stop. Figtree 800 stands in. */
-.expr{font-size:34px;line-height:34px;font-weight:800;letter-spacing:-.03em;margin:0}
+/* Expressive headline: Poster Cut Neue, four words or fewer, always a full stop, leading equal to size.
+   Uses the installed font by name (never self-hosted: it is licensed). Without it, the text falls back to bold Figtree.
+   font-synthesis:none stops the browser faking a bold of Poster Cut Neue, which has one weight. */
+.expr{font-family:'Poster Cut Neue',var(--font);font-size:36px;line-height:36px;font-weight:800;font-synthesis:none;letter-spacing:0;margin:0}
 
 .top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:6px 0 10px}
 .iconbtn{width:40px;height:40px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;margin-left:-8px}
@@ -196,8 +198,8 @@ button{font:inherit;color:inherit}
 .big{font-size:22px;line-height:28px;font-weight:700;margin-top:2px}
 
 .banner{background:var(--navy);color:#fff;border-radius:var(--r-md);padding:18px;margin-bottom:16px;position:relative;overflow:hidden}
-.banner p.expr{color:var(--lime);max-width:230px;font-size:30px;line-height:31px;margin:0}
-.banner p{margin:10px 0 0;font-size:15px;line-height:22px;color:#E8EEF0;max-width:250px}
+.banner p.expr{color:var(--lime);max-width:none;padding-right:30px;font-size:32px;line-height:32px;margin:0}
+.banner p{margin:10px 0 0;font-size:15px;line-height:22px;color:#E8EEF0;max-width:215px}
 .banner svg{position:absolute;right:-10px;bottom:-8px;width:120px}
 .banner .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .banner .x svg{position:static;width:18px}
@@ -270,7 +272,7 @@ body.shot .phone{box-shadow:none;position:fixed;left:0;top:0;margin:0}
     </ol>
     <div class="why" aria-live="polite"><p class="k">Why this screen</p><p id="why"></p></div>
     <div class="states" id="states" aria-label="Try another state"></div>
-    <p class="foot">Built in Pod's app tokens from the brief's Figma file. Figtree stands in for TT Commons Pro.</p>
+    <p class="foot">Built in Pod's app tokens from the brief's Figma file. Set in TT Commons Pro and Poster Cut Neue where installed, Figtree otherwise.</p>
   </aside>
   <div class="phone"><div class="screen" id="screen" role="region" aria-label="Phone screen"></div></div>
 </div>
@@ -419,8 +421,8 @@ const screens = {
       ${top('o-manage')}
       <h1 class="d-md">Shared access</h1>
       <div style="margin:22px 0 6px">${ill.house(250)}</div>
-      <p class="expr center" style="margin:16px 0 10px">Share the charge.</p>
-      <p class="t-md center muted" style="margin:0 8px 20px">Give family, housemates or guests their own access to Solo 3S. They charge with their own app and login. You keep the settings, and you can remove anyone at any time.</p>
+      <p class="expr" style="margin:16px 0 10px">Share the charge.</p>
+      <p class="t-md muted" style="margin:0 0 20px">Give family, housemates or guests their own access to Solo 3S. They charge with their own app and login. You keep the settings, and you can remove anyone at any time.</p>
       <button class="btn primary" data-go="o-invite">${ic.plus} Invite someone</button>
       <p class="list-k">What they can do</p>
       <div class="card"><ul class="checks">

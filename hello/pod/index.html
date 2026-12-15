@@ -32,7 +32,7 @@
     --lime:#C8D72D;     /* Pod signature. Only on navy or under black text (13.2:1) */
     --forest:#005F41;   /* Pod's accessible accent on light. 6.9:1 on surface */
     --gold:#FFB950; --sky:#9BDCE1; --beige:#F2DAB9; --smoke:#DCD7D2;
-    --sans:'Figtree','TT Commons Pro',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+    --sans:'TT Commons Pro','Figtree',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;background:var(--surface)}
@@ -55,6 +55,8 @@
 
   header.hero{background:var(--navy);color:#fff;padding:84px 0 120px;position:relative;overflow:hidden}
   .eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
+  /* Expressive headlines in Poster Cut Neue, by installed name only (licensed, never self-hosted). Falls back to bold Figtree. */
+  .expr{font-family:'Poster Cut Neue',var(--sans);font-synthesis:none;letter-spacing:0}
   h1{font-size:clamp(52px,8vw,108px);font-weight:800;letter-spacing:-.04em;line-height:.95;margin:0 0 26px;color:var(--lime);max-width:9ch}
   .lead{font-size:clamp(18px,2vw,22px);line-height:1.5;color:#E8EEF0;max-width:640px;margin:0 0 32px}
   .btns{display:flex;gap:12px;flex-wrap:wrap}
@@ -155,6 +157,7 @@
 
   footer{background:var(--navy);color:#fff;padding:80px 0 64px}
   footer h2{margin-bottom:12px;color:var(--lime)}
+  h1.expr{line-height:1;letter-spacing:0}
   footer p{color:#E8EEF0}
   footer a{color:var(--lime)}
   .legal{font-size:13px;color:#B9C9CF!important;margin-top:30px}
@@ -189,7 +192,7 @@
 <header class="hero">
   <div class="wrap">
     <p class="eyebrow">Design task · Shared access in the Pod Home app</p>
-    <h1>Share the charge.</h1>
+    <h1 class="expr">Share the charge.</h1>
     <p class="lead">Households with more than one driver share a login today, or ring support. This concept lets an owner hand someone a key to their charger, and makes that person's first charge feel like being welcomed in rather than let in.</p>
     <div class="btns">
       <a class="btn primary" href="prototype/" target="_blank" rel="noopener" data-ev="prototype-open" data-ev-place="hero">Open the prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
@@ -453,7 +456,7 @@
       <ul class="clean">
         <li><b>Secondary text is Gun metal #5A5A5F, not #8B8B8F.</b> The app's current grey is 3.0:1 on the beige surface, below the 4.5:1 that WCAG asks for body text. Gun metal is already in the brand palette and is 6.1:1.</li>
         <li><b>Lime never carries text on white.</b> At 1.6:1 it cannot. It appears as a fill under black text (13.2:1) or on navy (7.2:1), as the guidelines advise.</li>
-        <li><b>Figtree stands in for TT Commons Pro</b>, which is a licensed font. Poster Cut Neue has no free equivalent, so the Expressive headlines use Figtree ExtraBold but follow its rules.</li>
+        <li><b>TT Commons Pro and Poster Cut Neue are used by name, not hosted.</b> Both are licensed to Pod and its partners, so this page asks for them only if they are installed on your machine. Anywhere else, Figtree stands in, and the Expressive headlines keep their rules: four words or fewer, ending in a full stop.</li>
         <li><b>The illustrations are my own</b>, drawn for this task in the cut-paper style the guidelines describe: straight edges, flat fills, no more than four colours from the palette. In production I would use the illustration library.</li>
       </ul>
     </div>
@@ -512,7 +515,7 @@
 
 <footer>
   <div class="wrap"><div class="col">
-    <h2>Thank you for reading.</h2>
+    <h2 class="expr">Thank you for reading.</h2>
     <p>I'd love to walk you through it, especially the parts you'd do differently.</p>
     <p><a href="mailto:hello@irinacsapo.co.uk?subject=Pod%20design%20task" data-ev="email-click" data-ev-place="footer">hello@irinacsapo.co.uk</a> · <a href="https://irinacsapo.co.uk" target="_blank" rel="noopener">irinacsapo.co.uk</a></p>
     <p class="legal">© Irina Csapo 2026. Shared for an application to Pod. Pod's name, colours and type rules belong to Pod and are used here only to respond to their brief. Names, cars and figures in the prototype are fictional.</p>
