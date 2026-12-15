@@ -399,7 +399,7 @@ const guestTabs = () => `<nav class="tabbar" style="grid-template-columns:repeat
 const keyCard = (extra='', cls='') => {
   const n = firstName();
   const sub = S.invite.type === 'household' ? 'Household · Ongoing' : 'Guest · ' + UNTIL[S.invite.until];
-  return `<div class="key ${cls}" id="keycard"><p class="t-xs">A key to Solo 3S</p><h2 id="kc-name">${n ? 'For ' + esc(n) : 'For someone'}</h2><p id="kc-sub">${sub}</p>${ill.key(150)}${extra}</div>`;
+  return `<div class="key ${cls}" id="keycard"><p class="t-xs">A key to your Solo 3S</p><h2 id="kc-name">${n ? 'For ' + esc(n) : 'For someone'}</h2><p id="kc-sub">${sub}</p>${ill.key(150)}${extra}</div>`;
 };
 
 // ---------- screens ----------
@@ -422,7 +422,7 @@ const screens = {
       <h1 class="d-md">Shared access</h1>
       <div style="margin:22px 0 6px">${ill.house(250)}</div>
       <p class="expr" style="margin:16px 0 10px">Share the charge.</p>
-      <p class="t-md muted" style="margin:0 0 20px">Give family, housemates or guests their own access to Solo 3S. They charge with their own app and login. You keep the settings, and you can remove anyone at any time.</p>
+      <p class="t-md muted" style="margin:0 0 20px">Give family, housemates or guests their own access to your Solo 3S. They charge with their own app and login. You keep the settings, and you can remove anyone at any time.</p>
       <button class="btn primary" data-go="o-invite">${ic.plus} Invite someone</button>
       <p class="list-k">What they can do</p>
       <div class="card"><ul class="checks">
@@ -610,7 +610,7 @@ const sheets = {
   revoke: () => `<div class="backdrop" data-act="sheet-close"></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab"></div>
       <h2 class="d-xs" id="sh-t" style="margin-bottom:8px">Remove Alex's access?</h2>
-      <p class="t-md muted" style="margin-bottom:16px">Alex won't be able to start a charge at Solo 3S. Their own charging history stays with them.</p>
+      <p class="t-md muted" style="margin-bottom:16px">Alex won't be able to start a charge at your Solo 3S. Their own charging history stays with them.</p>
       <div class="card"><button class="toggle" role="switch" aria-checked="${S.revoke.finish}" data-act="finish"><span class="stack"><span class="t-md bold">Let tonight's charge finish</span><span class="t-sm muted">Alex's car is charging now. Access ends at 06:10 instead of straight away.</span></span><span class="switch"></span></button></div>
       <p class="t-sm muted" style="margin:0 2px 16px">We'll let Alex know their access has ended. We won't say why.</p>
       <button class="btn danger" data-act="confirm-revoke">Remove access</button>
