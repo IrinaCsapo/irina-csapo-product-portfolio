@@ -26,7 +26,7 @@
     --panel:#FFFFFF;
     --line:#E6E3DF;     /* Smoke 400 */
     --ink:#000000;      /* 18.7:1 on surface */
-    --ink2:#32322D;     /* Charcoal, 11.5:1 on surface */
+    --ink2:#1E1E1B;     /* Darker than Charcoal for body copy, 14.9:1 on surface */
     --ink3:#5A5A5F;     /* Gun metal, 6.1:1 on surface */
     --navy:#163E4C;     /* Pod signature. White on navy 11.5:1 */
     --lime:#C8D72D;     /* Pod signature. Only on navy or under black text (13.2:1) */
@@ -37,15 +37,15 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;background:var(--surface)}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  body{margin:0;color:var(--ink);font-family:var(--sans);font-size:17.5px;line-height:1.62;-webkit-font-smoothing:antialiased;background:var(--surface)}
+  body{margin:0;color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.6;font-weight:500;-webkit-font-smoothing:antialiased;background:var(--surface)}
   a{color:var(--forest);text-underline-offset:3px;font-weight:600}
   :focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:4px}
   .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
-  .col{max-width:760px}
+  .col{max-width:720px}
   p{text-wrap:pretty}
   b,strong{font-weight:700}
 
-  .topbar{border-bottom:1px solid var(--line);font-size:14.5px;background:var(--surface)}
+  .topbar{border-bottom:1px solid var(--line);font-size:16px;background:var(--surface)}
   .topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
   .topbar nav{display:flex;gap:22px;flex-wrap:wrap}
   .topbar nav a{color:var(--ink3);text-decoration:none;font-weight:500}
@@ -54,13 +54,13 @@
   .topbar p b{color:var(--ink)}
 
   header.hero{background:var(--navy);color:#fff;padding:84px 0 120px;position:relative;overflow:hidden}
-  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
+  .eyebrow{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
   /* Expressive headlines in Poster Cut Neue, by installed name only (licensed, never self-hosted). Falls back to bold Figtree. */
   .expr{font-family:'Poster Cut Neue',var(--sans);font-synthesis:none;letter-spacing:0}
   h1{font-size:clamp(52px,8vw,108px);font-weight:800;letter-spacing:-.04em;line-height:.95;margin:0 0 26px;color:var(--lime);max-width:9ch}
-  .lead{font-size:clamp(18px,2vw,22px);line-height:1.5;color:#E8EEF0;max-width:640px;margin:0 0 32px}
+  .lead{font-size:clamp(20px,2.2vw,24px);line-height:1.5;color:#E8EEF0;max-width:640px;margin:0 0 32px}
   .btns{display:flex;gap:12px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 22px;border-radius:8px;text-decoration:none;font-size:16px;font-weight:600;border:1px solid rgba(255,255,255,.5);color:#fff}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 24px;border-radius:8px;text-decoration:none;font-size:18px;font-weight:600;border:1px solid rgba(255,255,255,.5);color:#fff}
   .btn.primary{background:var(--lime);color:#000;border-color:var(--lime)}
   .btn:hover{filter:brightness(1.06)}
   .hero-art{position:absolute;right:max(28px,calc(50% - 560px));bottom:70px;width:min(36vw,400px);pointer-events:none}
@@ -77,78 +77,78 @@
 
   section{padding:88px 0;border-top:1px solid var(--line)}
   section.first{border-top:0}
-  .num{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--forest);margin:0 0 14px}
+  .num{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--forest);margin:0 0 14px}
   h2{font-size:clamp(32px,4vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0 0 24px}
-  h3{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:40px 0 10px;line-height:1.3}
+  h3{font-size:23px;font-weight:700;letter-spacing:-.01em;margin:40px 0 10px;line-height:1.3}
   .soft{color:var(--ink2)}
   .muted{color:var(--ink3)}
 
   /* Journeys to moments */
   .map{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:32px}
   .moment{background:var(--panel);border-radius:14px;padding:22px;border:1px solid var(--line)}
-  .moment .k{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--forest);margin:0 0 6px}
-  .moment h3{margin:0 0 10px;font-size:22px}
-  .moment ul{margin:0 0 12px;padding-left:18px;font-size:15px;color:var(--ink2)}
+  .moment .k{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--forest);margin:0 0 6px}
+  .moment h3{margin:0 0 10px;font-size:25px}
+  .moment ul{margin:0 0 14px;padding-left:20px;font-size:18px;color:var(--ink2)}
   .moment ul li{margin-bottom:4px}
-  .moment p{margin:0;font-size:15.5px;color:var(--ink2)}
+  .moment p{margin:0;font-size:18px;color:var(--ink2)}
   .moment.star{background:var(--navy);color:#fff;border-color:var(--navy)}
   .moment.star .k{color:var(--lime)} .moment.star ul,.moment.star p{color:#E8EEF0}
-  .tag{display:inline-block;background:var(--lime);color:#000;font-size:11.5px;font-weight:800;letter-spacing:.06em;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:3px}
+  .tag{display:inline-block;background:var(--lime);color:#000;font-size:13px;font-weight:800;letter-spacing:.06em;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:3px}
 
   /* Screen strips */
   .strip{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 18px;margin-top:28px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  .strip figure{margin:0;flex:0 0 250px;scroll-snap-align:start}
-  .strip img{display:block;width:250px;height:auto;filter:drop-shadow(0 18px 30px rgba(22,62,76,.18))}
-  .strip figcaption{font-size:14px;line-height:1.45;color:var(--ink3);margin-top:12px}
-  .strip figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+  .strip figure{margin:0;flex:0 0 270px;scroll-snap-align:start}
+  .strip img{display:block;width:270px;height:auto;filter:drop-shadow(0 18px 30px rgba(22,62,76,.18))}
+  .strip figcaption{font-size:17px;line-height:1.45;color:var(--ink2);margin-top:14px}
+  .strip figcaption b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
 
-  .decision{display:grid;grid-template-columns:250px 1fr;gap:32px;padding:28px 0;border-bottom:1px solid var(--line)}
+  .decision{display:grid;grid-template-columns:280px 1fr;gap:32px;padding:24px 0;border-bottom:1px solid var(--line)}
   .decision:first-of-type{border-top:1px solid var(--line);margin-top:24px}
-  .decision h3{margin:0;font-size:19px}
+  .decision h3{margin:0;font-size:21px}
   .decision p{margin:0 0 12px;color:var(--ink2)}
   .decision p:last-child{margin-bottom:0}
 
   .delight{background:var(--beige);border-radius:14px;padding:22px 24px;margin-top:28px}
-  .delight .k{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5A3A12;margin:0 0 8px}
+  .delight .k{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5A3A12;margin:0 0 8px}
   .delight ul{margin:0;padding-left:18px}
   .delight li{margin-bottom:8px;color:var(--ink2)}
   .delight li:last-child{margin-bottom:0}
 
   /* Schedule figure, drawn in HTML so text stays sharp */
   .fig{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:24px}
-  .fig .cap{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
+  .fig .cap{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
   .bar{position:relative;height:48px;border-radius:8px;background:#E6E3DF;overflow:hidden}
   .seg{position:absolute;top:0;bottom:0}
   .seg.c{background:var(--lime)} .seg.p{background:repeating-linear-gradient(135deg,#DCD7D2 0 4px,#E6E3DF 4px 8px)}
   .now{position:absolute;top:0;bottom:0;width:2px;background:#000}
   .rdy{position:absolute;top:0;bottom:0;border-left:2px dashed var(--navy)}
-  .axis{position:relative;height:20px;margin-top:6px;font-size:13px;color:var(--ink3)}
+  .axis{position:relative;height:24px;margin-top:6px;font-size:15px;color:var(--ink3)}
   .axis span{position:absolute;transform:translateX(-50%)} .axis span:first-child{transform:none}
   .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
-  .notes div{font-size:14.5px;line-height:1.45;color:var(--ink2);border-top:3px solid var(--line);padding-top:10px}
+  .notes div{font-size:17px;line-height:1.45;color:var(--ink2);border-top:3px solid var(--line);padding-top:10px}
   .notes b{display:block;color:var(--ink)}
 
   /* Process */
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px;counter-reset:s}
-  .steps div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .steps .w{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--forest)}
-  .steps h3{margin:6px 0 8px;font-size:18px}
-  .steps p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;counter-reset:s}
+  .steps div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .steps .w{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--forest)}
+  .steps h3{margin:6px 0 8px;font-size:23px}
+  .steps p{margin:0;font-size:18px;line-height:1.5;color:var(--ink2)}
   .qs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
   .qs div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
-  .qs h3{margin:0 0 10px;font-size:18px}
-  .qs ul{margin:0;padding-left:18px;font-size:15.5px;color:var(--ink2)}
+  .qs h3{margin:0 0 12px;font-size:22px}
+  .qs ul{margin:0;padding-left:20px;font-size:18px;color:var(--ink2)}
   .qs li{margin-bottom:8px}
 
-  table{width:100%;border-collapse:collapse;margin-top:24px;font-size:15.5px;background:var(--panel);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;margin-top:24px;font-size:18px;background:var(--panel);border-radius:14px;overflow:hidden}
   th,td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
-  th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:700;background:#FBF9F6}
+  th{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:700;background:#FBF9F6}
   td{color:var(--ink2)} td b{color:var(--ink)}
   tr:last-child td{border-bottom:0}
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
   .tokens{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-  .tok{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px 8px 8px;font-size:14px}
+  .tok{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px 8px 8px;font-size:16px}
   .tok i{width:28px;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
   .tok span{color:var(--ink3);font-variant-numeric:tabular-nums}
 
@@ -160,14 +160,14 @@
   h1.expr{line-height:1;letter-spacing:0}
   footer p{color:#E8EEF0}
   footer a{color:var(--lime)}
-  .legal{font-size:13px;color:#B9C9CF!important;margin-top:30px}
+  .legal{font-size:15px;color:#B9C9CF!important;margin-top:30px}
 
   @media (max-width:900px){
     .wrap{padding:0 20px}
     header.hero{padding:56px 0 56px}
     section{padding:64px 0}
     .map,.qs{grid-template-columns:1fr}
-    .steps{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr}
     .notes{grid-template-columns:1fr 1fr}
     .decision{grid-template-columns:1fr;gap:8px}
   }
@@ -193,7 +193,7 @@
   <div class="wrap">
     <p class="eyebrow">Design task · Shared access in the Pod Home app</p>
     <h1 class="expr">Share the charge.</h1>
-    <p class="lead">Households with more than one driver share a login today, or ring support. This concept lets an owner hand someone a key to their charger, and makes that person's first charge feel like being welcomed in rather than let in.</p>
+    <p class="lead">Families and housemates share one login today, or ring support. This concept gives each driver their own key to the charger, and a first charge that feels like a welcome.</p>
     <div class="btns">
       <a class="btn primary" href="prototype/" target="_blank" rel="noopener" data-ev="prototype-open" data-ev-place="hero">Open the prototype <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       <a class="btn" href="#process">Read the process</a>
@@ -226,14 +226,13 @@
   <div class="wrap">
     <div class="col">
       <p class="num">01 · What I chose</p>
-      <h2>Six journeys are really three moments.</h2>
-      <p class="soft">The brief lists six journeys. Read from each person's side, they collapse into three. For the recipient, accepting, gaining access and using the app for the first time should feel like one thing, not three screens with a seam between each. For the owner, viewing who has access and removing someone are the same place, visited for different reasons.</p>
-      <p class="soft">I chose these three because each is where the feature either earns trust or loses it. If inviting feels risky, owners keep sharing their password. If the first charge is confusing, the recipient asks the owner, who rings support, which is the problem we set out to remove. And if removing someone is clumsy, the feature turns into a source of household friction rather than relief.</p>
+      <h2>Six journeys, three moments.</h2>
+      <p class="soft">Read from each person's side, the brief's six journeys become three. Each is where the feature earns trust or loses it.</p>
     </div>
     <div class="map">
-      <div class="moment"><p class="k">Moment 1 · Owner</p><h3>Send a key</h3><ul><li>Owner enters a recipient's details to send an invite</li></ul><p>The decision that unlocks everything else. It has to feel safe enough to try.</p></div>
-      <div class="moment star"><p class="k">Moment 2 · Recipient</p><h3>First charge <span class="tag">HI-FI</span></h3><ul><li>Recipient receives and accepts the invitation</li><li>Recipient gains access to the charger</li><li>Recipient uses the app for the first time</li></ul><p>Polished to high fidelity, because it is where the predicted schedule has to be understood by someone who has never seen it.</p></div>
-      <div class="moment"><p class="k">Moment 3 · Owner</p><h3>Who has a key</h3><ul><li>Owner views and manages who has access</li><li>Owner revokes access from a shared user</li></ul><p>Rare, but high stakes. A housemate moving out should not become an awkward evening.</p></div>
+      <div class="moment"><p class="k">Moment 1 · Owner</p><h3>Send a key</h3><ul><li>Owner invites someone</li></ul><p>If it feels risky, people keep sharing a password.</p></div>
+      <div class="moment star"><p class="k">Moment 2 · Recipient</p><h3>First charge <span class="tag">HI-FI</span></h3><ul><li>Accepts the invite</li><li>Gains access</li><li>Uses the app for the first time</li></ul><p>Where the charging plan has to make sense to a first-timer.</p></div>
+      <div class="moment"><p class="k">Moment 3 · Owner</p><h3>Who has a key</h3><ul><li>Sees who has access</li><li>Removes someone</li></ul><p>Rare, but a housemate moving out shouldn't be awkward.</p></div>
     </div>
   </div>
 </section>
@@ -242,20 +241,20 @@
   <div class="wrap">
     <div class="col">
       <p class="num">02 · Moment 1</p>
-      <h2>Inviting someone should feel like handing over a key.</h2>
-      <p class="soft">Owners already go to Manage when they want to change something about their charger, so Shared access lives there, as the first card. It is the only setting about people rather than hardware, so it gets the signature navy and a "New" tag for launch.</p>
+      <h2>Inviting should feel like handing over a key.</h2>
+      <p class="soft">Shared access sits first in Manage, where owners already go to change their charger.</p>
     </div>
     <div class="strip" tabindex="0" role="region" aria-label="Moment 1 screens">
-      <figure><img src="img/o-manage.webp" width="780" height="1688" loading="lazy" alt="Manage my charger screen with a new navy Shared access card above Remote lock, saying only you can charge right now."><figcaption><b>Where it lives</b>A new card at the top of Manage.</figcaption></figure>
-      <figure><img src="img/o-empty.webp" width="780" height="1688" loading="lazy" alt="Shared access empty state: a cut-paper house with two cars, the headline Share the charge, an Invite someone button, and lists of what invitees can and cannot do."><figcaption><b>Before the first invite</b>Answers the worries before the form.</figcaption></figure>
-      <figure><img src="img/o-invite.webp" width="780" height="1688" loading="lazy" alt="Invite someone form: a navy key card reading For Alex, Household, Ongoing, then first name, email or mobile, and a choice of Household or Guest."><figcaption><b>The invite</b>The key card updates as you type.</figcaption></figure>
-      <figure><img src="img/o-sent.webp" width="780" height="1688" loading="lazy" alt="Confirmation: the key card stamped Sent, the headline Key's on its way, and options to share the link another way or finish."><figcaption><b>Sent</b>The key leaves, then lands stamped.</figcaption></figure>
+      <figure><img src="img/o-manage.webp" width="780" height="1688" loading="lazy" alt="Manage my charger screen with a new navy Shared access card above Remote lock, saying only you can charge right now."><figcaption><b>Where it lives</b>First card in Manage.</figcaption></figure>
+      <figure><img src="img/o-empty.webp" width="780" height="1688" loading="lazy" alt="Shared access empty state: a cut-paper house with two cars, the headline Share the charge, an Invite someone button, and a list of what invitees can do."><figcaption><b>Before the first invite</b>Worries answered first.</figcaption></figure>
+      <figure><img src="img/o-invite.webp" width="780" height="1688" loading="lazy" alt="Invite someone form: a navy key card reading A key to your Solo 3S, For Alex, then first name, email or mobile, and a choice of Household or Guest."><figcaption><b>The invite</b>The key card fills in as you type.</figcaption></figure>
+      <figure><img src="img/o-sent.webp" width="780" height="1688" loading="lazy" alt="Confirmation: the key card stamped Sent, the headline Key's on its way, and options to share the link another way or finish."><figcaption><b>Sent</b>The key flies off and lands stamped.</figcaption></figure>
     </div>
     <div class="col">
-      <div class="decision"><h3>Answer the worries before asking anything</h3><div><p>The empty state says what an invitee can and cannot do before there is a form in sight. Owners hesitate over three things: will they see my stuff, is it my login, and can I take it back. The page answers all three in one sentence and two short lists.</p></div></div>
-      <div class="decision"><h3>One real decision: Household or Guest</h3><div><p>Permissions could be a long list of toggles. Most households need one question: is this ongoing, or does it end? Guest access ends on its own (tonight, this weekend, a week), so nobody has to remember to remove the friend who visited in March. Finer permissions live on the person's page afterwards, for the few who want them.</p></div></div>
-      <div class="decision"><h3>Email or mobile, in one field</h3><div><p>The person being invited may not have the app or an account. A single field that accepts either means the owner types what they know, and we send the link the right way. No account lookup, so the screen never reveals whether someone is already a Pod customer.</p></div></div>
-      <div class="decision"><h3>A note, because houses have rules</h3><div><p>"Plug in after 9pm so my car's done first" is the most useful thing an owner can tell a new driver, and no setting captures it. The optional note travels with the invite and greets the recipient.</p></div></div>
+      <div class="decision"><h3>Answer the worries first</h3><p>Before any form: what they'll see, whose login it is, and how to take it back.</p></div>
+      <div class="decision"><h3>One question: Household or Guest</h3><p>Guest access ends on its own, so nobody has to remember last March's visitor.</p></div>
+      <div class="decision"><h3>Email or mobile, one field</h3><p>Type what you know. It never reveals whether someone already uses Pod.</p></div>
+      <div class="decision"><h3>A note for the house rules</h3><p>"Plug in after 9pm" is the most useful thing an owner can say. No setting captures it.</p></div>
     </div>
   </div>
 </section>
@@ -265,20 +264,20 @@
     <div class="col">
       <p class="num">03 · Moment 2 · High fidelity</p>
       <h2>Accept, set up and charge, as one moment.</h2>
-      <p class="soft">The recipient arrives from a link, often without the app. Everything between tapping it and seeing tonight's plan is one moment to them, so I designed it as one: a welcome from a person, two setup questions, and a home screen that already knows their car and their morning.</p>
-      <p class="soft">The app can't know a stranger's car, so it asks, with nothing chosen for them. Someone borrowing a charger for one night may not want to fill anything in, so the car can wait: the plan works from a typical battery, says it is an estimate, and offers to get exact once they add it.</p>
+      <p class="soft">The recipient arrives from a link, often without the app. To them it's one step, so I designed it as one.</p>
     </div>
     <div class="strip" tabindex="0" role="region" aria-label="Moment 2 screens">
-      <figure><img src="img/r-invite.webp" width="780" height="1688" loading="lazy" alt="Invite screen for the recipient: cut-paper house illustration, the headline You've got a key, a taped note from Sun, a list of what they can do and a line explaining it uses Sun's electricity."><figcaption><b>The welcome</b>A person first, then the product.</figcaption></figure>
-      <figure><img src="img/r-setup.webp" width="780" height="1688" loading="lazy" alt="Setup screen titled Your car, your morning. A search box reads Kia, with Kia EV6 and Kia Niro EV listed below it and Kia Niro EV chosen, a link to add the car later, then ready-by time chips and target charge chips."><figcaption><b>Two questions</b>Their car, searched for with nothing ticked in advance, and their morning. The car can wait.</figcaption></figure>
-      <figure><img src="img/r-home.webp" width="780" height="1688" loading="lazy" alt="Recipient home screen: Hi Alex, a navy banner reading You're all set, then the car card with a plugged-in pill and tonight's charging plan."><figcaption><b>First charge</b>Cut-paper confetti, once, then the plan.</figcaption></figure>
-      <figure><img src="img/r-busy.webp" width="780" height="1688" loading="lazy" alt="Charger in use state: Sun's Renault Megane is on the charger until about 23:40, with a button to be told when it is free."><figcaption><b>Charger in use</b>One charger, two cars, no guessing.</figcaption></figure>
+      <figure><img src="img/r-invite.webp" width="780" height="1688" loading="lazy" alt="Invite screen for the recipient: cut-paper house illustration, the headline You've got a key, a taped note from Sun, and a list of what they can do."><figcaption><b>The welcome</b>A person first, then the product.</figcaption></figure>
+      <figure><img src="img/r-setup.webp" width="780" height="1688" loading="lazy" alt="Setup screen titled Your car, your morning. A search box reads Kia, with Kia EV6 and Kia Niro EV listed and Kia Niro EV chosen, a link to add the car later, then ready-by and target charge chips."><figcaption><b>Two questions</b>Their car and their morning.</figcaption></figure>
+      <figure><img src="img/r-home.webp" width="780" height="1688" loading="lazy" alt="Recipient home screen: Hi Alex, a navy banner reading You're all set, then the car card with a plugged-in pill and tonight's charging plan."><figcaption><b>First charge</b>Confetti once, then the plan.</figcaption></figure>
+      <figure><img src="img/r-busy.webp" width="780" height="1688" loading="lazy" alt="Charger in use state: Sun's Renault Megane is on the charger until about 23:40, with a button to be told when it is free."><figcaption><b>Charger in use</b>One charger, two cars.</figcaption></figure>
     </div>
     <div class="col">
-      <div class="decision"><h3>Honest about whose electricity it is</h3><div><p>The invite says plainly that charging uses Sun's home electricity and that Sun can see how much is used. It is fair to the recipient, and it is the consent moment for the owner seeing their usage. The recipient never sees the owner's tariff or prices, which keeps the owner's account private.</p></div></div>
-      <div class="decision"><h3>A smaller app for a smaller role</h3><div><p>Recipients get three tabs: Charger, My charges and Account. No Rewards, no Wallet, no settings they cannot change. A screen full of greyed-out controls tells someone they are a second-class user. A smaller app tells them it was made for them.</p></div></div>
-      <div class="decision"><h3>Their schedule, not the owner's</h3><div><p>Ready-by time and target charge belong to the driver, not the account. Setup says so: "This sets up your own schedule. It won't change anything for Sun." That one line removes the fear of breaking someone else's morning.</p></div></div>
-      <div class="decision"><h3>One charger, two cars</h3><div><p>When the owner's car is plugged in, the recipient sees whose car, when it is expected to finish, and a "Tell me when it's free" button. It turns the question people would otherwise text each other into a notification.</p></div></div>
+      <div class="decision"><h3>Ask for the car, don't assume it</h3><p>Nothing is pre-ticked. A one-night guest can skip it, and the plan says it's an estimate.</p></div>
+      <div class="decision"><h3>Honest about whose electricity</h3><p>Sun can see how much is used. The recipient never sees Sun's tariff.</p></div>
+      <div class="decision"><h3>A smaller app for a smaller role</h3><p>Three tabs, nothing greyed out. Made for them, not borrowed.</p></div>
+      <div class="decision"><h3>Their schedule, not Sun's</h3><p>"It won't change anything for Sun." One line removes the fear of breaking someone's morning.</p></div>
+      <div class="decision"><h3>One charger, two cars</h3><p>See whose car is on it, until when, and get told when it's free.</p></div>
     </div>
   </div>
 </section>
@@ -287,8 +286,8 @@
   <div class="wrap">
     <div class="col">
       <p class="num">04 · The predicted schedule</p>
-      <h2>"Will I be ready?" answered at a glance.</h2>
-      <p class="soft">Today's app explains smart charging as a vertical list of steps in a sheet. That works for owners who chose smart charging. A recipient did not choose it, and the first thing they will see is a car that is plugged in and not charging. So the plan leads with one bar for tonight, and the list is there for anyone who asks why.</p>
+      <h2>"Will I be ready?" at a glance.</h2>
+      <p class="soft">A recipient didn't choose smart charging. The first thing they see is a car plugged in and not charging. So the plan leads with one bar, and the detail waits until asked.</p>
     </div>
     <figure class="fig" aria-label="The charging plan, recreated from the prototype">
       <p class="cap">Tonight's plan · Kia Niro EV · ready by 07:00 at 80%</p>
@@ -301,19 +300,19 @@
       </div>
       <div class="axis" aria-hidden="true"><span style="left:0">21:00</span><span style="left:27.3%">00:00</span><span style="left:54.5%">03:00</span><span style="left:81.8%">06:00</span></div>
       <div class="notes">
-        <div><b>Lime is charging</b>Pod's signature accent, so the brand colour means "energy going in".</div>
-        <div><b>Waiting is plain</b>Before the first charge, the bar is simply empty: nothing has gone wrong.</div>
-        <div><b>Paused is hatched</b>A grid pause looks different from waiting, because it has a different reason.</div>
-        <div><b>A line for ready-by</b>The dashed line is their promise. The gap before it is the margin.</div>
+        <div><b>Lime is charging</b>The brand colour means energy going in.</div>
+        <div><b>Plain is waiting</b>Nothing has gone wrong.</div>
+        <div><b>Hatched is paused</b>A grid pause has a different reason.</div>
+        <div><b>Dashed is ready-by</b>The gap before it is the margin.</div>
       </div>
     </figure>
     <div class="col">
-      <div class="decision"><h3>Lead with the margin</h3><div><p>"50 min to spare" is the sentence a nervous first-timer needs. It turns a schedule into reassurance, and it stays true as the plan updates through the night.</p></div></div>
-      <div class="decision"><h3>Explain the wait in plain words</h3><div><p>The step list calls the first gap "Waiting for cheaper energy" and the second "Paused for the grid". Both are true, both are short, and neither asks the reader to know what a demand-side response is.</p></div></div>
-      <div class="decision"><h3>Always a way out</h3><div><p>"You can unplug at any time and keep what's charged." People accept a plan more readily when they know they are not locked into it.</p></div></div>
+      <div class="decision"><h3>Lead with the margin</h3><p>"50 min to spare" is what a nervous first-timer needs to read.</p></div>
+      <div class="decision"><h3>Plain words</h3><p>"Waiting for cheaper energy." "Paused for the grid." No jargon.</p></div>
+      <div class="decision"><h3>Always a way out</h3><p>Unplug any time and keep what's charged.</p></div>
     </div>
     <div class="strip" tabindex="0" role="region" aria-label="The plan, expanded">
-      <figure><img src="img/r-plan.webp" width="780" height="1688" loading="lazy" alt="The charging plan card expanded to show each step: plugged in 21:34, waiting for cheaper energy, charging, paused for the grid."><figcaption><b>The plan, step by step</b>Hidden until asked for.</figcaption></figure>
+      <figure><img src="img/r-plan.webp" width="780" height="1688" loading="lazy" alt="The charging plan card expanded to show each step: plugged in 21:34, waiting for cheaper energy, charging, paused for the grid."><figcaption><b>Step by step</b>Hidden until asked for.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -323,18 +322,18 @@
     <div class="col">
       <p class="num">05 · Moment 3</p>
       <h2>Taking a key back, without a scene.</h2>
-      <p class="soft">Shared access lists everyone with a key and what they are doing right now. "Charging now" and "Invite sent" are the two things owners check for, so they are the loudest things on the page.</p>
+      <p class="soft">"Charging now" and "Invite sent" are what owners look for, so they're the loudest things on the page.</p>
     </div>
     <div class="strip" tabindex="0" role="region" aria-label="Moment 3 screens">
-      <figure><img src="img/o-list.webp" width="780" height="1688" loading="lazy" alt="Shared access list: Sun Locke as owner, Alex in the household and charging now, Jo as a guest until Sunday 20 December."><figcaption><b>Who has a key</b>Status first, then details.</figcaption></figure>
-      <figure><img src="img/o-person.webp" width="780" height="1688" loading="lazy" alt="Alex's page: charging now, 86 kWh this month costing about six pounds on the owner's off-peak rate, permission toggles and a Remove access button."><figcaption><b>One person</b>What they use, what they can do.</figcaption></figure>
-      <figure><img src="img/o-revoke.webp" width="780" height="1688" loading="lazy" alt="Remove Alex's access confirmation sheet with a switch, on by default, to let tonight's charge finish."><figcaption><b>Removing access</b>Tonight's charge finishes by default.</figcaption></figure>
+      <figure><img src="img/o-list.webp" width="780" height="1688" loading="lazy" alt="Shared access list: Sun Locke as owner, Alex in the household and charging now, Jo as a guest until Sunday 20 December."><figcaption><b>Who has a key</b>Status first.</figcaption></figure>
+      <figure><img src="img/o-person.webp" width="780" height="1688" loading="lazy" alt="Alex's page: charging now, 86 kWh this month costing about six pounds on the owner's off-peak rate, permission switches and a Remove access button."><figcaption><b>One person</b>What they use, what they can do.</figcaption></figure>
+      <figure><img src="img/o-revoke.webp" width="780" height="1688" loading="lazy" alt="Remove Alex's access confirmation sheet with a switch, on by default, to let tonight's charge finish."><figcaption><b>Removing access</b>Tonight's charge still finishes.</figcaption></figure>
     </div>
     <div class="col">
-      <div class="decision"><h3>Show the cost to the person paying</h3><div><p>The owner sees each person's energy and an estimate on their own rate, because it is their bill. Sharing works for longer when nobody has to guess what it costs.</p></div></div>
-      <div class="decision"><h3>Never strand someone mid-charge</h3><div><p>If the person is charging, "Let tonight's charge finish" is on by default. Removing a housemate should not leave them with a flat car at 7am. Owners who need it to end now can switch it off.</p></div></div>
-      <div class="decision"><h3>Say that it ended, not why</h3><div><p>The recipient is told their access has ended, and nothing more. Some removals are friendly, some are not, and in a few cases the owner's safety depends on the message being neutral. That is a question I would take to the support and safeguarding teams before launch, not settle alone.</p></div></div>
-      <div class="decision"><h3>Undo, because people misclick</h3><div><p>Removal happens straight away, with an Undo in the toast for a few seconds. It is kinder than a second confirmation, and faster.</p></div></div>
+      <div class="decision"><h3>Show the cost to whoever pays</h3><p>Each person's energy, priced on the owner's own rate.</p></div>
+      <div class="decision"><h3>Never strand someone</h3><p>If they're charging, tonight's charge finishes by default.</p></div>
+      <div class="decision"><h3>Say it ended, not why</h3><p>Some removals aren't friendly. I'd check the wording with safeguarding.</p></div>
+      <div class="decision"><h3>Undo, not a second confirm</h3><p>Removal is instant, with Undo for a few seconds.</p></div>
     </div>
   </div>
 </section>
@@ -343,26 +342,24 @@
   <div class="wrap">
     <div class="col">
       <p class="num">06 · Delight</p>
-      <h2>Small moments that make it feel like Pod.</h2>
-      <p class="soft">Pod's brand is playful: cut-paper illustration, a hand-cut headline face, short headlines that end in a full stop. The app today uses very little of that. Sharing is a warm, human feature, so it is a good place to bring some of it in, without slowing anyone down.</p>
+      <h2>Small moments that feel like Pod.</h2>
+      <p class="soft">Pod's brand is playful, and the app barely uses it. Sharing is a warm feature, so it's a good place to start.</p>
       <div class="delight">
         <p class="k">In the prototype</p>
         <ul>
-          <li><b>The key card.</b> The invite is a physical-feeling object with the person's name on it. When sent, it flies off and lands stamped "Sent".</li>
-          <li><b>The taped note.</b> The owner's house rules arrive on a beige note with a strip of tape, the first thing the recipient reads.</li>
-          <li><b>Expressive headlines in the brand's own rules.</b> "Share the charge." "You've got a key." "Key's on its way." Four words or fewer, always a full stop.</li>
-          <li><b>Cut-paper confetti, once.</b> On the very first plug-in only, in the brand palette, and never for anyone who has reduced motion turned on.</li>
-          <li><b>"50 min to spare."</b> Reassurance is a kind of delight when you are charging somewhere new.</li>
+          <li><b>The key card</b> flies off and lands stamped "Sent".</li>
+          <li><b>The taped note</b> carries the owner's house rules.</li>
+          <li><b>Expressive headlines</b>, four words or fewer, ending in a full stop.</li>
+          <li><b>Cut-paper confetti</b> on the first plug-in only, and never with reduced motion on.</li>
         </ul>
       </div>
       <div class="delight" style="background:#DFF1F2">
         <p class="k" style="color:var(--navy)">What I'd suggest next</p>
         <ul>
-          <li><b>Tell the owner when the first charge works.</b> "Alex's first charge is done." It closes the loop and makes the owner feel good about sharing.</li>
-          <li><b>A household week.</b> A Sunday summary: "Your household charged 312 miles this week, 78% of it overnight." Shared progress, not a bill.</li>
-          <li><b>Ask for a key at the charger.</b> A QR code on the unit, for the visitor standing in the driveway with a cable in hand.</li>
-          <li><b>Take turns.</b> When two cars both need the charger, let the app plan who goes first, so the house never has to.</li>
-          <li><b>A wallet pass for guests.</b> For a weekend visitor, a pass in their phone's wallet may beat installing an app at all.</li>
+          <li><b>Tell the owner</b> when the first charge works.</li>
+          <li><b>A household week</b>: miles charged together, not a bill.</li>
+          <li><b>A QR code on the charger</b> for the visitor in the driveway.</li>
+          <li><b>A wallet pass</b> for weekend guests, instead of an app.</li>
         </ul>
       </div>
     </div>
@@ -374,52 +371,48 @@
     <div class="col">
       <p class="num">07 · Process and approach</p>
       <h2>How I'd run this for real.</h2>
-      <p class="soft">This page is a concept made in a few hours from the outside. On the team, I would spend longer on the first two steps below than this brief allowed, because most of the risk in this feature is in the household, not on the screen.</p>
+      <p class="soft">Most of the risk is in the household, not on the screen. So most of the time goes on the first three steps.</p>
     </div>
     <div class="steps">
-      <div><span class="w">Week 1</span><h3>Understand</h3><p>Support tickets and call notes about shared logins. Analytics on accounts used from several devices. Five calls with multi-driver households.</p></div>
-      <div><span class="w">Week 1 to 2</span><h3>Frame</h3><p>Agree the problem and success measures with the PM. Map the hard edges with engineering: how sessions, vehicles and accounts relate.</p></div>
-      <div><span class="w">Week 2 to 3</span><h3>Explore</h3><p>Flows before screens. Two or three directions for the invite and first use, sketched, then the strongest prototyped in Figma.</p></div>
-      <div><span class="w">Week 3 to 4</span><h3>Test</h3><p>Moderated tests with real households, on their own phones. Iterate between sessions, not after all of them.</p></div>
-      <div><span class="w">Launch and after</span><h3>Ship and learn</h3><p>Beta to a small group, then rollout behind a flag. Watch invite completion, first-charge success and support contacts.</p></div>
+      <div><span class="w">Week 1</span><h3>Understand</h3><p>Support tickets, shared-login analytics, five household calls.</p></div>
+      <div><span class="w">Week 1 to 2 · PM</span><h3>Frame</h3><p>Agree the problem and how we'll measure success.</p></div>
+      <div><span class="w">Week 1 to 2 · Engineering</span><h3>Map</h3><p>How sessions, vehicles and accounts relate.</p></div>
+      <div><span class="w">Week 2 to 3</span><h3>Explore</h3><p>Flows first, then two or three directions. Prototype the best.</p></div>
+      <div><span class="w">Week 3 to 4</span><h3>Test</h3><p>Real households, their own phones. Iterate between sessions.</p></div>
+      <div><span class="w">Launch and after</span><h3>Ship and learn</h3><p>Beta, then a flagged rollout. Watch invites and first charges.</p></div>
     </div>
 
     <div class="qs">
       <div>
-        <h3>Questions I'd ask myself</h3>
+        <h3>Questions I'd ask</h3>
         <ul>
-          <li>Who is really asking for this: couples, families with a learner, housemates, landlords, visitors? They need different things.</li>
-          <li>What does the recipient fear? Breaking the owner's settings, running up a bill, or being unwelcome.</li>
-          <li>What does the owner fear? Losing control, a surprise bill, or an awkward conversation.</li>
-          <li>What happens when two cars need the same charger on the same night?</li>
-          <li>Who is the customer for support, warranty and data purposes once two people use the charger?</li>
+          <li>Who's really asking: couples, families, housemates, visitors?</li>
+          <li>What does each side fear: a bill, losing control, being unwelcome?</li>
+          <li>Who is the customer once two people share a charger?</li>
         </ul>
       </div>
       <div>
         <h3>Insights I'd need</h3>
         <ul>
-          <li>How many support contacts come from shared households, and what they ask. This sizes the problem and gives us a baseline.</li>
-          <li>How many accounts are signed in on more than one device today. A proxy for password sharing.</li>
-          <li>Whether the charger can tell which car is plugged in, or whether we must ask the driver.</li>
-          <li>How smart charging, rewards and solar settings behave when a session belongs to someone else.</li>
-          <li>Legal and privacy guidance on the owner seeing another adult's charging data.</li>
+          <li>How many support contacts come from shared households.</li>
+          <li>Whether the charger can tell which car is plugged in.</li>
+          <li>How smart charging and solar behave for someone else's session.</li>
         </ul>
       </div>
       <div>
         <h3>Working with PMs</h3>
         <ul>
-          <li>Agree success measures before designs: invites sent, invites accepted, first charge within 7 days, fewer shared-login contacts.</li>
-          <li>Keep a shared open-questions list, so decisions are made once and written down.</li>
-          <li>Scope a first release we can learn from: Household and Guest, no fine-grained permissions until we see they are needed.</li>
+          <li>Success measures before designs: invites accepted, first charge within 7 days, fewer shared-login calls.</li>
+          <li>One shared list of open questions.</li>
+          <li>Ship Household and Guest first. Add permissions only if needed.</li>
         </ul>
       </div>
       <div>
         <h3>Working with developers</h3>
         <ul>
-          <li>Bring them in at Frame, not at handoff. The data model (who owns a session) shapes the UI more than any screen.</li>
-          <li>Build the key card, person row and schedule bar as components with variants, named to match the codebase.</li>
-          <li>Pair on edge states: expired invites, offline charger, revoked mid-charge, two invites to one email.</li>
-          <li>Review builds on device together each week, rather than a final sign-off.</li>
+          <li>In at the start, not at handoff. Who owns a session shapes the UI.</li>
+          <li>Components named to match the code.</li>
+          <li>Pair on edge states, and review on device each week.</li>
         </ul>
       </div>
     </div>
@@ -430,18 +423,18 @@
   <div class="wrap">
     <div class="col">
       <p class="num">08 · Testing</p>
-      <h2>What I'd test, when, and why.</h2>
+      <h2>What I'd test, and when.</h2>
     </div>
     <div class="tablewrap">
     <table>
       <thead><tr><th scope="col">When</th><th scope="col">Method</th><th scope="col">What it answers</th></tr></thead>
       <tbody>
-        <tr><td><b>Before design</b></td><td>Five to eight interviews with multi-driver households, plus a support ticket review</td><td>How households share today, what goes wrong, and which roles really exist. Stops us designing for an imagined family.</td></tr>
-        <tr><td><b>Early concepts</b></td><td>Paper or low-fidelity tests of Household versus Guest, and of the permissions list</td><td>Whether one choice is enough, and which words people use for the people they share with.</td></tr>
-        <tr><td><b>Prototype</b></td><td>Moderated tests in pairs: owner and recipient on their own phones, invite sent for real</td><td>The handover between two people is the risk. Testing them separately would miss it.</td></tr>
-        <tr><td><b>Prototype</b></td><td>Five-second and comprehension test of the charging plan with people new to smart charging</td><td>Can a first-timer say when their car will be ready, and why it is not charging yet?</td></tr>
-        <tr><td><b>Beta</b></td><td>Diary study over two weeks with ten households</td><td>What happens on night three, when two cars need charging and someone forgot to plug in.</td></tr>
-        <tr><td><b>After launch</b></td><td>Funnel analytics, support contact tagging, and a short in-app question after the first charge</td><td>Invite to accept to first charge, and whether shared-login contacts fall. Proof that it worked, not just shipped.</td></tr>
+        <tr><td><b>Before design</b></td><td>Interviews with 5 to 8 multi-driver households</td><td>How sharing works today</td></tr>
+        <tr><td><b>Early concepts</b></td><td>Low-fidelity tests of Household or Guest</td><td>Is one choice enough?</td></tr>
+        <tr><td><b>Prototype</b></td><td>Owner and recipient tested together</td><td>Does the handover work?</td></tr>
+        <tr><td><b>Prototype</b></td><td>Comprehension test of the plan</td><td>Can a first-timer say when they'll be ready?</td></tr>
+        <tr><td><b>Beta</b></td><td>Two-week diary study, ten households</td><td>What happens on night three?</td></tr>
+        <tr><td><b>After launch</b></td><td>Funnel, support tags, one in-app question</td><td>Did shared-login calls fall?</td></tr>
       </tbody>
     </table>
     </div>
@@ -453,12 +446,12 @@
     <div class="col">
       <p class="num">09 · Brand and design system</p>
       <h2>Built from Pod's own tokens.</h2>
-      <p class="soft">The colours, type scale, spacing and radii come from the variables in the existing app screens in the brief's Figma file, and the illustration and headline rules from the external brand guidelines. Where I departed from them, it was on purpose:</p>
+      <p class="soft">Colours, type and spacing come from the app's Figma variables. Illustration and headline rules come from the brand guidelines. Where I departed, it was on purpose:</p>
       <ul class="clean">
-        <li><b>Secondary text is Gun metal #5A5A5F, not #8B8B8F.</b> The app's current grey is 3.0:1 on the beige surface, below the 4.5:1 that WCAG asks for body text. Gun metal is already in the brand palette and is 6.1:1.</li>
-        <li><b>Lime never carries text on white.</b> At 1.6:1 it cannot. It appears as a fill under black text (13.2:1) or on navy (7.2:1), as the guidelines advise.</li>
-        <li><b>TT Commons Pro and Poster Cut Neue are used by name, not hosted.</b> Both are licensed to Pod and its partners, so this page asks for them only if they are installed on your machine. Anywhere else, Figtree stands in, and the Expressive headlines keep their rules: four words or fewer, ending in a full stop.</li>
-        <li><b>The illustrations are my own</b>, drawn for this task in the cut-paper style the guidelines describe: straight edges, flat fills, no more than four colours from the palette. In production I would use the illustration library.</li>
+        <li><b>Secondary text is Gun metal</b> (6.1:1), not the app's #8B8B8F (3.0:1).</li>
+        <li><b>Lime never carries text on white</b>, where it reaches only 1.6:1.</li>
+        <li><b>The fonts are used by name, not hosted</b>, because they're licensed to Pod. Elsewhere, Figtree stands in.</li>
+        <li><b>The illustrations are mine</b>, in the cut-paper style. Production would use Pod's library.</li>
       </ul>
     </div>
     <div class="tokens" aria-label="Colour tokens used">
@@ -476,11 +469,10 @@
     <div class="col">
       <h3>How I'd structure the Figma file</h3>
       <ul class="clean">
-        <li><b>Pages in the order a reviewer reads them:</b> Cover, Brief and research, Flows, Screens, Components, Prototype, Handoff.</li>
-        <li><b>Flows on one canvas</b>, owner and recipient in two lanes, so the handover between them is visible.</li>
-        <li><b>New components only where the system has none:</b> Key card (household, guest, sent), Person row (owner, active, charging, invited, ending), Schedule bar (waiting, charging, paused, done) and the Note. Everything else from the existing library.</li>
-        <li><b>Variables, not hard-coded values</b>, using the file's existing collections, so the new screens follow any theme change.</li>
-        <li><b>Handoff annotations</b> for every state and edge case, next to the screen they belong to.</li>
+        <li><b>Pages in reading order:</b> Cover, Research, Flows, Screens, Components, Prototype, Handoff.</li>
+        <li><b>Owner and recipient flows</b> in two lanes, so the handover shows.</li>
+        <li><b>New components only where none exist:</b> Key card, Person row, Schedule bar, Note.</li>
+        <li><b>Library variables throughout</b>, with notes beside each screen.</li>
       </ul>
     </div>
   </div>
@@ -490,13 +482,13 @@
   <div class="wrap">
     <div class="col">
       <p class="num">10 · With more time</p>
-      <h2>What I'd add, and what I'd question.</h2>
+      <h2>What I'd add next.</h2>
       <ul class="clean">
-        <li><b>Turn-taking for two cars.</b> The prototype tells you the charger is busy. The better product decides who goes first from both drivers' ready-by times.</li>
-        <li><b>Cost sharing.</b> Some households want to split the bill. A monthly summary per person, exportable, may be enough, and is far simpler than payments.</li>
-        <li><b>Accessibility review on device</b> with VoiceOver and TalkBack, larger text sizes, and the schedule bar described fully to screen readers (the prototype has a text alternative, which is a start).</li>
-        <li><b>Safety review.</b> Access to someone's home charger is access to information about when they are home. Who can see what, and what a revoked user is told, needs review with people who handle these cases.</li>
-        <li><b>Invites to someone who already has a Pod charger.</b> Two homes, one app: a switcher, and which one is default.</li>
+        <li><b>Turn-taking.</b> The app decides who charges first.</li>
+        <li><b>Cost sharing.</b> A monthly summary per person.</li>
+        <li><b>Accessibility on device.</b> VoiceOver, TalkBack and large text.</li>
+        <li><b>Safety review.</b> Charger access reveals when someone is home.</li>
+        <li><b>Two Pod homes.</b> A switcher for people with both.</li>
       </ul>
     </div>
   </div>
@@ -507,8 +499,8 @@
     <div class="col">
       <p class="num">11 · Tools and AI</p>
       <h2>What I used, and where I overruled it.</h2>
-      <p class="soft">I read the brief and the existing app screens in Figma, and Pod's brand guidelines in Lingo. I worked with Claude Code to pull the design variables from the Figma file, check contrast, and build the prototype as a single HTML file, so the screens are real and clickable rather than linked frames.</p>
-      <p class="soft">The choices are mine: which three moments, merging accept and first use, Household or Guest as the only question, letting tonight's charge finish, and keeping the owner's tariff private. Where the first drafts leaned on the app's current grey, I overruled it for contrast, and where they made the recipient's app a copy of the owner's, I cut it down to three tabs.</p>
+      <p class="soft">I read the brief and app screens in Figma, and Pod's guidelines in Lingo. I used Claude Code to pull the Figma variables, check contrast and build the clickable prototype.</p>
+      <p class="soft">The decisions are mine: the three moments, one Household-or-Guest question, letting tonight's charge finish. Where drafts used the low-contrast grey, or gave recipients the owner's full app, I overruled them.</p>
     </div>
   </div>
 </section>
@@ -517,7 +509,7 @@
 <footer>
   <div class="wrap"><div class="col">
     <h2 class="expr">Thank you for reading.</h2>
-    <p>I'd love to walk you through it, especially the parts you'd do differently.</p>
+    <p>I'd love to walk you through it.</p>
     <p><a href="mailto:hello@irinacsapo.co.uk?subject=Pod%20design%20task" data-ev="email-click" data-ev-place="footer">hello@irinacsapo.co.uk</a> · <a href="https://irinacsapo.co.uk" target="_blank" rel="noopener">irinacsapo.co.uk</a></p>
     <p class="legal">© Irina Csapo 2026. Shared for an application to Pod. Pod's name, colours and type rules belong to Pod and are used here only to respond to their brief. Names, cars and figures in the prototype are fictional.</p>
   </div></div>
