@@ -626,14 +626,20 @@ function whyKey() {
   if (S.screen === 'r-home' && S.rec.busy) return 'r-home-busy';
   return S.screen;
 }
+let lastScreen = null;
 function render(focusSel) {
+  // Keep the scroll position when redrawing the same screen, so taps don't jump to the top.
+  const prev = $screen.querySelector('.scroll');
+  const keepTop = prev && lastScreen === S.screen ? prev.scrollTop : 0;
+  lastScreen = S.screen;
   $screen.innerHTML = screens[S.screen]() + (S.sheet ? sheets[S.sheet]() : '') +
     (S.toast ? `<div class="toast" role="status"><span>${S.toast.text}</span>${S.toast.undo ? '<button data-act="undo">Undo</button>' : ''}</div>` : '') +
     '<div class="home-ind" aria-hidden="true"></div>';
   document.getElementById('why').textContent = WHY[whyKey()] || '';
   document.querySelectorAll('#scenes button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.scene === S.scene)));
   renderStates();
-  if (focusSel) { const el = $screen.querySelector(focusSel); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
+  const next = $screen.querySelector('.scroll'); if (next) next.scrollTop = keepTop;
+  if (focusSel) { const el = $screen.querySelector(focusSel); if (el) { el.focus({ preventScroll: true }); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
 }
 function renderStates() {
   const box = document.getElementById('states');
