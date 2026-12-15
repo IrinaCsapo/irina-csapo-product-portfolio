@@ -32,8 +32,8 @@ button{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Stage: guide on the left, phone on the right */
-.stage{min-height:100%;display:grid;grid-template-columns:minmax(280px,360px) auto;gap:56px;justify-content:center;align-items:start;padding:40px 32px}
-.guide{position:sticky;top:40px;padding-top:12px}
+.stage{min-height:100%;display:grid;grid-template-columns:minmax(280px,360px) auto;gap:56px;justify-content:center;align-items:start;padding:24px 32px}
+.guide{position:sticky;top:24px;padding-top:12px}
 .guide .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--forest);margin:0 0 10px}
 .guide h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
 .guide > p{font-size:15px;line-height:1.55;color:var(--variant);margin:0 0 22px}
@@ -56,7 +56,8 @@ button{font:inherit;color:inherit}
 .guide .foot{font-size:12.5px;color:var(--variant);margin-top:18px}
 
 /* Phone */
-.phone{width:390px;height:844px;border-radius:54px;background:#111;padding:11px;box-shadow:0 40px 80px -30px rgba(22,62,76,.45),0 0 0 1px #000}
+/* The phone fits the window height, so the page never needs scrolling to reach a button */
+.phone{width:390px;height:min(844px,calc(100vh - 48px));min-height:600px;border-radius:54px;background:#111;padding:11px;box-shadow:0 40px 80px -30px rgba(22,62,76,.45),0 0 0 1px #000}
 .screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
 .status{height:50px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:600;font-size:16px}
 .status svg{height:12px}
@@ -651,6 +652,8 @@ function go(screen, opts = {}) {
   S.screen = screen; S.sheet = null;
   if (!opts.keepToast) S.toast = null;
   render(); $screen.querySelector('.scroll') && ($screen.querySelector('.scroll').scrollTop = 0);
+  // If the window is shorter than the phone and the page was scrolled down, bring the new screen's top into view
+  const ph = document.querySelector('.phone').getBoundingClientRect(); if (ph.top < 0) window.scrollBy({ top: ph.top - 16 });
   const h = $screen.querySelector('h1, .expr, .d-md'); if (h && opts.focus !== false) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   track('proto-screen', { screen });
 }
