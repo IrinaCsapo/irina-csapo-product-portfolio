@@ -256,7 +256,19 @@ input[type=range]{width:100%;accent-color:var(--accent);height:24px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast svg{width:18px;height:18px;color:#58D9FA;flex:none}
 /* Delight: the yes moment, the journey replay */
-.t-verdict{position:relative}
+.t-verdict{position:relative;--frost:0;transition:box-shadow 1.6s ease}
+/* Frost: below 0°C, ice creeps in from the card's edges. Stronger the colder it gets. */
+.t-verdict::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  opacity:var(--frost);transition:opacity 1.6s ease;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .78 0 0 0 0 .95 0 0 0 3 -1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center,transparent 45%,rgba(150,205,240,.5) 100%);
+  -webkit-mask-image:radial-gradient(ellipse 72% 78% at center,transparent 40%,#000 96%);
+          mask-image:radial-gradient(ellipse 72% 78% at center,transparent 40%,#000 96%)}
+.t-verdict>*:not(.burst){position:relative;z-index:2}
+.t-verdict.frosty{border-color:color-mix(in srgb,#8CC8EE calc(var(--frost)*100%),var(--line));box-shadow:var(--shadow),inset 0 0 calc(var(--frost)*44px) calc(var(--frost)*6px) rgba(150,205,240,.6)}
+:root[data-theme=dark] .t-verdict::before{filter:brightness(.92)}
+:root[data-theme=dark] .t-verdict.frosty{box-shadow:var(--shadow),inset 0 0 calc(var(--frost)*34px) calc(var(--frost)*3px) rgba(170,215,255,.45)}
 .t-verdict.win{animation:winGlow 1.1s ease-out}
 @keyframes winGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 45%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
 .t-verdict.win .vi{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
@@ -1193,6 +1205,9 @@ function renderTrip(){
   }
   $('#send-row').hidden = !p.ok;
   if(LAST_OK===false && p.ok && !RM.matches) requestAnimationFrame(celebrate);
+  // Frost on the verdict card below 0°C: faint at 0, full by −5°C.
+  const fc=$('.t-verdict'), frost=S.temp<0?Math.min(1,.4+(-S.temp)/5*.6):0;
+  fc.style.setProperty('--frost',frost.toFixed(2)); fc.classList.toggle('frosty',frost>0);
   LAST_OK=p.ok;
   const minL = Math.min(...caut.map(p=>p[1]));
   $('#kpis').innerHTML = [
