@@ -113,14 +113,18 @@ a{color:var(--accent)}
 .carbtn svg{width:20px;height:20px}
 .carbtn .chev{width:14px;height:14px;color:var(--muted);transition:transform .15s}
 .carbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.carlist{position:absolute;right:0;top:calc(100% + 6px);min-width:270px;margin:0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(16,0,48,.18);z-index:30}
+.carlist{position:absolute;right:0;top:calc(100% + 6px);min-width:380px;max-width:calc(100vw - 24px);margin:0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(16,0,48,.18);z-index:30}
 .carlist li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--text)}
 .carlist li:hover,.carlist li:focus{background:var(--surface-2);outline:none}
 .carlist li:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .carlist li svg{width:22px;height:22px;flex:none}
-.carlist .cl-t{font-weight:700;font-size:14px}
+.carlist .cl-t{font-weight:700;font-size:14px;white-space:nowrap}
 .carlist .cl-s{font-size:12.5px;color:var(--muted)}
-.carlist .tick{margin-left:auto;width:16px;height:16px;color:var(--accent);visibility:hidden}
+@media (max-width:420px){.carlist{min-width:0;width:calc(100vw - 24px)}.carlist .cl-s{font-size:12px}}
+.carlist .cl-r{white-space:nowrap;margin-left:auto;padding-left:14px;text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
+.carlist .cl-r b{display:block;font-size:14px}
+.carlist .cl-r span{font-size:12px;color:var(--muted)}
+.carlist .tick{margin-left:8px;width:16px;height:16px;color:var(--accent);visibility:hidden}
 .carlist li[aria-selected="true"] .tick{visibility:visible}
 .plate{background:#FFD400;color:#111;font-weight:700;border-radius:5px;padding:1px 6px;font-size:12px;letter-spacing:.04em}
 
@@ -898,7 +902,7 @@ const TABS=[['overview','Overview|Overview','<path d="M3 3h8v8H3zM13 3h8v5h-8zM1
 const CAR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 2-1.4h10a2 2 0 0 1 2 1.4l2 5v4h-2M3 13v4h2M3 13h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg>';
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const TICK='<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-$('#car-list').innerHTML = Object.values(CARS).map(c=>`<li role="option" id="opt-${c.id}" data-car="${c.id}" tabindex="-1" aria-selected="false">${CAR_ICON}<div><div class="cl-t">${c.name} <span class="plate">${c.plate}</span></div><div class="cl-s">${c.leased?'Leased through Octopus EV':'Owned, bought used'}</div></div>${TICK}</li>`).join('');
+$('#car-list').innerHTML = Object.values(CARS).map(c=>`<li role="option" id="opt-${c.id}" data-car="${c.id}" tabindex="-1" aria-selected="false">${CAR_ICON}<div><div class="cl-t">${c.name} <span class="plate">${c.plate}</span></div><div class="cl-s">${c.leased?'Leased through Octopus EV':'Owned, bought used'}</div></div><div class="cl-r"><b>${r0(withCar(c.id,()=>rangeFor(MIXED,TODAY,c.nowPct)))} mi</b><span>at ${c.nowPct}%</span></div>${TICK}</li>`).join('');
 /* Car dropdown: a button and a listbox. Arrow keys move, Enter or Space picks, Escape closes. */
 const carBtn=$('#car-btn'), carList=$('#car-list');
 const carOpts=()=>[...carList.querySelectorAll('[role=option]')];
