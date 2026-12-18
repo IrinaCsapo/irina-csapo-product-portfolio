@@ -250,7 +250,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:24px}
 .verdict.v-no .vi{background:var(--bad-wash);color:var(--bad)}
 .verdict h2{margin:0;font-size:24px;line-height:1.25}
 .verdict p{margin:4px 0 0;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
 .send-row{margin-top:16px;display:flex;justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--siphon,#100030);color:#fff;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:10px;font-weight:500;box-shadow:0 12px 32px rgba(16,0,48,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -361,6 +361,7 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
   .chg-h small{margin-left:30px;flex-basis:100%;margin-top:-4px}
   .chg-stats{gap:8px}
   .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
   .wf-row{grid-template-columns:110px 1fr 58px;gap:8px;font-size:12.5px}
   .stop{grid-template-columns:auto 1fr}
   .stop .end{grid-column:2}
@@ -1113,6 +1114,7 @@ function roll(root,key){
     const step=t=>{ if(!node.isConnected) return; const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
       node.nodeValue = k<1 ? fmt(from+(to-from)*e) : txt; if(k<1) requestAnimationFrame(step); };
     node.nodeValue=fmt(from); requestAnimationFrame(step);
+    setTimeout(()=>{ if(node.isConnected) node.nodeValue=txt; }, D+80); // lands even if frames are paused
   });
 }
 
@@ -1210,11 +1212,16 @@ function renderTrip(){
   fc.style.setProperty('--frost',frost.toFixed(2)); fc.classList.toggle('frosty',frost>0);
   LAST_OK=p.ok;
   const minL = Math.min(...caut.map(p=>p[1]));
+  // Estimated cost: what you use of the charge you left with, at the 7p overnight
+  // rate, plus what the public chargers on the way cost.
+  const pubKwh = p.stops.reduce((a,s)=>a+(s.depart-s.arrive)/100*CAP,0), pubCost=p.stops.reduce((a,s)=>a+s.cost,0);
+  const tripCost = Math.max(0,kwh-pubKwh)*0.07 + pubCost;
   $('#kpis').innerHTML = [
     ['Arrive with', `${r0(Math.max(0,arrL))}<small>%</small>`],
     ['Lowest point', `${r0(Math.max(0,minL))}<small>% cautious</small>`],
     ['Journey time', `${hm(drive+chargeMins)}`.replace(' h ','<small>h</small> ').replace(' min','<small>min</small>')],
-    ['Energy, this trip', `${r0(kwh)}<small>kWh</small>`]
+    ['Energy, this trip', `${r0(kwh)}<small>kWh</small>`],
+    ['Cost, this trip', `${money(tripCost)}<small>est.</small>`]
   ].map(([l,v])=>`<div class="kpi"><div class="label">${l}</div><div class="v">${v}</div></div>`).join('');
   roll($('#kpis'),'kpis');
 
