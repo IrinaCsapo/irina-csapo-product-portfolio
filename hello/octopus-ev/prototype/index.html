@@ -180,9 +180,15 @@ main{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
 .explore p{margin:0}
 .ring text{fill:#fff;font-family:var(--font)}
 .hero .btn{background:#fff;color:var(--purple-main)}
-/* Charging, live: the ring's arc breathes, and the panel shows energy and cost so far. */
-.ring .arc-live{animation:breathe 2.4s ease-in-out infinite}
-@keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+/* Charging, live: the dial breathes, after the Veva charger dials. The arc swells
+   and thins in an uneven rhythm, its gradient turns slowly, and a soft halo
+   pulses behind it. The panel shows energy and cost so far. */
+.ring{overflow:visible}
+.ring .halo{transform-box:view-box;transform-origin:60px 60px}
+.ring.live .arc{animation:veva 3.6s ease-in-out infinite}
+.ring.live .halo{animation:halo 3.6s ease-in-out infinite}
+@keyframes veva{0%,100%{stroke-width:11}26%{stroke-width:15}50%{stroke-width:8}72%{stroke-width:12.5}86%{stroke-width:6.5}}
+@keyframes halo{0%,100%{transform:scale(.97);opacity:.75}26%{transform:scale(1.04);opacity:1}50%{transform:scale(.95);opacity:.55}72%{transform:scale(1.01);opacity:.85}86%{transform:scale(.93);opacity:.5}}
 .chg{margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px}
 .chg:empty{display:none}
 .chg-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
@@ -407,10 +413,12 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
     <div class="grid">
       <article class="card hero c7" aria-labelledby="h-range-now">
         <div class="card-h"><h2 id="h-range-now"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Real-world range right now</h2></div>
-        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" id="ring"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"></circle>
-    <circle class="arc-live" cx="60" cy="60" r="50" fill="none" stroke="#58D9FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="169.64600329384885 314.1592653589793" transform="rotate(-90 60 60)"></circle>
+        <svg class="ring live" viewBox="0 0 120 120" aria-hidden="true" id="ring"><defs><linearGradient id="ring-g" gradientUnits="userSpaceOnUse" x1="10" y1="60" x2="110" y2="60"><stop offset="0" stop-color="#58D9FA"></stop><stop offset=".55" stop-color="#A98BFF"></stop><stop offset="1" stop-color="#F050F8"></stop></linearGradient><radialGradient id="ring-h"><stop offset=".72" stop-color="#fff" stop-opacity=".16"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></radialGradient></defs>
+    <circle class="halo" cx="60" cy="60" r="64" fill="url(#ring-h)"></circle>
+    <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="7"></circle>
+    <circle id="ring-arc" class="arc" cx="60" cy="60" r="50" fill="none" stroke="url(#ring-g)" stroke-width="11" stroke-linecap="round" stroke-dasharray="169.64600329384885 314.1592653589793" transform="rotate(-90 60 60)"></circle>
     <line x1="18.15351328301324" y1="46.40325224750232" x2="6.740835087471396" y2="42.69504831500295" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></line>
-    <text x="60" y="62" text-anchor="middle" font-size="26" font-weight="700">54%</text><text x="60" y="82" text-anchor="middle" font-size="11" opacity=".85">charging</text></svg>
+    <text x="61" y="61" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700"><tspan id="ring-pct">54</tspan><tspan font-size="16" dx="1" dy="-8">%</tspan></text></svg>
         <div class="hero-range"><div class="n num" id="rn-likely">82<small>miles</small></div></div>
         <div class="band" id="rn-band">Plan on 75. Up to 88 if the roads are kind.</div>
         <div class="cmp" id="rn-cmp">The official figure would say <b>118 miles</b> at 54% charge. Tonight's cold, the heater and motorway speeds account for the difference.</div>
@@ -963,10 +971,17 @@ function renderOverview(){
   // battery ring
   const R=50, C=2*Math.PI*R, f=NOW_PCT/100, ch=CAR.charge, live=ch&&ch.state==='charging';
   const tA=(ch?ch.target:80)/100*2*Math.PI-Math.PI/2; // target notch on the ring
-  $('#ring').innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/>
-    <circle id="ring-arc" class="${live?'arc-live':''}" cx="60" cy="60" r="${R}" fill="none" stroke="#58D9FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 60 60)"/>
+  $('#ring').classList.toggle('live',!!live);
+  $('#ring').innerHTML = `<defs><linearGradient id="ring-g" gradientUnits="userSpaceOnUse" x1="10" y1="60" x2="110" y2="60">
+      <stop offset="0" stop-color="#58D9FA"/><stop offset=".55" stop-color="#A98BFF"/><stop offset="1" stop-color="#F050F8"/>
+      ${live?'<animateTransform attributeName="gradientTransform" type="rotate" from="0 60 60" to="360 60 60" dur="7s" repeatCount="indefinite"/>':''}</linearGradient>
+      <radialGradient id="ring-h"><stop offset=".72" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle class="halo" cx="60" cy="60" r="64" fill="url(#ring-h)"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="7"/>
+    <circle id="ring-arc" class="arc" cx="60" cy="60" r="${R}" fill="none" stroke="url(#ring-g)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 60 60)"/>
     ${ch?`<line x1="${60+44*Math.cos(tA)}" y1="${60+44*Math.sin(tA)}" x2="${60+56*Math.cos(tA)}" y2="${60+56*Math.sin(tA)}" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`:''}
-    <text id="ring-pct" x="60" y="62" text-anchor="middle" font-size="26" font-weight="700">${NOW_PCT}%</text><text x="60" y="82" text-anchor="middle" font-size="11" opacity=".85">${live?'charging':ch?'plugged in':'charged'}</text>`;
+    <text x="61" y="61" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700"><tspan id="ring-pct">${NOW_PCT}</tspan><tspan font-size="16" dx="1" dy="-8">%</tspan></text>`;
+  if(RM.matches) $('#ring').pauseAnimations?.();
   renderCharge();
   sweepRing(f,C);
 
@@ -1036,7 +1051,7 @@ let RING_F=0;
 function sweepRing(f,C){
   const arc=$('#ring-arc'), pct=$('#ring-pct'), from=RING_F; RING_F=f;
   if(!arc || RM.matches || Math.abs(from-f)<.001) return;
-  const set=v=>{ arc.setAttribute('stroke-dasharray',`${C*v} ${C}`); pct.textContent=Math.round(v*100)+'%'; };
+  const set=v=>{ arc.setAttribute('stroke-dasharray',`${C*v} ${C}`); pct.textContent=Math.round(v*100); };
   const t0=performance.now(), D=1400, ease=k=>1-Math.pow(1-k,4);
   set(from);
   const step=t=>{ if(!arc.isConnected) return; const k=Math.min(1,(t-t0)/D); set(from+(f-from)*ease(k)); if(k<1) requestAnimationFrame(step); };
@@ -1053,7 +1068,8 @@ function renderCharge(){
   const BOLT='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
   if(ch.state==='queued'){
     el.innerHTML = `<div class="chg-h"><span class="bolt">${BOLT}</span>Plugged in, waiting its turn<small>Starts ${ch.start}</small></div>
-      <div class="chg-stats"><div><b>${ch.target}%</b>by ${ch.ready}</div><div><b>${r0((ch.target-CAR.nowPct)/100*CAP)} kWh</b>to add</div><div><b>${money((ch.target-CAR.nowPct)/100*CAP*ch.rate)}</b>at ${Math.round(ch.rate*100)}p off-peak</div></div>`;
+      <div class="chg-stats"><div><b><span>${ch.target}</span>%</b>by ${ch.ready}</div><div><b><span>${r0((ch.target-CAR.nowPct)/100*CAP)}</span> kWh</b>to add</div><div><b>${money((ch.target-CAR.nowPct)/100*CAP*ch.rate)}</b>at ${Math.round(ch.rate*100)}p off-peak</div></div>`;
+    countUp(el);
     return;
   }
   chgAdded = (CAR.nowPct-ch.fromPct)/100*CAP;
@@ -1064,7 +1080,7 @@ function renderCharge(){
     <div class="chg-bar" aria-hidden="true"><i class="done" style="width:${ch.fromPct}%"></i><i class="now" style="left:${ch.fromPct}%;width:${CAR.nowPct-ch.fromPct}%"></i></div>
     <div class="chg-scale"><span>From ${ch.fromPct}%</span><span>${ch.target}% by ${ch.ready}, ${hm(Math.round(mins))} left</span></div>
     <div class="chg-stats">
-      <div><b id="chg-kwh">${chgAdded.toFixed(2)} kWh</b>added so far</div>
+      <div><b><span id="chg-kwh">${chgAdded.toFixed(2)}</span> kWh</b>added so far</div>
       <div><b id="chg-cost">${money(chgAdded*ch.rate)}</b>so far, at ${Math.round(ch.rate*100)}p</div>
       <div><b>${money(full*ch.rate)}</b>for the whole charge</div>
     </div>`;
@@ -1081,10 +1097,12 @@ function renderCharge(){
       <path d="${line}L300 78L0 78Z" fill="url(#chg-g)"/>
       <path d="${line}" fill="none" stroke="#58D9FA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); };
   drawSpark();
+  countUp(el);
   // 7.2 kW is 0.002 kWh a second: enough to see the figure move, honest to the rate.
   let tick=0;
   chgT=setInterval(()=>{ chgAdded+=ch.kw/3600;
-    if(++tick%2===0){ pts.shift(); pts.push(7.12+nz()*.08); drawSpark(); const n=$('#chg-now'); if(n) n.textContent=pts[pts.length-1].toFixed(1); } const k=$('#chg-kwh'), c=$('#chg-cost'); if(!k) return; k.textContent=chgAdded.toFixed(2)+' kWh'; c.textContent=money(chgAdded*ch.rate); },1000);
+    if(++tick<2) return; // let the count-up land first
+    if(tick%2===0){ pts.shift(); pts.push(7.12+nz()*.08); drawSpark(); const n=$('#chg-now'); if(n) n.textContent=pts[pts.length-1].toFixed(1); } const k=$('#chg-kwh'), c=$('#chg-cost'); if(!k) return; k.textContent=chgAdded.toFixed(2); c.textContent=money(chgAdded*ch.rate); },1000);
 }
 function alertRow(a){
   const c = a.lvl==='muted'?'var(--muted)':`var(--${a.lvl})`;
@@ -1118,18 +1136,20 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 /* Rolling numbers: any text node that is just a number glides from its last
    value to the new one, so you can watch a change take effect. */
 const ROLL={};
-function roll(root,key){
+// The charging panel's figures count up from nothing when it appears.
+const countUp=el=>roll(el,'chg',true,1300);
+function roll(root,key,fromZero,D=560){
   if(!root) return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), nodes=[]; let n;
   while((n=w.nextNode())) if(/^\s*£?[\d,]*\d(\.\d+)?\s*$/.test(n.nodeValue)) nodes.push(n);
   const parse=t=>parseFloat(t.replace(/[£,\s]/g,''));
-  const now=nodes.map(n=>parse(n.nodeValue)), prev=ROLL[key]; ROLL[key]=now;
+  const now=nodes.map(n=>parse(n.nodeValue)), prev=fromZero?now.map(()=>0):ROLL[key]; ROLL[key]=now;
   if(!prev || RM.matches || prev.length!==now.length) return;
   nodes.forEach((node,i)=>{
     const from=prev[i], to=now[i], txt=node.nodeValue; if(!isFinite(from) || from===to) return;
     const dec=((txt.split('.')[1]||'').trim()).length, pre=txt.includes('£')?'£':'';
     const fmt=v=>pre+v.toLocaleString('en-GB',{minimumFractionDigits:dec,maximumFractionDigits:dec});
-    const t0=performance.now(), D=560;
+    const t0=performance.now();
     const step=t=>{ if(!node.isConnected) return; const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
       node.nodeValue = k<1 ? fmt(from+(to-from)*e) : txt; if(k<1) requestAnimationFrame(step); };
     node.nodeValue=fmt(from); requestAnimationFrame(step);
