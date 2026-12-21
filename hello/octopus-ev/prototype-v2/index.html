@@ -372,6 +372,7 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
 @keyframes o-boop{0%{transform:scale(.86,1.12)}100%{transform:none}}
 .octo.spin{animation:o-spin .9s ease-in-out}
 @keyframes o-spin{to{transform:rotate(360deg)}}
+.octo.reach .o-arm{animation:none}
 .octo-btn{border:0;background:none;padding:0;cursor:pointer;border-radius:16px;position:relative;line-height:0;flex:none}
 .octo-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .ink{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
@@ -1286,7 +1287,58 @@ function initOcto(){
       const dx=e.clientX-(b.left+b.width/2), dy=e.clientY-(b.top+b.height*.4), d=Math.hypot(dx,dy)||1, k=Math.min(2.6,d/50);
       o.style.setProperty('--px',(dx/d*k).toFixed(2)+'px'); o.style.setProperty('--py',(dy/d*k).toFixed(2)+'px');
     });
+    PTR={x:e.clientX,y:e.clientY}; reachKick();
   },{passive:true});
+  document.addEventListener('pointerleave',()=>{ PTR=null; reachKick(); });
+  addEventListener('blur',()=>{ PTR=null; reachKick(); });
+}
+/* Inky's arms reach for the pointer when it comes close. Each arm curls out
+   from under the head and bends towards the cursor, with a little wriggle,
+   then eases back to its rest pose when the pointer moves away. */
+let PTR=null, REACH=false;
+const lerp=(a,b,k)=>a+(b-a)*k;
+function armRest(x,i){ return {c1:[x+(i%2?7:-7),72], c2:[x+(i%2?-7:7),84], e:[x+(i<2?-7:i>2?7:0),100]}; }
+function reachKick(){ if(!REACH && !RM.matches){ REACH=true; requestAnimationFrame(reachFrame); } }
+function reachFrame(t){
+  let busy=false;
+  document.querySelectorAll('.octo').forEach(o=>{
+    const arms=[...o.querySelectorAll('.o-arm')]; if(!arms.length) return;
+    const b=o.getBoundingClientRect(); if(!b.width) return;
+    if(!o._arms) o._arms=arms.map((a,i)=>{ const x=[22,36,50,64,78][i], r=armRest(x,i); return {x,r,c:{c1:[...r.c1],c2:[...r.c2],e:[...r.e]}}; });
+    // How strongly to reach: full within about 70px of Inky, fading out by 260px.
+    let w=0, P=null;
+    if(PTR && !o.classList.contains('m-sleep')){
+      const d=Math.hypot(PTR.x-(b.left+b.width/2),PTR.y-(b.top+b.height/2));
+      w=Math.max(0,Math.min(1,1-(d-70)/190));
+      if(w>0){ const m=o.getScreenCTM(); if(m){ const pt=new DOMPoint(PTR.x,PTR.y).matrixTransform(m.inverse()); P=[pt.x,pt.y]; } else w=0; }
+    }
+    o.classList.toggle('reach',w>0 || o._arms.some(a=>Math.abs(a.c.e[0]-a.r.e[0])+Math.abs(a.c.e[1]-a.r.e[1])>.6));
+    // The arm nearest the pointer reaches all the way, the next one halfway,
+    // the rest only stir, so it reads as one curious arm, not a bundle.
+    const rank = P ? o._arms.map((a,i)=>[Math.hypot(P[0]-a.x,P[1]-58),i]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]) : [];
+    o._arms.forEach((a,i)=>{
+      const R0=[a.x,58], side=Math.sign(a.x-50);
+      const wa = w * ([1,.55,.22,.15,.12][rank.indexOf(i)] ?? 0);
+      let tg=a.r;
+      if(wa>0){
+        const w=wa, fan=(i-2)*.22;
+        let dx=P[0]-R0[0], dy=P[1]-R0[1]; const len=Math.hypot(dx,dy)||1;
+        const ux=(dx*Math.cos(fan)-dy*Math.sin(fan))/len, uy=(dx*Math.sin(fan)+dy*Math.cos(fan))/len, L=Math.min(len,46);
+        const wig=Math.sin(t/180+i*1.3)*4, px=-uy*wig, py=ux*wig;
+        const E=[R0[0]+ux*L+px*.5, R0[1]+uy*L+py*.5];
+        const C1=[R0[0]+side*16+(side?0:ux*8), R0[1]+14];
+        const C2=[E[0]-ux*18+px, E[1]-uy*18+py];
+        tg={c1:[lerp(a.r.c1[0],C1[0],w),lerp(a.r.c1[1],C1[1],w)], c2:[lerp(a.r.c2[0],C2[0],w),lerp(a.r.c2[1],C2[1],w)], e:[lerp(a.r.e[0],E[0],w),lerp(a.r.e[1],E[1],w)]};
+        busy=true;
+      }
+      let moving=false;
+      ['c1','c2','e'].forEach(k=>{ for(const j of [0,1]){ const v=lerp(a.c[k][j],tg[k][j],.18); if(Math.abs(v-tg[k][j])>.05) moving=true; a.c[k][j]=v; } });
+      if(moving) busy=true;
+      const f=n=>n.toFixed(1);
+      arms[i].setAttribute('d',`M${a.x} 58 C ${f(a.c.c1[0])} ${f(a.c.c1[1])}, ${f(a.c.c2[0])} ${f(a.c.c2[1])}, ${f(a.c.e[0])} ${f(a.c.e[1])}`);
+    });
+  });
+  if(busy) requestAnimationFrame(reachFrame); else REACH=false;
 }
 function toast(msg){
   const t=$('#toast'); t.innerHTML=ICON.check+'<span>'+msg+'</span>';
