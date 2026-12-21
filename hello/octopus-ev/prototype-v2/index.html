@@ -395,6 +395,39 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
 .chg-right{display:flex;align-items:center;gap:10px}
 .chg-right .octo-btn{margin:-8px 0 -10px}
 
+/* ---------- v2: the range card as tiles ---------- */
+.hero.bento .card-h{padding-right:0}
+.bt-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.bt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.bt-range{grid-column:span 4}
+.bt-dial{grid-column:span 2}
+.bt-power,.bt-ready,.bt-cost{grid-column:span 2}
+.bt-l{font-size:12.5px;font-weight:500;color:#E4DCFF;display:flex;align-items:center;gap:8px}
+.bt-h{display:flex;justify-content:space-between;align-items:center;min-height:24px}
+.bt-v{font-size:34px;font-weight:500;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bt-v small{font-size:15px;font-weight:500;color:#E4DCFF;margin-left:3px;letter-spacing:0}
+.bt-s{font-size:12.5px;color:#E4DCFF;margin-top:auto;padding-top:4px}
+.bt-s b{color:#fff}
+.bt-range .hero-range{margin:2px 0 0}
+.bt-foot{margin-top:auto;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.bt-foot .pill{background:rgba(255,255,255,.14);color:#fff}
+.hero.bento .ring{position:static;width:100%;max-width:148px;height:auto;margin:auto}
+.bt .chg-spark{height:44px;margin-top:2px;border:0}
+.bt .chg-bar{margin:8px 0 0;overflow:visible}
+.bt .chg-bar .tgt{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#fff;border-radius:2px}
+.bt-l .live{width:8px;height:8px;border-radius:50%;background:#58D9FA;animation:ping 1.8s ease-out infinite}
+.bt-h .octo-btn{margin:-12px -4px -14px 0}
+.bt-h .octo{width:38px}
+@media (max-width:760px){
+  .bt-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .bt-range{grid-column:span 2}
+  .bt-dial,.bt-power,.bt-ready,.bt-cost{grid-column:span 1}
+  .bt{padding:13px}
+  .bt-v{font-size:27px}
+  .hero.bento .ring{max-width:112px}
+  .hero.bento .card-h h2{font-size:14px}
+}
+
 /* ---------- v2: guess your arrival ---------- */
 .g-box{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .g-t{margin:0;font-weight:700}
@@ -543,31 +576,20 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
     </div>
 
     <div class="grid">
-      <article class="card hero c7" aria-labelledby="h-range-now">
-        <div class="card-h"><h2 id="h-range-now"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Real-world range right now</h2></div>
-        <svg class="ring live" viewBox="0 0 120 120" aria-hidden="true" id="ring"><defs><linearGradient id="ring-g" gradientUnits="userSpaceOnUse" x1="10" y1="60" x2="110" y2="60"><stop offset="0" stop-color="#58D9FA"></stop><stop offset=".55" stop-color="#A98BFF"></stop><stop offset="1" stop-color="#F050F8"></stop></linearGradient><radialGradient id="ring-h"><stop offset=".72" stop-color="#fff" stop-opacity=".16"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></radialGradient></defs>
-    <circle class="halo" cx="60" cy="60" r="64" fill="url(#ring-h)"></circle>
-    <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="7"></circle>
-    <circle id="ring-arc" class="arc" cx="60" cy="60" r="50" fill="none" stroke="url(#ring-g)" stroke-width="11" stroke-linecap="round" stroke-dasharray="169.64600329384885 314.1592653589793" transform="rotate(-90 60 60)"></circle>
-    <line x1="18.15351328301324" y1="46.40325224750232" x2="6.740835087471396" y2="42.69504831500295" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></line>
-    <text x="61" y="61" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700"><tspan id="ring-pct">54</tspan><tspan font-size="16" dx="1" dy="-8">%</tspan></text></svg>
-        <div class="hero-range"><div class="n num" id="rn-likely">82<small>miles</small></div></div>
-        <div class="band" id="rn-band">Plan on 75. Up to 88 if the roads are kind.</div>
-        <div class="hero-foot"><span class="pill">Battery health 96%</span></div>
-        <div class="chg" id="rn-charge" aria-live="off"><div class="chg-top"><div><div class="chg-kw"><span id="chg-now">7.1</span><small>kW</small></div><div class="chg-sub">On Intelligent Octopus Go</div></div><span class="chg-live"><span class="live" aria-hidden="true"></span>Charging</span></div>
-    <svg class="chg-spark" id="chg-spark" viewBox="0 0 300 78" preserveAspectRatio="none" role="img" aria-label="Charging power over the last 30 minutes, steady at about 7.1 kW, with one dip to 3.6 kW"><defs><linearGradient id="chg-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58D9FA" stop-opacity=".45"></stop><stop offset="1" stop-color="#58D9FA" stop-opacity="0"></stop></linearGradient></defs>
-      <line x1="0" x2="300" y1="9.384615384615381" y2="9.384615384615381" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"></line>
-      <path d="M0.0 10.1L3.4 10.4L6.7 10.0L10.1 10.3L13.5 10.0L16.9 10.1L20.2 10.0L23.6 10.1L27.0 10.3L30.3 9.8L33.7 10.4L37.1 9.8L40.4 10.2L43.8 10.0L47.2 10.3L50.6 10.1L53.9 10.1L57.3 10.4L60.7 10.2L64.0 10.4L67.4 10.3L70.8 10.1L74.2 10.0L77.5 9.9L80.9 10.4L84.3 10.1L87.6 10.4L91.0 10.0L94.4 9.8L97.8 10.1L101.1 10.1L104.5 10.1L107.9 10.3L111.2 9.9L114.6 10.3L118.0 9.8L121.3 9.8L124.7 9.9L128.1 10.1L131.5 10.2L134.8 10.3L138.2 10.0L141.6 10.3L144.9 10.5L148.3 10.0L151.7 10.4L155.1 10.1L158.4 10.0L161.8 10.4L165.2 9.8L168.5 10.4L171.9 14.6L175.3 26.0L178.7 37.6L182.0 41.4L185.4 41.5L188.8 42.0L192.1 41.1L195.5 41.2L198.9 41.8L202.2 41.8L205.6 41.7L209.0 41.1L212.4 41.4L215.7 41.2L219.1 41.3L222.5 41.6L225.8 37.7L229.2 26.1L232.6 14.9L236.0 9.9L239.3 10.3L242.7 10.4L246.1 10.4L249.4 10.3L252.8 10.4L256.2 10.1L259.6 10.1L262.9 10.1L266.3 10.4L269.7 10.0L273.0 9.8L276.4 10.1L279.8 9.8L283.1 10.1L286.5 9.9L289.9 10.1L293.3 10.0L296.6 10.1L300.0 10.4L300 78L0 78Z" fill="url(#chg-g)"></path>
-      <path d="M0.0 10.1L3.4 10.4L6.7 10.0L10.1 10.3L13.5 10.0L16.9 10.1L20.2 10.0L23.6 10.1L27.0 10.3L30.3 9.8L33.7 10.4L37.1 9.8L40.4 10.2L43.8 10.0L47.2 10.3L50.6 10.1L53.9 10.1L57.3 10.4L60.7 10.2L64.0 10.4L67.4 10.3L70.8 10.1L74.2 10.0L77.5 9.9L80.9 10.4L84.3 10.1L87.6 10.4L91.0 10.0L94.4 9.8L97.8 10.1L101.1 10.1L104.5 10.1L107.9 10.3L111.2 9.9L114.6 10.3L118.0 9.8L121.3 9.8L124.7 9.9L128.1 10.1L131.5 10.2L134.8 10.3L138.2 10.0L141.6 10.3L144.9 10.5L148.3 10.0L151.7 10.4L155.1 10.1L158.4 10.0L161.8 10.4L165.2 9.8L168.5 10.4L171.9 14.6L175.3 26.0L178.7 37.6L182.0 41.4L185.4 41.5L188.8 42.0L192.1 41.1L195.5 41.2L198.9 41.8L202.2 41.8L205.6 41.7L209.0 41.1L212.4 41.4L215.7 41.2L219.1 41.3L222.5 41.6L225.8 37.7L229.2 26.1L232.6 14.9L236.0 9.9L239.3 10.3L242.7 10.4L246.1 10.4L249.4 10.3L252.8 10.4L256.2 10.1L259.6 10.1L262.9 10.1L266.3 10.4L269.7 10.0L273.0 9.8L276.4 10.1L279.8 9.8L283.1 10.1L286.5 9.9L289.9 10.1L293.3 10.0L296.6 10.1L300.0 10.4" fill="none" stroke="#58D9FA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
-    <div class="chg-note">Dipped to 3.6 kW at 6:52pm while the oven was on, so the house stayed under its limit.</div>
-    <div class="chg-bar" aria-hidden="true"><i class="done" style="width:48%"></i><i class="now" style="left:48%;width:6%"></i></div>
-    <div class="chg-scale"><span>From 48%</span><span>80% by 7am, 1 h 46 min left</span></div>
-    <div class="chg-stats">
-      <div><b id="chg-kwh">2.95 kWh</b>added so far</div>
-      <div><b id="chg-cost">£0.21</b>so far, at 7p</div>
-      <div><b>£1.10</b>for the whole charge</div>
-    </div></div>
-        <div style="margin-top:18px"><button class="btn" data-go="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg>Check a trip</button></div>
+      <article class="card hero c7 bento" aria-labelledby="h-range-now">
+        <div class="card-h"><h2 id="h-range-now"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Right now</h2><button class="btn" data-go="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg>Check a trip</button></div>
+        <div class="bt-grid">
+          <div class="bt bt-range">
+            <div class="bt-l">Real-world range</div>
+            <div class="hero-range"><div class="n num" id="rn-likely">82<small>miles</small></div></div>
+            <div class="band" id="rn-band">Plan on 75. Up to 88 if the roads are kind.</div>
+            <div class="bt-foot"><span class="pill">6°C, heater on, 70 mph</span><span class="pill" id="rn-soh">Battery health 96%</span></div>
+          </div>
+          <div class="bt bt-dial"><div class="bt-l">Battery</div><svg class="ring" viewBox="0 0 120 120" aria-hidden="true" id="ring"></svg></div>
+          <div class="bt bt-power" id="t-power"></div>
+          <div class="bt bt-ready" id="t-ready"></div>
+          <div class="bt bt-cost" id="t-cost"></div>
+        </div>
       </article>
 
       <article class="card c5 guess" aria-labelledby="h-next">
@@ -970,27 +992,28 @@ function sweepRing(f,C){
    up gently while you watch, so the card feels live without pretending to be. */
 let chgT=null, chgAdded=0;
 function renderCharge(){
-  const el=$('#rn-charge'), ch=CAR.charge; clearInterval(chgT);
-  if(!ch){ el.innerHTML=''; return; }
-  const BOLT='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+  $('#rn-soh').textContent=`Battery health ${Math.round(CAR.soh*100)}%`;
+  const ch=CAR.charge, P=$('#t-power'), Rd=$('#t-ready'), Co=$('#t-cost'); clearInterval(chgT);
+  if(!ch){ P.innerHTML=Rd.innerHTML=Co.innerHTML=''; return; }
+  const sleepy=`<button class="octo-btn" type="button" data-sleepy aria-label="Inky, asleep on the charger. Tap to say hello">${OCTO('xs m-sleep')}</button>`;
+  const pp=Math.round(ch.rate*100);
+  const bar=(from,now)=>`<div class="chg-bar" aria-hidden="true"><i class="done" style="width:${from}%"></i>${now>from?`<i class="now" style="left:${from}%;width:${now-from}%"></i>`:''}<b class="tgt" style="left:${ch.target}%"></b></div>`;
+  const count=()=>{ roll(P,'tp',true,1300); roll(Rd,'tr',true,1300); roll(Co,'tc',true,1300); };
   if(ch.state==='queued'){
-    el.innerHTML = `<div class="chg-h"><span class="bolt">${BOLT}</span>Plugged in, waiting its turn<small>Starts ${ch.start}</small></div>
-      <div class="chg-stats"><div><b><span>${ch.target}</span>%</b>by ${ch.ready}</div><div><b><span>${r0((ch.target-CAR.nowPct)/100*CAP)}</span> kWh</b>to add</div><div><b>${money((ch.target-CAR.nowPct)/100*CAP*ch.rate)}</b>at ${Math.round(ch.rate*100)}p off-peak</div></div>`;
-    countUp(el);
-    return;
+    const add=(ch.target-CAR.nowPct)/100*CAP;
+    P.innerHTML=`<div class="bt-h"><span class="bt-l">Plugged in, waiting</span>${sleepy}</div><div class="bt-v">${ch.start.replace(/(am|pm)$/,'<small>$1</small>')}</div><div class="bt-s">Starts once the MG4 is done</div>`;
+    Rd.innerHTML=`<div class="bt-l">Ready by ${ch.ready}</div><div class="bt-v"><span>${ch.target}</span><small>%</small></div>${bar(CAR.nowPct,CAR.nowPct)}<div class="bt-s">From ${CAR.nowPct}% now</div>`;
+    Co.innerHTML=`<div class="bt-l">Tonight's charge</div><div class="bt-v">${money(add*ch.rate)}</div><div class="bt-s"><span>${r0(add)}</span> kWh at ${pp}p off-peak</div>`;
+    count(); return;
   }
   chgAdded = (CAR.nowPct-ch.fromPct)/100*CAP;
   const toGo=(ch.target-CAR.nowPct)/100*CAP, full=(ch.target-ch.fromPct)/100*CAP, mins=toGo/ch.kw*60;
-  el.innerHTML = `<div class="chg-top"><div><div class="chg-kw"><span id="chg-now">${ch.kw.toFixed(1)}</span><small>kW</small></div><div class="chg-sub">On Intelligent Octopus Go</div></div><div class="chg-right"><button class="octo-btn" type="button" data-sleepy aria-label="Inky, asleep on the charger. Tap to say hello">${OCTO('xs m-sleep')}</button><span class="chg-live"><span class="live" aria-hidden="true"></span>Charging</span></div></div>
-    <svg class="chg-spark" id="chg-spark" viewBox="0 0 300 78" preserveAspectRatio="none" role="img" aria-label="Charging power over the last 30 minutes, steady at about 7.1 kW, with one dip to 3.6 kW"></svg>
-    <div class="chg-note">Dipped to 3.6 kW at 6:52pm while the oven was on, so the house stayed under its limit.</div>
-    <div class="chg-bar" aria-hidden="true"><i class="done" style="width:${ch.fromPct}%"></i><i class="now" style="left:${ch.fromPct}%;width:${CAR.nowPct-ch.fromPct}%"></i></div>
-    <div class="chg-scale"><span>From ${ch.fromPct}%</span><span>${ch.target}% by ${ch.ready}, ${hm(Math.round(mins))} left</span></div>
-    <div class="chg-stats">
-      <div><b><span id="chg-kwh">${chgAdded.toFixed(2)}</span> kWh</b>added so far</div>
-      <div><b id="chg-cost">${money(chgAdded*ch.rate)}</b>so far, at ${Math.round(ch.rate*100)}p</div>
-      <div><b>${money(full*ch.rate)}</b>for the whole charge</div>
-    </div>`;
+  P.innerHTML=`<div class="bt-h"><span class="bt-l"><span class="live" aria-hidden="true"></span>Charging</span>${sleepy}</div>
+    <div class="bt-v"><span id="chg-now">${ch.kw.toFixed(1)}</span><small>kW</small></div>
+    <svg class="chg-spark" id="chg-spark" viewBox="0 0 300 78" preserveAspectRatio="none" role="img" aria-label="Charging power over the last 30 minutes, steady at about 7.1 kW, with one dip to 3.6 kW while the oven was on"></svg>
+    <div class="bt-s">Eased off for the oven at 6:52pm</div>`;
+  Rd.innerHTML=`<div class="bt-l">Ready by ${ch.ready}</div><div class="bt-v"><span>${ch.target}</span><small>%</small></div>${bar(ch.fromPct,CAR.nowPct)}<div class="bt-s">${hm(Math.round(mins))} left, from ${ch.fromPct}%</div>`;
+  Co.innerHTML=`<div class="bt-l">Tonight's charge</div><div class="bt-v">${money(full*ch.rate)}</div><div class="bt-s"><b id="chg-cost">${money(chgAdded*ch.rate)}</b> so far, <span id="chg-kwh">${chgAdded.toFixed(2)}</span> kWh at ${pp}p</div>`;
   // Last 30 minutes of power, one point every 20 seconds: steady, with one dip
   // when the house was busy. Deterministic so it looks the same every visit.
   const pts=[]; let sd=7; const nz=()=>{ sd=(sd*9301+49297)%233280; return sd/233280-.5; };
@@ -1004,7 +1027,7 @@ function renderCharge(){
       <path d="${line}L300 78L0 78Z" fill="url(#chg-g)"/>
       <path d="${line}" fill="none" stroke="#58D9FA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); };
   drawSpark();
-  countUp(el);
+  count();
   // 7.2 kW is 0.002 kWh a second: enough to see the figure move, honest to the rate.
   let tick=0;
   chgT=setInterval(()=>{ chgAdded+=ch.kw/3600;
