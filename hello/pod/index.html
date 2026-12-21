@@ -116,6 +116,13 @@
   .delight li:last-child{margin-bottom:0}
 
   /* Schedule figure, drawn in HTML so text stays sharp */
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:start;margin-top:8px}
+  .pair .decision{grid-template-columns:1fr;gap:8px}
+  .pair figure{margin:24px 0 0}
+  .pair img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(22,62,76,.18))}
+  .pair figcaption{font-size:17px;line-height:1.45;color:var(--ink2);margin-top:14px}
+  .pair figcaption b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
+  @media (max-width:760px){.pair{grid-template-columns:1fr;gap:8px}.pair figure{max-width:300px}}
   .fig{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:24px}
   .fig .cap{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
   .bar{position:relative;height:48px;border-radius:8px;background:#E6E3DF;overflow:hidden}
@@ -288,11 +295,13 @@
       <p class="soft">A recipient didn't choose smart charging. They see a car plugged in and not charging. So the plan leads with one bar.</p>
     </div>
     <figure class="fig" aria-label="The charging plan, recreated from the prototype">
-      <p class="cap">Tonight's plan · Kia Niro EV · ready by 07:00 at 80%</p>
-      <div class="bar" role="img" aria-label="Plugged in 21:34. Waiting until 00:30. Charging 00:30 to 02:00. Paused for the grid 02:00 to 02:45. Charging 02:45 to 06:10. Ready by 07:00.">
-        <span class="seg c" style="left:31.8%;width:13.6%"></span>
-        <span class="seg p" style="left:45.4%;width:6.8%"></span>
-        <span class="seg c" style="left:52.2%;width:31.1%"></span>
+      <p class="cap">Tonight's plan · MG4 · ready by 07:00 at 80%</p>
+      <div class="bar" role="img" aria-label="Plugged in 21:34. Waiting until 23:30. Charging 23:30 to 02:00. Paused 02:00 to 02:45. Charging 02:45 to 06:00. Paused 06:00 to 06:10. Charging 06:10 to 07:00. Ready by 07:00.">
+        <span class="seg c" style="left:22.7%;width:22.8%"></span>
+        <span class="seg p" style="left:45.5%;width:6.8%"></span>
+        <span class="seg c" style="left:52.3%;width:29.5%"></span>
+        <span class="seg p" style="left:81.8%;width:1.5%"></span>
+        <span class="seg c" style="left:83.3%;width:7.6%"></span>
         <span class="rdy" style="left:90.9%"></span>
         <span class="now" style="left:5.2%"></span>
       </div>
@@ -304,11 +313,12 @@
         <div><b>Dashed is ready-by</b>The gap before it is the margin.</div>
       </div>
     </figure>
-    <div class="col">
-      <div class="decision"><h3>Lead with the margin</h3><p>"50 min to spare" is what a nervous first-timer needs to read.</p></div>
-      <div class="decision"><h3>Always a way out</h3><p>Unplug any time and keep what's charged.</p></div>
-    </div>
-    <div class="strip" tabindex="0" role="region" aria-label="The plan, expanded">
+    <div class="pair">
+      <div>
+        <div class="decision"><h3>Lead with the ready time</h3><p>"Ready at 07:00" sits above the bar, and the message repeats it: 80% by 7:00am.</p></div>
+        <div class="decision"><h3>Name every pause</h3><p>One tap opens the schedule. Each stop has a time, and the pauses are explained as helping the grid, not as a fault.</p></div>
+        <div class="decision"><h3>The plan can move</h3><p>It says up front that the times update during the night, so a change doesn't read as something going wrong.</p></div>
+      </div>
       <figure><img src="img/r-plan.webp" width="780" height="1688" loading="lazy" alt="The smart charging schedule sheet: plugged in 09:34pm, then charging and paused times through the night until 07:00am."><figcaption><b>Smart charging schedule</b>One tap from the plan.</figcaption></figure>
     </div>
   </div>
