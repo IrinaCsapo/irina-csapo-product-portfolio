@@ -207,6 +207,51 @@ button{font:inherit;color:inherit}
 .banner .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .banner .x svg{position:static;width:18px}
 
+/* Recipient home, rebuilt from Irina's hi-fi frame (Figma 303:1277) */
+.hh-top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 21px}
+.hh-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 12px;border:1px solid #000;border-radius:var(--r-full);background:#fff;font-size:14px;line-height:21px;font-weight:600;white-space:nowrap}
+.hh-pill img,.hh-status img{width:18px;height:18px}
+.hh-hi{font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.02em;margin:0 0 16px}
+.hh-banner{background:var(--navy);border-radius:8px;padding:6px 16px;margin-bottom:16px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(10,13,18,.05),inset 0 -2px 0 rgba(10,13,18,.05)}
+.hh-banner .txt{flex:1 1 auto;min-width:0}
+.hh-banner h2{color:var(--lime);font-size:28px;line-height:36px;font-weight:700;margin:0}
+.hh-banner p{color:#fff;font-size:16px;line-height:24px;margin:0}
+.hh-gfx{position:relative;flex:0 0 111px;width:111px;height:110px}
+.hh-gfx .star{position:absolute;left:calc(50% + .05px);top:calc(50% - .18px);width:83.1px;height:81.64px;margin:-40.82px 0 0 -41.55px;animation:hh-star 3.6s ease-in-out infinite alternate;transform-origin:50% 52%}
+.hh-gfx .zap{position:absolute;display:grid;place-items:center;animation:hh-zap 1.8s ease-in-out infinite alternate}
+.hh-gfx .zap img{width:8.857px;height:19.112px;max-width:none}
+@keyframes hh-star{0%{transform:rotate(-5deg) scale(.97)}100%{transform:rotate(5deg) scale(1.04)}}
+@keyframes hh-zap{0%{transform:translate(0,0) scale(.88);opacity:.6}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:1}}
+.hh-card{background:#fff;border-radius:4px;padding:16px;margin-bottom:16px;display:grid;gap:16px;box-shadow:0 1px 2px rgba(10,13,18,.05),inset 0 -2px 0 rgba(10,13,18,.05)}
+.hh-car{display:flex;align-items:center;gap:8px}
+.hh-badge{width:48px;height:48px;border-radius:8px;border:1px solid #E6E3DF;display:grid;place-items:center;flex:0 0 auto}
+.hh-badge img{width:36px;height:18px;transform:rotate(-5deg)}
+.hh-car b{font-size:20px;line-height:30px}
+.hh-status{justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:2px 12px;border-radius:var(--r-full);background:var(--lime);font-size:14px;line-height:21px;font-weight:600}
+.hh-msg{font-size:18px;line-height:27px;font-weight:500;margin:0}
+.hh-rule{height:20px;position:relative}
+.hh-rule::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:#8B8B8F}
+.hh-rule.mid::before{top:10px}
+.hh-head{display:flex;justify-content:space-between;font-size:14px;line-height:16px;letter-spacing:.5px;height:24px}
+.hh-head b{font-weight:600}
+.hh-bar{position:relative;height:50px;border-radius:10px;background:#F0F0F0;overflow:hidden}
+.hh-bar .hatch{position:absolute;top:0;height:50px;background:#D9D9D9 url(img/hatch.svg) no-repeat;background-size:64.6px 80.7px;overflow:hidden}
+.hh-bar .chg{position:absolute;top:0;height:50px;background:var(--lime);display:grid;place-items:center}
+.hh-bar .chg img{width:19.25px;height:19.25px}
+.hh-bar .mark{position:absolute;top:0;height:50px;width:0;display:flex;align-items:center;justify-content:center}
+.hh-bar .mark img{flex:0 0 auto;width:50px;height:11.547px;transform:rotate(90deg);max-width:none}
+.hh-times{display:flex;justify-content:space-between;margin-top:7px;padding:0 2px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.4px}
+.hh-times span{width:43px;text-align:center}
+.hh-ready{display:flex;gap:16px}
+.hh-ready button{border:0;background:transparent;padding:0;text-align:left;cursor:pointer;display:grid;gap:4px;font:inherit;color:#000}
+.hh-ready .k{display:flex;align-items:center;font-size:18px;line-height:27px;font-weight:500;color:#8B8B8F}
+.hh-ready .k img{width:20px;height:20px}
+.hh-ready .v{font-size:24px;line-height:29px;font-weight:700}
+.hh-tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 8px 22px;background:#fff;box-shadow:0 -1px 1px rgba(10,13,18,.05)}
+.hh-tabs span{display:grid;justify-items:center;gap:4px;padding:12px 0;font-size:12px;line-height:18px;font-weight:500}
+.hh-tabs img{width:24px;height:24px}
+@media (prefers-reduced-motion:reduce){.hh-gfx .star,.hh-gfx .zap{animation:none}}
+
 .busy{background:var(--container);border-radius:var(--r-md);box-shadow:inset 0 0 0 2px var(--gold);padding:16px;margin-bottom:16px}
 
 /* Sheet */
@@ -548,11 +593,11 @@ const screens = {
       body = schedule();
     }
     return `${statusBar()}<div class="scroll">
-      <div class="top"><span class="pill outline">${ic.homeTab} Sun's charger · Solo 3S</span><span class="avatar-btn">${ic.user.replace('<svg', '<svg width="20" height="20"')}</span></div>
-      <h1 class="d-md" style="margin:4px 0 16px">Hi ${recName()}</h1>
-      ${r.banner ? `<div class="banner"><p class="expr">You're all set.</p><p>Plug in whenever you like. We'll charge when energy is cheapest and greenest, and have you ready by ${r.ready}.</p>${ill.sparkle}<button class="x" data-act="banner" aria-label="Dismiss">${ic.close}</button></div>` : ''}
+      <div class="hh-top"><span class="hh-pill"><img src="img/plug.svg" alt="">Sun’s Charger - Solo 3S</span><img src="img/profile.svg" width="40" height="40" alt="Account"></div>
+      <h1 class="hh-hi">Hi ${recName()}</h1>
+      ${r.banner ? `<div class="hh-banner"><div class="txt"><h2>You’re all set.</h2><p>Plug in whenever you’re ready.</p></div>${starGfx()}</div>` : ''}
       ${body}
-    </div>${guestTabs()}`;
+    </div>${homeTabs()}`;
   },
 
   'o-person': () => `${statusBar()}<div class="scroll">
@@ -576,45 +621,51 @@ const screens = {
 
 // Searchable for the prototype only; the real app would use Pod's vehicle database.
 const CARS = ['Audi Q4 e-tron', 'BMW i4', 'BYD Atto 3', 'Hyundai Ioniq 5', 'Kia EV6', 'Kia Niro EV', 'MG4', 'MG ZS EV', 'Nissan Leaf', 'Polestar 2', 'Renault Megane E-Tech', 'Skoda Enyaq', 'Tesla Model 3', 'Tesla Model Y', 'Volkswagen ID.3', 'Volkswagen ID.4'];
+// Star and bolts from the hi-fi frame. Each bolt drifts outward from the star (--dx/--dy) on its own beat.
+const ZAPS = [
+  // left, top, box w, box h, rotation, drift x, drift y, delay
+  [26.59, 4.39, 19.962, 19.579, -46.51, -2, -2, 0],
+  [81, 4, 15.785, 21.06, 23.67, 2, -2, .45],
+  [6, 58, 15.785, 21.06, 23.67, -2, 1, .9],
+  [92, 58, 20.687, 13.218, 104, 2, 1, .25],
+  [54, 92, 20.687, 13.218, 104, 0, 2, .7],
+];
+const starGfx = () => `<div class="hh-gfx" aria-hidden="true">${ZAPS.map(([l, t, w, h, rot, dx, dy, d]) =>
+  `<span class="zap" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;--dx:${dx}px;--dy:${dy}px;animation-delay:-${d}s"><img src="img/bolt-a.svg" alt="" style="transform:rotate(${rot}deg)"></span>`).join('')}<img class="star" src="img/star.png" alt=""></div>`;
+const homeTabs = () => `<nav class="hh-tabs" aria-label="App sections">${[['Dashboard', 'nav-home'], ['Rewards', 'nav-wallet'], ['Activity', 'nav-activity'], ['Manage', 'nav-manage']].map(([n, f]) =>
+  `<span><img src="img/${f}.svg" alt="">${n}</span>`).join('')}</nav>`;
+const am = s => { let [h, m] = s.split(':').map(Number); const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')}${ap}`; };
+
 function schedule() {
   const r = S.rec;
-  // Window 21:00 to 08:00 = 11 hours. Charging 00:30-02:00 and 02:45-06:10, paused between (a grid-demand pause).
-  const H = h => ((h - 21 + 24) % 24) / 11 * 100;
-  const t = s => { const [a, b] = s.split(':').map(Number); return a + b / 60; };
-  const ready = t(r.ready);
-  const now = t('21:34');
-  const segs = [['chg', '00:30', '02:00'], ['pause', '02:00', '02:45'], ['chg', '02:45', '06:10']];
-  const done = '06:10';
-  const spare = Math.round((ready - t(done)) * 60);
-  const spareTxt = spare >= 60 ? `${Math.floor(spare / 60)} h ${spare % 60 ? spare % 60 + ' min' : ''}` : `${spare} min`;
-  return `<div class="card">
-    <div class="row between" style="margin-bottom:12px"><span class="row"><span style="width:44px;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--smoke);display:grid;place-items:center">${ic.car}</span><span class="stack"><span class="t-xl" style="font-size:20px">${r.car ? esc(r.car) : 'Your car'}</span>${r.car ? '' : '<button class="link" data-act="addcar" style="text-align:left">Add your car</button>'}</span></span></div>
-    <span class="pill lime">${ic.plug} Plugged in</span>
-    <p class="t-md" style="margin:12px 0 ${r.car ? 16 : 8}px">You're plugged in at Sun's. We'll smart charge you to <b>${r.target}%</b> by <b>${r.ready}</b>.</p>
-    ${r.car ? '' : '<p class="t-sm muted" style="margin-bottom:16px">Estimated from a typical battery. Add your car and the times get exact.</p>'}
-    <div class="sched-head"><span class="t-md bold">Tonight's plan</span><span class="t-sm muted">Done about ${done}</span></div>
-    <div class="bar" role="img" aria-label="Charging plan: plugged in 21:34, charging 00:30 to 02:00, paused 02:00 to 02:45, charging 02:45 to 06:10. Ready by ${r.ready}.">
-      ${segs.map(([k, a, b]) => `<span class="seg ${k}" style="left:${H(t(a))}%;width:${H(t(b)) - H(t(a))}%">${k === 'chg' && (t(b) - t(a)) > 2 ? ic.bolt : ''}</span>`).join('')}
-      <span class="ready" style="left:${H(ready)}%"></span>
-      <span class="now" style="left:${H(now)}%"></span>
+  // Bar geometry from the frame, measured on its 339px bar: 21:00 at the left, ready line at 07:00.
+  const P = px => (px / 339 * 100).toFixed(2) + '%';
+  return `<div class="hh-card">
+    <div class="hh-car"><span class="hh-badge"><img src="img/car-green.svg" alt=""></span><span class="stack"><b>${r.car ? esc(r.car) : 'Your car'}</b>${r.car ? '' : '<button class="link" data-act="addcar" style="text-align:left">Add your car</button>'}</span></div>
+    <span class="hh-status"><img src="img/plug.svg" alt="">Plugged in</span>
+    <p class="hh-msg">You’re plugged in at Sun’s. We'll charge when energy is cheapest and greenest, and have you ready to <b>${r.target}%</b> by <b>${am(r.ready)}.</b></p>
+    ${r.car ? '' : '<p class="t-sm muted" style="margin-top:-8px">Estimated from a typical battery. Add your car and the times get exact.</p>'}
+    <div>
+      <div class="hh-rule"></div>
+      <div class="hh-head"><b>Tonight’s plan</b><span>Ready at ${r.ready}</span></div>
+      <div class="hh-bar" role="img" aria-label="Tonight's plan: plugged in at 21:00, waiting for cheaper energy, charging after midnight with a short pause, then charging until about 05:00. Ready at ${r.ready}.">
+        <span class="hatch" style="left:${P(147)};width:${P(46)};background-position:-9px -9.07px"></span>
+        <span class="hatch" style="left:${P(83)};width:${P(28)};background-position:-27px -9.07px"></span>
+        <span class="chg" style="left:${P(111)};width:${P(39)}"><img src="img/bar-bolt.svg" alt=""></span>
+        <span class="chg" style="left:${P(193)};width:${P(82)}"><img src="img/bar-bolt.svg" alt=""></span>
+        <span class="mark" style="left:${P(26)}"><img src="img/line-now.svg" alt=""></span>
+        <span class="mark" style="left:${P(315)};top:1px;height:48px"><img src="img/line-ready.svg" alt="" style="width:48px"></span>
+      </div>
+      <div class="hh-times" aria-hidden="true"><span>21:00</span><span>00:00</span><span>03:00</span><span>05:00</span><span>07:00</span></div>
     </div>
-    <div class="axis" aria-hidden="true"><span style="left:0">21:00</span><span style="left:${H(0)}%">00:00</span><span style="left:${H(3)}%">03:00</span><span style="left:${H(6)}%">06:00</span></div>
-    <div class="legend-row" aria-hidden="true"><span><i style="background:var(--lime)"></i>Charging</span><span><i style="background:var(--smoke-400);box-shadow:inset 0 0 0 1px var(--smoke)"></i>Waiting</span><span><i style="background:repeating-linear-gradient(135deg,var(--smoke) 0 3px,var(--smoke-400) 3px 6px)"></i>Paused</span><span><i style="background:#000;width:3px"></i>Now</span><span><i style="border-left:2px dashed var(--navy);width:2px;border-radius:0"></i>Ready by</span></div>
-    <p class="t-sm" style="margin-top:12px;padding:10px 12px;background:var(--surface);border-radius:8px"><b>${spareTxt.trim()} to spare.</b> If plans change, you can unplug at any time and keep what's charged.</p>
-    <button class="disclose" data-act="why" aria-expanded="${r.showWhy}">${r.showWhy ? 'Hide the plan step by step' : 'Why the wait, and why the pause?'}</button>
-    ${r.showWhy ? `<ul class="steps">
-      <li><span class="dot in">${ic.plug}</span><span class="stack"><span class="t-md bold">Plugged in</span><span class="t-sm muted">21:34</span></span><span></span></li>
-      <li><span class="dot pause">${ic.clock}</span><span class="stack"><span class="t-md bold">Waiting for cheaper energy</span><span class="t-sm muted">21:34 to 00:30</span></span><span></span></li>
-      <li><span class="dot chg">${ic.bolt}</span><span class="stack"><span class="t-md bold">Charging</span><span class="t-sm muted">00:30 to 02:00</span></span><span></span></li>
-      <li><span class="dot pause">${ic.pause}</span><span class="stack"><span class="t-md bold">Paused for the grid</span><span class="t-sm muted">02:00 to 02:45</span></span><span></span></li>
-      <li><span class="dot chg">${ic.bolt}</span><span class="stack"><span class="t-md bold">Charging</span><span class="t-sm muted">02:45 to 06:10</span></span><span></span></li>
-      <li><span class="dot done">${ic.check}</span><span class="stack"><span class="t-md bold">${r.target}%, ready to go</span><span class="t-sm muted">by ${r.ready}</span></span><span></span></li></ul>
-      <p class="t-sm muted" style="margin-top:6px">We charge when demand on the grid is lowest, which is when there's most wind and solar. The plan updates through the night, but it always protects your ready-by time.</p>` : ''}
-    <div class="divider"></div>
-    <div class="target">
-      <button data-go="r-setup"><span class="t-sm muted">Ready by ${ic.chev}</span><span class="big">${r.ready}</span></button>
-      <button data-go="r-setup"><span class="t-sm muted">Target charge ${ic.chev}</span><span class="big">${r.target}%</span></button>
-    </div></div>`;
+    <div>
+      <div class="hh-rule mid"></div>
+      <div class="hh-ready" style="margin-top:10px">
+        <button data-go="r-setup"><span class="k">Ready by<img src="img/chevron-right.svg" alt=""></span><span class="v">${r.ready}</span></button>
+        <button data-go="r-setup"><span class="k">Target charge<img src="img/chevron-right.svg" alt=""></span><span class="v">${r.target}%</span></button>
+      </div>
+    </div>
+  </div>`;
 }
 
 const sheets = {
