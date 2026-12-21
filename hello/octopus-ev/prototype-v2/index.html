@@ -390,6 +390,8 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
 .verdict-row{display:flex;gap:18px;align-items:flex-start}
 .verdict-row .verdict{flex:1;min-width:0}
 .kpis{grid-template-columns:repeat(3,1fr)}
+.deal{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+@media (max-width:760px){.deal{grid-template-columns:1fr;gap:16px}}
 .chg-right{display:flex;align-items:center;gap:10px}
 .chg-right .octo-btn{margin:-8px 0 -10px}
 
@@ -645,6 +647,32 @@ dialog::backdrop{background:rgba(16,0,48,.55)}
       </article>
     </div>
   </section>
+  <!-- ================= YOUR CAR: health and lease together ================= -->
+  <section class="view" id="view-car" role="tabpanel" aria-labelledby="tab-car" hidden>
+    <div class="hello"><div><h1 id="car-h">Your MG4</h1><p id="car-sub"></p></div></div>
+    <div class="grid">
+      <article class="card c5" aria-labelledby="h-batt">
+        <div class="card-h"><h2 id="h-batt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg></span>Battery health</h2><span class="pill good" id="batt-pill"></span></div>
+        <div class="big num" id="batt-n"></div>
+        <div class="label" id="batt-sub"></div>
+        <div class="bar" style="margin:12px 0 4px" aria-hidden="true"><i id="batt-bar"></i></div>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 0" id="batt-note"></p>
+      </article>
+      <article class="card c7" aria-labelledby="h-care">
+        <div class="card-h"><h2 id="h-care"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Looking after it</h2></div>
+        <div class="rows" id="care"></div>
+      </article>
+      <article class="card c12" aria-labelledby="h-deal">
+        <div class="card-h"><h2 id="h-deal"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span id="deal-h">Your lease</span></h2><span class="pill" id="deal-pill"></span></div>
+        <div class="deal" id="deal"></div>
+      </article>
+      <article class="card c12 explore" aria-labelledby="h-ex">
+        <div><h2 id="h-ex">Want to explore other cars?</h2>
+        <p class="muted">Here's what's currently available to you through Octopus EV.</p></div>
+        <a class="btn" href="https://octopusev.com/cars" target="_blank" rel="noopener" data-ev="cars-open">See available cars<span aria-hidden="true"> ↗</span></a>
+      </article>
+    </div>
+  </section>
 </main>
 <footer class="legal">© Irina Csapo 2026. Shared for the Octopus EV Digital Designer application. Not licensed for use or reproduction.</footer>
 
@@ -846,7 +874,7 @@ const ICON = {
 };
 
 /* ---------------- tabs & theme ---------------- */
-const TABS=[['overview','Home|Home','<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'],['range','Trip planner|Trip','<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/>'],['charging','Charge for less|Charging','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>']];
+const TABS=[['overview','Home|Home','<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'],['range','Trip planner|Trip','<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/>'],['charging','Charge for less|Charging','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],['car','Your car|Car','<path d="M5 17h14M3 13l2-5a2 2 0 0 1 2-1.4h10a2 2 0 0 1 2 1.4l2 5v4h-2M3 13v4h2M3 13h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/>']];
 const CAR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 2-1.4h10a2 2 0 0 1 2 1.4l2 5v4h-2M3 13v4h2M3 13h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg>';
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const TICK='<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -1522,6 +1550,42 @@ function renderGame(){
   track('game-play',{game:'charge',stars});
 }
 
+/* ---------------- your car: health and lease together ---------------- */
+function renderCar(){
+  const soh=Math.round(CAR.soh*100), L=CAR.leased;
+  $('#car-h').textContent=`Your ${CAR.short}`;
+  $('#car-sub').textContent = L ? 'Its health and your lease in one place, so nothing surprises you at the end.' : 'Owned outright, so there\'s no lease. Its health and what\'s coming up.';
+  $('#batt-pill').textContent = L ? 'Healthy' : 'Normal for its age';
+  $('#batt-n').innerHTML=`${soh}<small>%</small>`;
+  $('#batt-sub').textContent=`of its original capacity, ${CAP.toFixed(1)} of ${CAR.usable} kWh`;
+  $('#batt-bar').style.width=soh+'%';
+  $('#batt-note').textContent=CAR.battNote;
+  $('#care').innerHTML=CAR.alerts.slice(0,4).map(alertRow).join('');
+  $('#deal-h').textContent = L ? 'Your lease' : 'Owning it';
+  $('#deal-pill').textContent = L ? 'Month 18 of 36' : 'Bought used';
+  $('#deal').innerHTML = L ? `
+    <div class="rows">
+      <div class="row"><div class="t">Monthly, through salary sacrifice</div><div class="end num">£289</div></div>
+      <div class="row"><div class="t">Next payment</div><div class="end">1 January 2027</div></div>
+      <div class="row"><div class="t">Ends</div><div class="end">14 June 2028</div></div>
+      <div class="row"><div class="t">Includes</div><div class="end" style="white-space:normal;text-align:right">Insurance, servicing, tyres, breakdown cover, home charger</div></div>
+    </div>
+    <div>
+      <div class="label">Mileage used, 13,620 of 30,000</div>
+      <div class="bar" style="margin:8px 0 6px"><i style="width:45.4%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>Month 18 of 36</span><span class="num" style="color:var(--good);font-weight:500">On track, 1,380 mi spare</span></div>
+      <p class="muted" style="font-size:13.5px;margin:14px 0 0">At your pace you'll finish around 27,240 miles, 2,760 under. Room for that Cornwall trip, and a few more. From December 2027 you can hand it back, extend, or choose your next car.</p>
+    </div>` : `
+    <div class="rows">
+      <div class="row"><div class="t">Nissan Leaf Acenta, 40 kWh</div><div class="end">2019</div></div>
+      <div class="row"><div class="t">Bought used</div><div class="end">March 2024, at 31,200 miles</div></div>
+      <div class="row"><div class="t">Odometer today</div><div class="end num">47,100 miles</div></div>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="dot" style="background:var(--muted)"></span><div><div class="t">Insurance renewal, 2 April 2027</div><div class="s">Not covered by a lease, so it's yours to arrange.</div></div></div>
+    </div>`;
+}
+
 /* ---------------- boot ---------------- */
 function renderCharts(){ renderTripChart(); }
 function setCar(id,save){
@@ -1530,7 +1594,7 @@ function setCar(id,save){
   carBtn.innerHTML=`${CAR_ICON}<span>${CAR.short}</span> <span class="plate">${CAR.plate}</span>${CHEV}`;
   carBtn.setAttribute('aria-label',`Car: ${CAR.name}, ${CAR.plate}. Change car`);
   if(save){ try{ localStorage.setItem('sev-car',CAR.id); }catch(e){} }
-  renderOverview(); renderTrip(); renderCharts();
+  renderOverview(); renderTrip(); renderCar(); renderCharts();
   roll($('#rn-likely'),'rn-likely');
   if(save) playJourney();
 }
