@@ -252,6 +252,33 @@ button{font:inherit;color:inherit}
 .hh-tabs img{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){.hh-gfx .star,.hh-gfx .zap{animation:none}}
 
+/* Smart charging schedule sheet (Figma 303:3788) */
+.sheet.tall{top:118px;bottom:0;padding:16px 16px 40px;border-radius:16px 16px 0 0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:6px}
+.sheet.tall::-webkit-scrollbar{display:none}
+.sheet.tall .grab{width:40px;height:4px;border-radius:100px;background:#BBBDBF;margin:0 auto;flex:0 0 auto}
+.sc-close{align-self:flex-end;border:0;background:transparent;padding:0;cursor:pointer;width:28px;height:28px}
+.sc-close img{width:28px;height:28px;display:block}
+.sc-title{font-size:24px;line-height:29px;font-weight:700;margin:0 0 16px}
+.sc-intro{font-size:16px;line-height:24px;margin:0}
+.sc-body{display:grid;gap:16px;padding:16px 0}
+.sc-box{background:#fff;border-radius:8px;padding:24px 16px;box-shadow:0 1px 2px rgba(10,13,18,.05),inset 0 -2px 0 rgba(10,13,18,.05)}
+.sc-step{display:flex;align-items:center;gap:17px}
+.sc-ic{width:44px;height:44px;border-radius:100px;display:grid;place-items:center;flex:0 0 auto}
+.sc-ic img{width:24px;height:24px}
+.sc-ic.navy{background:var(--navy)} .sc-ic.lime{background:var(--lime)} .sc-ic.smoke{background:var(--smoke)}
+.sc-step b{display:block;font-size:16px;line-height:24px}
+.sc-step span.t{display:block;font-size:14px;line-height:21px;font-weight:500;opacity:.5}
+.sc-line{padding:4px 20px}
+.sc-line i{display:block;width:4px;height:48px;border-radius:8px;background:var(--smoke)}
+.sc-box h3{font-size:20px;line-height:30px;font-weight:700;margin:0 0 16px}
+.sc-target{display:flex;align-items:center;justify-content:space-between;gap:17px}
+.sc-target .sc-step{flex:1 1 auto}
+.sc-target strong{font-size:32px;line-height:38px;letter-spacing:-.02em}
+.sc-about h3{font-size:20px;line-height:30px;font-weight:700;margin:0 0 16px}
+.sc-about p{font-size:16px;line-height:24px;margin:0}
+.hh-more{display:flex;align-items:center;gap:2px;margin-top:14px;border:0;background:transparent;padding:0;font:inherit;font-size:16px;line-height:24px;font-weight:600;color:#000;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hh-more img{width:20px;height:20px}
+
 .busy{background:var(--container);border-radius:var(--r-md);box-shadow:inset 0 0 0 2px var(--gold);padding:16px;margin-bottom:16px}
 
 /* Sheet */
@@ -430,6 +457,7 @@ const WHY = {
   'r-invite': 'The first thing a recipient sees is a person, not a product. The owner\'s note carries the house rules, and the cost line is honest about whose electricity this is.',
   'r-setup': 'Two questions, not a full onboarding. The app can\'t know a stranger\'s car, so it asks, with nothing ticked in advance. Skipping is allowed: the plan still works from a typical battery and says so.',
   'r-home': 'The predicted schedule is the centrepiece: one bar for tonight, lime when charging, hatched when paused, a dashed line at their ready-by time. It answers "will I be ready?" before they ask.',
+  'r-plan': 'One tap from the plan bar. Each stop has a time, and the pauses are named and explained, so a first-timer can see their car will still be ready.',
   'r-home-busy': 'One charger, two cars. When someone else is plugged in, the recipient sees whose car and when it finishes, and can ask to be told when it is free.',
   'o-person': 'The owner sees what this person costs them, because it is their electricity. Removing access sits at the bottom, clearly separated, and never one tap.',
   'o-revoke': 'Removing someone mid-charge should not strand them for the morning. Letting tonight\'s charge finish is on by default, and the message to them never says why.',
@@ -657,6 +685,7 @@ function schedule() {
         <span class="mark" style="left:${P(315)};top:1px;height:48px"><img src="img/line-ready.svg" alt="" style="width:48px"></span>
       </div>
       <div class="hh-times" aria-hidden="true"><span>21:00</span><span>00:00</span><span>03:00</span><span>05:00</span><span>07:00</span></div>
+      <button class="hh-more" data-act="plan" aria-haspopup="dialog">Smart charging schedule<img src="img/chevron-right.svg" alt=""></button>
     </div>
     <div>
       <div class="hh-rule mid"></div>
@@ -669,6 +698,25 @@ function schedule() {
 }
 
 const sheets = {
+  plan: () => {
+    const r = S.rec;
+    const [h, m] = r.ready.split(':').map(Number);
+    const readyTxt = `${String(h % 12 || 12).padStart(2, '0')}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`;
+    const steps = [['navy', 'sched-plug', 'Plugged in', '09:34pm'], ['lime', 'sched-bolt', 'Charging', '11:30pm - 02:00am'], ['smoke', 'sched-pause', 'Paused', '02:00am - 02:45am'],
+      ['lime', 'sched-bolt', 'Charging', '02:45am - 06:00am'], ['smoke', 'sched-pause', 'Paused', '06:00am - 06:10am'], ['lime', 'sched-bolt', 'Charging', '06:10am - 07:00am']];
+    return `<div class="backdrop" data-act="sheet-close" style="background:rgba(3,0,3,.7)"></div>
+    <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="sc-t"><div class="grab"></div>
+      <button class="sc-close" data-act="sheet-close" aria-label="Close"><img src="img/sched-close.svg" alt=""></button>
+      <div><h2 class="sc-title" id="sc-t">Smart charging schedule</h2>
+      <p class="sc-intro">We’re optimising in real time — this view might change during your charge.</p></div>
+      <div class="sc-body">
+        <div class="sc-box"><ol style="list-style:none;margin:0;padding:0">${steps.map(([c, i, k, t], n) =>
+          `${n ? '<li class="sc-line" aria-hidden="true"><i></i></li>' : ''}<li class="sc-step"><span class="sc-ic ${c}"><img src="img/${i}.svg" alt=""></span><span><b>${k}</b><span class="t">${t}</span></span></li>`).join('')}</ol></div>
+        <div class="sc-box"><h3>Target charge</h3><div class="sc-target"><div class="sc-step"><span class="sc-ic navy"><img src="img/sched-battery.svg" alt=""></span><b>Ready by ${readyTxt}</b></div><strong>${r.target}%</strong></div></div>
+        <div class="sc-about"><h3>About your charging schedule</h3><p>To support the growing use of wind and solar, we adjust your charging to avoid peak demand times. These eco-friendly pauses may show up in your schedule, helping balance the grid while keeping your car ready when you need it. We always prioritise giving you enough hours of charging to reach your target.</p></div>
+      </div>
+    </div>`;
+  },
   revoke: () => `<div class="backdrop" data-act="sheet-close"></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab"></div>
       <h2 class="d-xs" id="sh-t" style="margin-bottom:8px">Remove Alex's access?</h2>
@@ -684,6 +732,7 @@ const sheets = {
 const $screen = document.getElementById('screen');
 function whyKey() {
   if (S.sheet === 'revoke') return 'o-revoke';
+  if (S.sheet === 'plan') return 'r-plan';
   if (S.screen === 'o-access' && !S.people.length) return 'o-access-empty';
   if (S.screen === 'r-home' && S.rec.busy) return 'r-home-busy';
   return S.screen;
@@ -809,6 +858,7 @@ $screen.addEventListener('click', e => {
     case 'skipcar': S.rec.car = null; S.rec.carSkipped = true; go('r-home'); break;
     case 'setupdone': if (S.rec.car) go('r-home'); break;
     case 'addcar': go('r-setup'); break;
+    case 'plan': S.sheet = 'plan'; render('.sc-close'); break;
     case 'why': S.rec.showWhy = !S.rec.showWhy; render('[data-act="why"]'); break;
     case 'remind': S.rec.remind = !S.rec.remind; render('[data-act="remind"]'); break;
     case 'revoke': S.sheet = 'revoke'; render('[data-act="finish"]'); break;
@@ -836,7 +886,7 @@ if (q.get('screen') && screens[q.get('screen')]) {
   if (q.get('screen') === 'o-invite' || q.get('screen') === 'o-sent') Object.assign(S.invite, { name: 'Alex', contact: 'alex@example.com', type: q.get('type') || 'household' });
   if (q.get('state') === 'plugged') S.rec.plugged = true;
   if (q.get('state') === 'busy') S.rec.busy = true;
-  if (q.has('why')) S.rec.showWhy = true;
+  if (q.has('why')) S.sheet = 'plan';
   if (q.has('nobanner')) S.rec.banner = false;
   if (q.get('car') !== null) { S.rec.carQ = q.get('car'); }
   if (q.has('pick')) S.rec.car = q.get('pick');
